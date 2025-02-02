@@ -1,0 +1,80 @@
+ion-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center; /* Centra el contenido horizontalmente */
+  height: 100vh;
+  padding: 16px;
+  background-color: #f4f4f4;
+}
+
+ion-list {
+  width: 100%;
+  max-width: 400px; /* Reduce el ancho para mejor estética */
+  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center; /* Centra el input */
+}
+
+ion-item {
+  width: 100%;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  padding: 10px;
+  margin-bottom: 15px;
+  display: flex;
+  flex-direction: column;
+}
+
+ion-input {
+  width: 100%;
+  height: 48px;
+  font-size: 16px;
+  background-color: #ffffff; /* Fondo blanco */
+  border-radius: 6px;
+  padding: 10px;
+  box-sizing: border-box;
+}
+
+/* Estilo del botón */
+.red-button {
+  --background: red !important;
+  --color: white !important;
+  background-color: red !important;
+  color: white !important;
+
+  width: 100%;
+  max-width: 400px;
+  padding: 12px;
+  text-align: center;
+  margin-top: 10px;
+  border-radius: 6px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+/* Estilos para pantallas pequeñas (móviles) */
+@media (max-width: 600px) {
+  ion-content {
+    padding: 10px;
+  }
+
+  ion-list {
+    max-width: 90%; /* Se adapta mejor en móviles */
+  }
+
+  ion-item {
+    padding: 8px;
+  }
+
+  ion-input {
+    font-size: 14px;
+    height: 42px;
+  }
+
+  .red-button {
+    padding: 10px;
+    font-size: 16px;
+  }
+}

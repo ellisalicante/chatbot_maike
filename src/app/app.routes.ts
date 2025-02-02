@@ -1,13 +1,16 @@
 import { Routes } from '@angular/router';
+import { provideHttpClient } from '@angular/common/http';
+import { LoginPage } from './pages/login/login.page';
+import { ChatPage } from './pages/chat/chat.page';
 
 export const routes: Routes = [
   {
-    path: 'home',
-    loadComponent: () => import('./home/home.page').then((m) => m.HomePage),
+    path: '',
+    component: LoginPage
   },
   {
-    path: '',
-    redirectTo: 'home',
-    pathMatch: 'full',
-  },
+    path: 'chat',
+    component: ChatPage,
+    providers: [provideHttpClient()]
+  }
 ];

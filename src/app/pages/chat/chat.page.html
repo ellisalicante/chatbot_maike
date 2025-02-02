@@ -1,0 +1,53 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>
+      Chat
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-header collapse="condense">
+    <ion-toolbar>
+      <ion-title size="large">Chat</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <div class="chat-container">
+    <div class="messages">
+      <div
+        class="message"
+        *ngFor="let message of messages"
+        [ngClass]="{'sent': message.sent, 'received': !message.sent}"
+      >
+        <p>{{ message.text }}</p>
+      </div>
+    </div>
+  </div>
+</ion-content>
+
+<ion-footer class="chat-footer">
+  <ion-item>
+    <ion-input
+      class="chat-input"
+      [(ngModel)]="newMessage"
+      placeholder="Type a message..."
+      (keydown.enter)="sendMessage()"
+    ></ion-input>
+    <ion-button (click)="sendMessage()">Send</ion-button>
+  </ion-item>
+</ion-footer>
+
+<ion-tabs>
+  <ion-tab-bar slot="bottom">
+    <ion-tab-button tab="chat">
+      <div class="icon-container">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="custom-icon">
+          <path d="M408 64H104c-22.02 0-40 17.98-40 40v208c0 22.02 17.98 40 40 40h148v51.94c0 6.4 7.16 10.2 12.42 6.6L360 352h48c22.02 0 40-17.98 40-40V104c0-22.02-17.98-40-40-40zM392 300c0 6.63-5.37 12-12 12h-56a8 8 0 0 0-4.57 1.43L272 348.35V312a8 8 0 0 0-8-8H104c-6.63 0-12-5.37-12-12V104c0-6.63 5.37-12 12-12h288c6.63 0 12 5.37 12 12z"/>
+        </svg>
+      </div>
+      <ion-label>Chat</ion-label>
+    </ion-tab-button>
+    
+  </ion-tab-bar>
+</ion-tabs>
