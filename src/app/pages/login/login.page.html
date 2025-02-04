@@ -1,9 +1,10 @@
 <ion-content>
-  <ion-list>
-    <ion-item>
-      <ion-input [(ngModel)]="username" type="text" fill="solid" shape="round" label="Username" labelPlacement="floating"></ion-input>
-
-    </ion-item>
-  </ion-list>
-  <ion-button expand="full" (click)="login()" class="red-button">Send</ion-button>
+  <div class="form">
+    <ion-list>
+      <ion-item>
+        <ion-input color="primary" [(ngModel)]="username" type="text" fill="solid" label="Username" labelPlacement="floating"></ion-input>
+      </ion-item>
+    </ion-list>
+    <ion-button color="primary" expand="full" (click)="login()">Log in</ion-button>
+  </div>
 </ion-content>

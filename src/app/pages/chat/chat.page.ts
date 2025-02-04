@@ -1,16 +1,16 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { IonicModule } from '@ionic/angular';
 import { HttpClientModule } from '@angular/common/http';
 import { ChatService } from '../../services/chat.service';
+import { IonInput, IonItem, IonContent, IonHeader, IonToolbar, IonTitle, IonFooter, IonButton, IonTabs, IonTabBar, IonTabButton, IonLabel } from '@ionic/angular/standalone';
 
 @Component({
   selector: 'app-chat',
   templateUrl: 'chat.page.html',
   styleUrls: ['chat.page.scss'],
   standalone: true,
-  imports: [CommonModule, FormsModule, IonicModule, HttpClientModule]
+  imports: [CommonModule, FormsModule, HttpClientModule, IonInput, IonContent, IonHeader, IonToolbar, IonTitle, IonFooter, IonItem, IonButton, IonTabs, IonTabBar, IonTabButton, IonLabel]
 })
 export class ChatPage implements OnInit {
   messages: any[] = [];
