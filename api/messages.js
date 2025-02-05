@@ -3,19 +3,26 @@ const bodyParser = require('body-parser');
 const cors = require('cors');
 
 const app = express();
-const port = 3000;
 
-app.use(cors());
+// 🛠️ Configurar CORS para permitir `localhost:8100`
+app.use(cors({
+  origin: ['http://localhost:8100', 'https://my-app-six-dun.vercel.app'],
+  methods: ['GET', 'POST'],
+  allowedHeaders: ['Content-Type']
+}));
+
 app.use(bodyParser.json());
 
 let messages = {};
 
-app.get('/messages', (req, res) => {
+// GET /api/messages
+app.get('/api/messages', (req, res) => {
   const username = req.query.username;
   res.json(messages[username] || []);
 });
 
-app.post('/messages', (req, res) => {
+// POST /api/messages
+app.post('/api/messages', (req, res) => {
   const newMessage = req.body;
   const username = newMessage.username;
   if (!messages[username]) {
@@ -27,6 +34,5 @@ app.post('/messages', (req, res) => {
   res.status(201).json(responseMessage);
 });
 
-app.listen(port, () => {
-  console.log(`API server running at http://localhost:${port}`);
-});
+// Exporta la API como una función serverless
+module.exports = app;
