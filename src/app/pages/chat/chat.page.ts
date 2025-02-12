@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { HttpClientModule } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { IonButton, IonButtons, IonContent, IonFooter, IonHeader, IonInput, IonItem, IonLabel, IonList, IonMenu, IonSplitPane, IonTitle, IonToolbar, IonMenuButton } from '@ionic/angular/standalone';
+import { IonButton, IonButtons, IonContent, IonFooter, IonHeader, IonInput, IonItem, IonLabel, IonList, IonMenu, IonSplitPane, IonTitle, IonToolbar, IonMenuButton, IonApp } from '@ionic/angular/standalone';
 import { ChatService } from '../../services/chat.service';
 
 @Component({
@@ -10,7 +10,7 @@ import { ChatService } from '../../services/chat.service';
   templateUrl: 'chat.page.html',
   styleUrls: ['chat.page.scss'],
   standalone: true,
-  imports: [CommonModule, FormsModule, HttpClientModule, IonInput, IonContent, IonHeader, IonToolbar, IonTitle, IonFooter, IonItem, IonButton, IonMenu, IonList, IonSplitPane, IonLabel, IonButtons, IonMenuButton ]
+  imports: [CommonModule, FormsModule, HttpClientModule, IonInput, IonContent, IonHeader, IonToolbar, IonTitle, IonFooter, IonItem, IonButton, IonMenu, IonList, IonSplitPane, IonLabel, IonButtons, IonMenuButton, IonApp ]
 })
 export class ChatPage implements OnInit {
   messages: any[] = [];

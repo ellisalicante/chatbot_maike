@@ -1,48 +1,63 @@
-<!-- Menú lateral -->
-<ion-menu contentId="main-content">
-  <ion-header>
-    <ion-toolbar>
-      <ion-title>Menu Content</ion-title>
-    </ion-toolbar>
-  </ion-header>
-  <ion-content class="ion-padding">This is the menu content.</ion-content>
-</ion-menu>
+<ion-app>
+  <!-- Contenedor con el menú y el contenido -->
+  <ion-split-pane contentId="main-content">
+    
+    <!-- ✅ Menú lateral (siempre visible en escritorio, oculto en móviles) -->
+    <ion-menu contentId="main-content" menuId="main-menu" side="start" type="reveal">
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>Menú</ion-title>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content class="ion-padding">
+        <ion-list>
+          <ion-item button>Opción 1</ion-item>
+          <ion-item button>Opción 2</ion-item>
+          <ion-item button>Opción 3</ion-item>
+        </ion-list>
+      </ion-content>
+    </ion-menu>
 
-<!-- Contenido principal -->
-<ion-content class="ion-page" id="main-content">
-  <ion-header>
-    <ion-toolbar>
-      <ion-buttons slot="start">
-        <!-- Botón de menú -->
-        <ion-menu-button></ion-menu-button>
-      </ion-buttons>
-      <ion-title>Chat</ion-title>
-    </ion-toolbar>
-  </ion-header>
+    <!-- ✅ Contenido principal -->
+    <div class="main-container ion-page" id="main-content">
+      <ion-header>
+        <ion-toolbar>
+          <ion-buttons slot="start">
+            <!-- Botón de menú (Funciona en móviles) -->
+            <ion-menu-button menu="main-menu"></ion-menu-button>
+          </ion-buttons>
+          <ion-title>Chat</ion-title>
+        </ion-toolbar>
+      </ion-header>
 
-  <div class="chat-container">
-    <div class="messages">
-      <div
-        class="message"
-        *ngFor="let message of messages"
-        [ngClass]="{'sent': message.sent, 'received': !message.sent}"
-      >
-        <p>{{ message.text }}</p>
-      </div>
+      <ion-content class="chat-content">
+        <div class="chat-container">
+          <div class="messages">
+            <div
+              class="message"
+              *ngFor="let message of messages"
+              [ngClass]="{'sent': message.sent, 'received': !message.sent}"
+            >
+              <p>{{ message.text }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ✅ Caja de entrada (Siempre en la parte inferior) -->
+        <div class="chat-input-container">
+          <ion-item>
+            <ion-input
+              class="chat-input"
+              [(ngModel)]="newMessage"
+              placeholder="Type a message..."
+              (keydown.enter)="sendMessage()"
+            ></ion-input>
+            <ion-button (click)="sendMessage()">Send</ion-button>
+          </ion-item>
+        </div>
+
+      </ion-content>
     </div>
-  </div>
 
-  <!-- Caja de entrada de mensajes (Fuera del footer) -->
-  <div class="chat-input-container">
-    <ion-item>
-      <ion-input
-        class="chat-input"
-        [(ngModel)]="newMessage"
-        placeholder="Type a message..."
-        (keydown.enter)="sendMessage()"
-      ></ion-input>
-      <ion-button (click)="sendMessage()">Send</ion-button>
-    </ion-item>
-  </div>
-
-</ion-content>
+  </ion-split-pane>
+</ion-app>
