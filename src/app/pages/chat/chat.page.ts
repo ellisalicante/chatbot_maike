@@ -2,22 +2,26 @@ import { CommonModule } from '@angular/common';
 import { HttpClientModule } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { IonButton, IonButtons, IonContent, IonFooter, IonHeader, IonInput, IonItem, IonLabel, IonList, IonMenu, IonSplitPane, IonTitle, IonToolbar, IonMenuButton, IonApp } from '@ionic/angular/standalone';
+import { IonButton, IonButtons, IonContent, IonHeader, IonInput, IonItem, IonList, IonMenu, IonSplitPane, IonTitle, IonToolbar, IonMenuButton, IonApp, IonIcon, IonMenuToggle } from '@ionic/angular/standalone';
 import { ChatService } from '../../services/chat.service';
+import { MenuController } from '@ionic/angular';
 
 @Component({
   selector: 'app-chat',
   templateUrl: 'chat.page.html',
   styleUrls: ['chat.page.scss'],
   standalone: true,
-  imports: [CommonModule, FormsModule, HttpClientModule, IonInput, IonContent, IonHeader, IonToolbar, IonTitle, IonFooter, IonItem, IonButton, IonMenu, IonList, IonSplitPane, IonLabel, IonButtons, IonMenuButton, IonApp ]
+  imports: [CommonModule, FormsModule, HttpClientModule, IonInput, IonContent, IonHeader, IonToolbar, IonTitle, IonItem, IonButton, IonMenu, IonList, IonSplitPane, IonButtons, IonMenuButton, IonApp, IonIcon, IonMenuToggle ],
+  providers: [MenuController]
 })
 export class ChatPage implements OnInit {
   messages: any[] = [];
   newMessage = '';
   username: string = '';
+  // Variable para controlar si el menú está colapsado (true: oculto, false: visible)
+  menuCollapsed: boolean = false;
 
-  constructor(private chatService: ChatService) {}
+  constructor(private chatService: ChatService, private menuController: MenuController) {}
 
   ngOnInit() {
     this.username = localStorage.getItem('username') || 'Anonymous';
@@ -38,6 +42,16 @@ export class ChatPage implements OnInit {
         this.messages.push(response);
         this.newMessage = '';
       });
+    }
+  }
+
+  // Método para alternar manualmente el estado del menú
+  toggleMenu() {
+    this.menuCollapsed = !this.menuCollapsed;
+    if (this.menuCollapsed) {
+      this.menuController.close('main-menu');
+    } else {
+      this.menuController.open('main-menu');
     }
   }
 }

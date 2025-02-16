@@ -3,8 +3,18 @@ import { RouteReuseStrategy, provideRouter, withPreloading, PreloadAllModules } 
 import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular/standalone';
 import { provideHttpClient } from "@angular/common/http";
 
+// Importa addIcons y los íconos que necesitas
+import { addIcons } from 'ionicons';
+import { menuOutline, closeOutline } from 'ionicons/icons';
+
 import { routes } from './app/app.routes';
 import { AppComponent } from './app/app.component';
+
+// Registra los iconos
+addIcons({
+  'menu-outline': menuOutline,
+  'close-outline': closeOutline
+});
 
 bootstrapApplication(AppComponent, {
   providers: [

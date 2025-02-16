@@ -1,9 +1,8 @@
 <ion-app>
-  <!-- Contenedor con el menú y el contenido -->
-  <ion-split-pane contentId="main-content">
-    
-    <!-- ✅ Menú lateral (siempre visible en escritorio, oculto en móviles) -->
-    <ion-menu contentId="main-content" menuId="main-menu" side="start" type="reveal">
+  <!-- Split-pane activo solo en pantallas grandes -->
+  <ion-split-pane when="(min-width: 769px)" [disabled]="menuCollapsed" contentId="main-content">
+    <!-- Menú lateral con binding a la variable menuCollapsed -->
+    <ion-menu contentId="main-content" menuId="main-menu" side="start" type="reveal" [disabled]="menuCollapsed">
       <ion-header>
         <ion-toolbar>
           <ion-title>Menú</ion-title>
@@ -18,19 +17,22 @@
       </ion-content>
     </ion-menu>
 
-    <!-- ✅ Contenido principal -->
+    <!-- Contenido principal -->
     <div class="main-container ion-page" id="main-content">
       <ion-header>
         <ion-toolbar>
           <ion-buttons slot="start">
-            <!-- Botón de menú (Funciona en móviles) -->
-            <ion-menu-button menu="main-menu"></ion-menu-button>
+            <ion-button (click)="toggleMenu()" autoHide="false" fill="clear">
+              <ion-icon slot="icon-only" [name]="menuCollapsed ? 'menu-outline' : 'close-outline'" color="dark"></ion-icon>
+            </ion-button>
           </ion-buttons>
           <ion-title>Chat</ion-title>
         </ion-toolbar>
-      </ion-header>
+    </ion-header>
+
 
       <ion-content class="chat-content">
+        <!-- Aquí va el contenido del chat -->
         <div class="chat-container">
           <div class="messages">
             <div
@@ -43,7 +45,7 @@
           </div>
         </div>
 
-        <!-- ✅ Caja de entrada (Siempre en la parte inferior) -->
+        <!-- Caja de entrada fija en la parte inferior -->
         <div class="chat-input-container">
           <ion-item>
             <ion-input
@@ -55,9 +57,7 @@
             <ion-button (click)="sendMessage()">Send</ion-button>
           </ion-item>
         </div>
-
       </ion-content>
     </div>
-
   </ion-split-pane>
 </ion-app>
