@@ -1,63 +1,115 @@
 <ion-app>
-  <!-- Split-pane activo solo en pantallas grandes -->
-  <ion-split-pane when="(min-width: 769px)" [disabled]="menuCollapsed" contentId="main-content">
-    <!-- Menú lateral con binding a la variable menuCollapsed -->
-    <ion-menu contentId="main-content" menuId="main-menu" side="start" type="reveal" [disabled]="menuCollapsed">
+  <!-- Versión escritorio -->
+  <ng-container *ngIf="isDesktop; else mobileTemplate">
+    <ion-split-pane when="(min-width: 769px)" [disabled]="menuCollapsed" contentId="main-content">
+      <ion-menu contentId="main-content" menuId="main-menu" side="start" type="reveal" [disabled]="menuCollapsed">
+        <ion-header>
+          <ion-toolbar>
+            <ion-title>Menú</ion-title>
+          </ion-toolbar>
+        </ion-header>
+        <ion-content class="ion-padding">
+          <ion-list>
+            <ion-item button>Opción 1</ion-item>
+            <ion-item button>Opción 2</ion-item>
+            <ion-item button>Opción 3</ion-item>
+          </ion-list>
+        </ion-content>
+      </ion-menu>
+
+      <div class="main-container ion-page" id="main-content">
+        <ion-header>
+          <ion-toolbar>
+            <ion-buttons slot="start">
+              <ion-button (click)="toggleMenu()" autoHide="false" fill="clear">
+                <ion-icon slot="icon-only" [name]="menuCollapsed ? 'menu-outline' : 'close-outline'" color="dark"></ion-icon>
+              </ion-button>
+            </ion-buttons>
+            <ion-title>Chat</ion-title>
+          </ion-toolbar>
+        </ion-header>
+
+        <ion-content class="chat-content">
+          <div class="chat-container">
+            <div class="messages">
+              <div class="message" *ngFor="let message of messages"
+                   [ngClass]="{'sent': message.sent, 'received': !message.sent}">
+                <p>{{ message.text }}</p>
+              </div>
+            </div>
+          </div>
+          <div class="chat-input-container">
+            <ion-item>
+              <ion-input class="chat-input" [(ngModel)]="newMessage" placeholder="Type a message..."
+                         (keydown.enter)="sendMessage()"></ion-input>
+              <ion-button (click)="sendMessage()">Send</ion-button>
+            </ion-item>
+          </div>
+        </ion-content>
+      </div>
+    </ion-split-pane>
+  </ng-container>
+
+  <!-- Versión móvil -->
+  <ng-template #mobileTemplate>
+    <ion-menu contentId="main-content" menuId="main-menu" type="overlay">
       <ion-header>
         <ion-toolbar>
-          <ion-title>Menú</ion-title>
+          <ion-buttons slot="start">
+            <ion-menu-toggle menu="main-menu" autoHide="false">
+              <ion-button>
+                <ion-icon slot="icon-only" name="close-outline" color="dark"></ion-icon>
+              </ion-button>
+            </ion-menu-toggle>
+          </ion-buttons>
+          <ion-title>Menu Content</ion-title>
         </ion-toolbar>
       </ion-header>
       <ion-content class="ion-padding">
         <ion-list>
-          <ion-item button>Opción 1</ion-item>
-          <ion-item button>Opción 2</ion-item>
-          <ion-item button>Opción 3</ion-item>
+          <ion-menu-toggle menu="main-menu" autoHide="false">
+            <ion-item button (click)="selectOption('Opción 1')">Opción 1</ion-item>
+          </ion-menu-toggle>
+          <ion-menu-toggle menu="main-menu" autoHide="false">
+            <ion-item button (click)="selectOption('Opción 2')">Opción 2</ion-item>
+          </ion-menu-toggle>
+          <ion-menu-toggle menu="main-menu" autoHide="false">
+            <ion-item button (click)="selectOption('Opción 3')">Opción 3</ion-item>
+          </ion-menu-toggle>
         </ion-list>
       </ion-content>
     </ion-menu>
-
-    <!-- Contenido principal -->
-    <div class="main-container ion-page" id="main-content">
+      
+    <div class="ion-page" id="main-content">
       <ion-header>
         <ion-toolbar>
           <ion-buttons slot="start">
-            <ion-button (click)="toggleMenu()" autoHide="false" fill="clear">
-              <ion-icon slot="icon-only" [name]="menuCollapsed ? 'menu-outline' : 'close-outline'" color="dark"></ion-icon>
-            </ion-button>
+            <ion-menu-toggle menu="main-menu" autoHide="false">
+              <ion-button>
+                <ion-icon slot="icon-only" name="menu-outline" color="dark"></ion-icon>
+              </ion-button>
+            </ion-menu-toggle>
           </ion-buttons>
           <ion-title>Chat</ion-title>
         </ion-toolbar>
-    </ion-header>
-
-
+      </ion-header>
       <ion-content class="chat-content">
-        <!-- Aquí va el contenido del chat -->
         <div class="chat-container">
           <div class="messages">
-            <div
-              class="message"
-              *ngFor="let message of messages"
-              [ngClass]="{'sent': message.sent, 'received': !message.sent}"
-            >
+            <div class="message" *ngFor="let message of messages"
+                 [ngClass]="{'sent': message.sent, 'received': !message.sent}">
               <p>{{ message.text }}</p>
             </div>
           </div>
         </div>
-
-        <!-- Caja de entrada fija en la parte inferior -->
         <div class="chat-input-container">
           <ion-item>
-            <ion-input
-              class="chat-input"
-              [(ngModel)]="newMessage"
-              placeholder="Type a message..."
-              (keydown.enter)="sendMessage()"
-            ></ion-input>
+            <ion-input class="chat-input" [(ngModel)]="newMessage" placeholder="Type a message..."
+                       (keydown.enter)="sendMessage()"></ion-input>
             <ion-button (click)="sendMessage()">Send</ion-button>
           </ion-item>
         </div>
       </ion-content>
     </div>
-  </ion-split-pane>
+  </ng-template>
 </ion-app>

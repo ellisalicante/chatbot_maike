@@ -1,8 +1,23 @@
 import { CommonModule } from '@angular/common';
 import { HttpClientModule } from '@angular/common/http';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, HostListener } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { IonButton, IonButtons, IonContent, IonHeader, IonInput, IonItem, IonList, IonMenu, IonSplitPane, IonTitle, IonToolbar, IonMenuButton, IonApp, IonIcon, IonMenuToggle } from '@ionic/angular/standalone';
+import {
+  IonButton,
+  IonButtons,
+  IonContent,
+  IonHeader,
+  IonInput,
+  IonItem,
+  IonList,
+  IonMenu,
+  IonSplitPane,
+  IonTitle,
+  IonToolbar,
+  IonApp,
+  IonIcon,
+  IonMenuToggle
+} from '@ionic/angular/standalone';
 import { ChatService } from '../../services/chat.service';
 import { MenuController } from '@ionic/angular';
 
@@ -11,47 +26,75 @@ import { MenuController } from '@ionic/angular';
   templateUrl: 'chat.page.html',
   styleUrls: ['chat.page.scss'],
   standalone: true,
-  imports: [CommonModule, FormsModule, HttpClientModule, IonInput, IonContent, IonHeader, IonToolbar, IonTitle, IonItem, IonButton, IonMenu, IonList, IonSplitPane, IonButtons, IonMenuButton, IonApp, IonIcon, IonMenuToggle ],
+  imports: [
+    CommonModule,
+    FormsModule,
+    HttpClientModule,
+    IonInput,
+    IonContent,
+    IonHeader,
+    IonToolbar,
+    IonTitle,
+    IonItem,
+    IonButton,
+    IonMenu,
+    IonList,
+    IonSplitPane,
+    IonButtons,
+    IonApp,
+    IonIcon,
+    IonMenuToggle
+  ],
   providers: [MenuController]
 })
 export class ChatPage implements OnInit {
   messages: any[] = [];
   newMessage = '';
   username: string = '';
-  // Variable para controlar si el menú está colapsado (true: oculto, false: visible)
-  menuCollapsed: boolean = false;
+  menuCollapsed = false;
+  isDesktop: boolean = window.innerWidth >= 769;
 
-  constructor(private chatService: ChatService, private menuController: MenuController) {}
+  constructor(
+    private chatService: ChatService,
+    private menuController: MenuController
+  ) {}
 
-  ngOnInit() {
+  ngOnInit(): void {
     this.username = localStorage.getItem('username') || 'Anonymous';
     this.loadMessages();
   }
 
-  loadMessages() {
-    this.chatService.getMessages(this.username).subscribe((messages) => {
+  @HostListener('window:resize')
+  onResize(): void {
+    this.isDesktop = window.innerWidth >= 769;
+  }
+
+  loadMessages(): void {
+    this.chatService.getMessages(this.username).subscribe(messages => {
       this.messages = messages;
     });
   }
 
-  sendMessage() {
+  sendMessage(): void {
     if (this.newMessage.trim().length > 0) {
       const message = { text: this.newMessage, sent: true, username: this.username };
-      this.chatService.sendMessage(message).subscribe((response) => {
-        this.messages.push(message);
-        this.messages.push(response);
+      this.chatService.sendMessage(message).subscribe(response => {
+        this.messages.push(message, response);
         this.newMessage = '';
       });
     }
   }
 
-  // Método para alternar manualmente el estado del menú
-  toggleMenu() {
+  toggleMenu(): void {
     this.menuCollapsed = !this.menuCollapsed;
     if (this.menuCollapsed) {
       this.menuController.close('main-menu');
     } else {
       this.menuController.open('main-menu');
     }
+  }
+
+  selectOption(option: string): void {
+    console.log('Opción seleccionada:', option);
   }
 }
