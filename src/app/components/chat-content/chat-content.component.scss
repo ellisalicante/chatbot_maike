@@ -1,0 +1,67 @@
+:host {
+    display: block;
+    height: 100vh;
+  }
+  
+  .chat-content {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    width: 100%;
+  }
+  
+  .chat-container {
+    flex: 1; /* Ocupa el espacio disponible */
+    padding: 10px;
+    background-color: #f5f5f5;
+    overflow-y: auto;
+    height: calc(100% - 60px); /* Resta la altura del input */
+
+    .messages {
+        flex: 1;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        height: 100%;
+
+        .message {
+            padding: 10px;
+            border-radius: 10px;
+            max-width: 70%;
+            font-size: 14px;
+            line-height: 1.4;
+            word-wrap: break-word;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+
+            &.sent {
+                background-color: #DCF8C6;
+                align-self: flex-end;
+                text-align: right;
+              }
+              
+              &.received {
+                background-color: #FFFFFF;
+                align-self: flex-start;
+                text-align: left;
+                border: 1px solid #E5E5E5;
+              }
+          }
+      }  
+  }
+  
+  .chat-input-container {
+    height: 60px; /* Altura fija para el input */
+    background-color: #f8f8f8;
+    border-top: 1px solid #ddd;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 5px;
+    width: 100%;
+
+    ion-item {
+        width: 100%;
+      }
+  }
+  

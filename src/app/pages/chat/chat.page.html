@@ -28,24 +28,8 @@
             <ion-title>Chat</ion-title>
           </ion-toolbar>
         </ion-header>
-
-        <ion-content class="chat-content">
-          <div class="chat-container">
-            <div class="messages">
-              <div class="message" *ngFor="let message of messages"
-                   [ngClass]="{'sent': message.sent, 'received': !message.sent}">
-                <p>{{ message.text }}</p>
-              </div>
-            </div>
-          </div>
-          <div class="chat-input-container">
-            <ion-item>
-              <ion-input class="chat-input" [(ngModel)]="newMessage" placeholder="Type a message..."
-                         (keydown.enter)="sendMessage()"></ion-input>
-              <ion-button (click)="sendMessage()">Send</ion-button>
-            </ion-item>
-          </div>
-        </ion-content>
+        <!-- Se utiliza el componente del chat -->
+        <app-chat-content></app-chat-content>
       </div>
     </ion-split-pane>
   </ng-container>
@@ -56,6 +40,7 @@
       <ion-header>
         <ion-toolbar>
           <ion-buttons slot="start">
+            <!-- Botón dentro del menú para cerrarlo -->
             <ion-menu-toggle menu="main-menu" autoHide="false">
               <ion-button>
                 <ion-icon slot="icon-only" name="close-outline" color="dark"></ion-icon>
@@ -79,11 +64,12 @@
         </ion-list>
       </ion-content>
     </ion-menu>
-      
+
     <div class="ion-page" id="main-content">
       <ion-header>
         <ion-toolbar>
           <ion-buttons slot="start">
+            <!-- Botón fuera del menú para abrir/cerrar el menú -->
             <ion-menu-toggle menu="main-menu" autoHide="false">
               <ion-button>
                 <ion-icon slot="icon-only" name="menu-outline" color="dark"></ion-icon>
@@ -93,23 +79,8 @@
           <ion-title>Chat</ion-title>
         </ion-toolbar>
       </ion-header>
-      <ion-content class="chat-content">
-        <div class="chat-container">
-          <div class="messages">
-            <div class="message" *ngFor="let message of messages"
-                 [ngClass]="{'sent': message.sent, 'received': !message.sent}">
-              <p>{{ message.text }}</p>
-            </div>
-          </div>
-        </div>
-        <div class="chat-input-container">
-          <ion-item>
-            <ion-input class="chat-input" [(ngModel)]="newMessage" placeholder="Type a message..."
-                       (keydown.enter)="sendMessage()"></ion-input>
-            <ion-button (click)="sendMessage()">Send</ion-button>
-          </ion-item>
-        </div>
-      </ion-content>
+      <!-- Se utiliza el componente del chat -->
+      <app-chat-content></app-chat-content>
     </div>
   </ng-template>
 </ion-app>

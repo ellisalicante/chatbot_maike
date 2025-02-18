@@ -1,5 +1,4 @@
 import { CommonModule } from '@angular/common';
-import { HttpClientModule } from '@angular/common/http';
 import { Component, OnInit, HostListener } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
@@ -7,7 +6,6 @@ import {
   IonButtons,
   IonContent,
   IonHeader,
-  IonInput,
   IonItem,
   IonList,
   IonMenu,
@@ -18,8 +16,8 @@ import {
   IonIcon,
   IonMenuToggle
 } from '@ionic/angular/standalone';
-import { ChatService } from '../../services/chat.service';
 import { MenuController } from '@ionic/angular';
+import { ChatContentComponent } from '../../components/chat-content/chat-content.component';
 
 @Component({
   selector: 'app-chat',
@@ -29,8 +27,6 @@ import { MenuController } from '@ionic/angular';
   imports: [
     CommonModule,
     FormsModule,
-    HttpClientModule,
-    IonInput,
     IonContent,
     IonHeader,
     IonToolbar,
@@ -43,46 +39,24 @@ import { MenuController } from '@ionic/angular';
     IonButtons,
     IonApp,
     IonIcon,
-    IonMenuToggle
+    IonMenuToggle,
+    ChatContentComponent
   ],
   providers: [MenuController]
 })
 export class ChatPage implements OnInit {
-  messages: any[] = [];
-  newMessage = '';
-  username: string = '';
   menuCollapsed = false;
   isDesktop: boolean = window.innerWidth >= 769;
 
-  constructor(
-    private chatService: ChatService,
-    private menuController: MenuController
-  ) {}
+  constructor(private menuController: MenuController) {}
 
   ngOnInit(): void {
-    this.username = localStorage.getItem('username') || 'Anonymous';
-    this.loadMessages();
+    // La lógica de mensajes se maneja en ChatContentComponent
   }
 
   @HostListener('window:resize')
   onResize(): void {
     this.isDesktop = window.innerWidth >= 769;
-  }
-
-  loadMessages(): void {
-    this.chatService.getMessages(this.username).subscribe(messages => {
-      this.messages = messages;
-    });
-  }
-
-  sendMessage(): void {
-    if (this.newMessage.trim().length > 0) {
-      const message = { text: this.newMessage, sent: true, username: this.username };
-      this.chatService.sendMessage(message).subscribe(response => {
-        this.messages.push(message, response);
-        this.newMessage = '';
-      });
-    }
   }
 
   toggleMenu(): void {
@@ -96,5 +70,6 @@ export class ChatPage implements OnInit {
 
   selectOption(option: string): void {
     console.log('Opción seleccionada:', option);
+    this.menuController.close('main-menu');
   }
 }
