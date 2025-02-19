@@ -14,7 +14,8 @@ import {
   IonToolbar,
   IonApp,
   IonIcon,
-  IonMenuToggle
+  IonMenuToggle,
+  IonImg
 } from '@ionic/angular/standalone';
 import { MenuController } from '@ionic/angular';
 import { ChatContentComponent } from '../../components/chat-content/chat-content.component';
@@ -40,6 +41,7 @@ import { ChatContentComponent } from '../../components/chat-content/chat-content
     IonApp,
     IonIcon,
     IonMenuToggle,
+    IonImg,
     ChatContentComponent
   ],
   providers: [MenuController]

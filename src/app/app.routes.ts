@@ -9,6 +9,11 @@ export const routes: Routes = [
     component: LoginPage
   },
   {
+    path: 'login',
+    redirectTo: '',
+    pathMatch: 'full'
+  },
+  {
     path: 'chat',
     component: ChatPage,
     providers: [provideHttpClient()]

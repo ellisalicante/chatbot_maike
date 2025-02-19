@@ -5,7 +5,7 @@ import { provideHttpClient } from "@angular/common/http";
 
 // Importa addIcons y los íconos que necesitas
 import { addIcons } from 'ionicons';
-import { menuOutline, closeOutline } from 'ionicons/icons';
+import { menuOutline, closeOutline, searchOutline, addCircleOutline, sendOutline } from 'ionicons/icons';
 
 import { routes } from './app/app.routes';
 import { AppComponent } from './app/app.component';
@@ -13,7 +13,10 @@ import { AppComponent } from './app/app.component';
 // Registra los iconos
 addIcons({
   'menu-outline': menuOutline,
-  'close-outline': closeOutline
+  'close-outline': closeOutline,
+  'search-outline': searchOutline,
+  'add-circle-outline': addCircleOutline,
+  'send-outline': sendOutline
 });
 
 bootstrapApplication(AppComponent, {

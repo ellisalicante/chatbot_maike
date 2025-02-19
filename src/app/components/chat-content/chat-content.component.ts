@@ -1,11 +1,12 @@
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import {
   IonContent,
   IonInput,
   IonItem,
-  IonButton
+  IonButton,
+  IonIcon
 } from '@ionic/angular/standalone';
 import { ChatService } from 'src/app/services/chat.service';
 
@@ -20,7 +21,8 @@ import { ChatService } from 'src/app/services/chat.service';
     IonContent,
     IonInput,
     IonItem,
-    IonButton
+    IonButton,
+    IonIcon
   ]
 })
 export class ChatContentComponent implements OnInit {

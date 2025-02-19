@@ -1,2 +1,19 @@
-// For information on how to create your own theme, please see:
-// http://ionicframework.com/docs/theming/
+:root {
+  --ion-color-custom-purple: #6A0DAD;
+  --ion-color-custom-lavender: #B19CD9;
+}
+
+$colors: (
+  primary: (
+    base: var(--ion-color-custom-purple),
+    contrast: #ffffff,
+    shade: #5e0b88,
+    tint: #7a1fbf
+  ),
+  secondary: (
+    base: var(--ion-color-custom-lavender),
+    contrast: #ffffff,
+    shade: #8b7da7,
+    tint: var(--ion-color-custom-new) // Usamos el nuevo color
+  )
+);

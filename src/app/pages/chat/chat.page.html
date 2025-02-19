@@ -5,14 +5,30 @@
       <ion-menu contentId="main-content" menuId="main-menu" side="start" type="reveal" [disabled]="menuCollapsed">
         <ion-header>
           <ion-toolbar>
-            <ion-title>Menú</ion-title>
+            <ion-buttons slot="start">
+              <!-- Botón para cerrar el menú, visible solo si el menú está abierto -->
+              <ion-menu-toggle menu="main-menu" autoHide="false" *ngIf="!menuCollapsed">
+                <ion-button (click)="toggleMenu()">
+                  <ion-icon slot="icon-only" name="close-outline" color="dark"></ion-icon>
+                </ion-button>
+              </ion-menu-toggle>
+            </ion-buttons>
+            <!-- Se omite el título en el menú -->
+            <ion-buttons slot="end">
+              <ion-button>
+                <ion-icon slot="icon-only" name="search-outline" color="dark"></ion-icon>
+              </ion-button>
+              <ion-button>
+                <ion-icon slot="icon-only" name="add-circle-outline" color="dark"></ion-icon>
+              </ion-button>
+            </ion-buttons>
           </ion-toolbar>
         </ion-header>
         <ion-content class="ion-padding">
           <ion-list>
-            <ion-item button>Opción 1</ion-item>
-            <ion-item button>Opción 2</ion-item>
-            <ion-item button>Opción 3</ion-item>
+            <ion-item button>Title 1</ion-item>
+            <ion-item button>Title 2</ion-item>
+            <ion-item button>Title 3</ion-item>
           </ion-list>
         </ion-content>
       </ion-menu>
@@ -21,14 +37,22 @@
         <ion-header>
           <ion-toolbar>
             <ion-buttons slot="start">
-              <ion-button (click)="toggleMenu()" autoHide="false" fill="clear">
-                <ion-icon slot="icon-only" [name]="menuCollapsed ? 'menu-outline' : 'close-outline'" color="dark"></ion-icon>
-              </ion-button>
+              <!-- Botón para abrir el menú, visible solo si el menú está cerrado -->
+              <ion-menu-toggle menu="main-menu" autoHide="false" *ngIf="menuCollapsed">
+                <ion-button (click)="toggleMenu()">
+                  <ion-icon slot="icon-only" name="menu-outline" color="dark"></ion-icon>
+                </ion-button>
+              </ion-menu-toggle>
             </ion-buttons>
-            <ion-title>Chat</ion-title>
+            <!-- Título centrado -->
+            <ion-title class="header-title">Title 1</ion-title>
+            <ion-buttons slot="end">
+              <!-- Imagen redonda en la parte derecha -->
+              <ion-img src="assets/avatar.png" class="header-image"></ion-img>
+            </ion-buttons>
           </ion-toolbar>
         </ion-header>
-        <!-- Se utiliza el componente del chat -->
+        <!-- Se utiliza el componente que gestiona el chat -->
         <app-chat-content></app-chat-content>
       </div>
     </ion-split-pane>
@@ -47,19 +71,27 @@
               </ion-button>
             </ion-menu-toggle>
           </ion-buttons>
-          <ion-title>Menu Content</ion-title>
+          <!-- Se omite el título en el menú y se añaden los iconos a la derecha -->
+          <ion-buttons slot="end">
+            <ion-button>
+              <ion-icon slot="icon-only" name="search-outline" color="dark"></ion-icon>
+            </ion-button>
+            <ion-button>
+              <ion-icon slot="icon-only" name="add-circle-outline" color="dark"></ion-icon>
+            </ion-button>
+          </ion-buttons>
         </ion-toolbar>
       </ion-header>
       <ion-content class="ion-padding">
         <ion-list>
           <ion-menu-toggle menu="main-menu" autoHide="false">
-            <ion-item button (click)="selectOption('Opción 1')">Opción 1</ion-item>
+            <ion-item button (click)="selectOption('Title 1')">Title 1</ion-item>
           </ion-menu-toggle>
           <ion-menu-toggle menu="main-menu" autoHide="false">
-            <ion-item button (click)="selectOption('Opción 2')">Opción 2</ion-item>
+            <ion-item button (click)="selectOption('Title 2')">Title 2</ion-item>
           </ion-menu-toggle>
           <ion-menu-toggle menu="main-menu" autoHide="false">
-            <ion-item button (click)="selectOption('Opción 3')">Opción 3</ion-item>
+            <ion-item button (click)="selectOption('Title 3')">Title 3</ion-item>
           </ion-menu-toggle>
         </ion-list>
       </ion-content>
@@ -71,15 +103,19 @@
           <ion-buttons slot="start">
             <!-- Botón fuera del menú para abrir/cerrar el menú -->
             <ion-menu-toggle menu="main-menu" autoHide="false">
-              <ion-button>
+              <ion-button (click)="toggleMenu()">
                 <ion-icon slot="icon-only" name="menu-outline" color="dark"></ion-icon>
               </ion-button>
             </ion-menu-toggle>
           </ion-buttons>
-          <ion-title>Chat</ion-title>
+          <!-- Título centrado -->
+          <ion-title class="header-title">Title 1</ion-title>
+          <ion-buttons slot="end">
+            <!-- Imagen redonda en la parte derecha -->
+            <ion-img src="assets/avatar.png" class="header-image"></ion-img>
+          </ion-buttons>
         </ion-toolbar>
       </ion-header>
-      <!-- Se utiliza el componente del chat -->
       <app-chat-content></app-chat-content>
     </div>
   </ng-template>
