@@ -9,13 +9,21 @@ ion-menu {
   --width: 250px;
   min-width: 250px;
   height: 100vh;
+
+  ion-toolbar {
+    --background: var(--ion-color-custom-lavender)
+  }
   
   ion-content {
-    --background: white;
+    --background: var(--ion-color-custom-lavender);
+
+    ion-list {
+      background: transparent;
+    }
 
     ion-item {
       border-radius: 10px;
-      --background: var(--ion-color-custom-lavender);
+      --background: white;
       margin-bottom: 20px;
       /* Opcional: quita el borde si lo deseas */
       border: none;
