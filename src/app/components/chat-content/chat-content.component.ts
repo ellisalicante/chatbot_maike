@@ -3,10 +3,10 @@ import { FormsModule } from '@angular/forms';
 import { Component, OnInit } from '@angular/core';
 import {
   IonContent,
-  IonInput,
   IonItem,
   IonButton,
-  IonIcon
+  IonIcon,
+  IonTextarea
 } from '@ionic/angular/standalone';
 import { ChatService } from 'src/app/services/chat.service';
 
@@ -19,10 +19,10 @@ import { ChatService } from 'src/app/services/chat.service';
     CommonModule,
     FormsModule,
     IonContent,
-    IonInput,
-    IonItem,
     IonButton,
-    IonIcon
+    IonIcon,
+    IonItem,
+    IonTextarea
   ]
 })
 export class ChatContentComponent implements OnInit {
@@ -46,10 +46,14 @@ export class ChatContentComponent implements OnInit {
   sendMessage(): void {
     const text = this.newMessage.trim();
     if (!text) return;
-    const message = { text, sent: true, username: this.username };
+    const message = { text, sent: true, username: this.username, expanded: false };
     this.chatService.sendMessage(message).subscribe(response => {
       this.messages.push(message, response);
       this.newMessage = '';
     });
+  }
+
+  isFirstMessageOfType(index: number, sent: boolean): boolean {
+    return this.messages.findIndex(m => m.sent === sent) === index;
   }
 }

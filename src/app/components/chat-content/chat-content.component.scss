@@ -3,117 +3,116 @@
   height: 100%;
 }
 
+/* ion-content se usa como contenedor principal en columna */
 .chat-content {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Contenedor principal que divide el espacio en dos partes:
+   - chat-container: mensajes (flex: 1 para ocupar el espacio restante)
+   - chat-input-container: input (visible siempre al final) */
+.chat-wrapper {
   display: flex;
   flex-direction: column;
   height: 100%;
-  width: 100%;
 }
 
+/* Contenedor de mensajes: ocupa el espacio restante */
 .chat-container {
-  flex: 1; /* Ocupa el espacio disponible */
+  flex: 1;
   padding: 10px;
   background-color: white;
   overflow-y: auto;
-  height: calc(100% - 80px); /* Resta la altura del input */
-  //background: var(--ion-color-custom-light-lavander);
-
-  .messages {
-    flex: 1;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    height: 100%;
-
-  .message {
-    padding: 10px;
-    border-radius: 10px;
-    max-width: 70%;
-    font-size: 14px;
-    line-height: 1.4;
-    word-wrap: break-word;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-
-    &.sent {
-        background-color: var(--ion-color-custom-lavender);
-        align-self: flex-end;
-        text-align: right;
-      }
-      
-      &.received {
-        align-self: flex-start;
-        text-align: left;
-        box-shadow: none;
-        //border: 1px solid #E5E5E5;
-
-        /* Aplica el efecto solo al párrafo dentro del mensaje */
-        p {
-          overflow: hidden; 
-          white-space: nowrap;
-          width: 0;
-          animation: typewriter 1.5s steps(20, end) forwards;
-          position: relative;
-        }
-        
-        p::after {
-          content: '';
-          position: absolute;
-          right: 0;
-          top: 0;
-          bottom: 0;
-          width: 2px;
-          background-color: black;
-          /* La primera animación parpadea indefinidamente,
-             la segunda (con retraso de 1.5s) se ejecuta en 0.1s y oculta el cursor */
-          animation: 
-            blinkCursor 0.75s step-end infinite,
-            hideCursor 0.1s linear 1.5s forwards;
-        }
-      }
-    }
-  }  
 }
 
+.messages {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Estilos para los mensajes */
+.messages .message {
+  padding: 10px;
+  border-radius: 10px;
+  max-width: 70%;
+  font-size: 14px;
+  line-height: 1.4;
+  word-wrap: break-word;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  text-align: left;
+}
+
+.messages .message.sent {
+  background-color: var(--ion-color-custom-lavender);
+  align-self: flex-end;
+}
+
+.messages .message.received {
+  align-self: flex-start;
+  box-shadow: none;
+  border: 1px solid lightgray;
+}
+
+.messages .message p {
+  overflow: hidden;
+  white-space: pre-wrap;
+  position: relative;
+}
+
+.messages .message button {
+  background: transparent;
+  opacity: 0.7;
+}
+
+/* Contenedor del input: se coloca debajo del contenedor de mensajes */
 .chat-input-container {
-  height: 80px; /* Altura fija para el input */
+  padding: 0 5px 5px 5px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 5px;
+  background-color: white;
+}
 
-  ion-item {
-    width: 100%;
-    --min-height: 60px;
-    margin: 10px;
-    border: 1px solid lightgray;
-    border-radius: 10px;
+/* ion-item del input: sin margins para que se ajuste al ancho */
+.chat-input-container ion-item {
+  width: 100%;
+  margin: 0;
+  border: 1px solid lightgray;
+  border-radius: 10px;
+}
+
+/* Botón de envío */
+.send-btn {
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 50% !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 !important;
+  font-size: 18px;
+  --background: var(--ion-color-custom-purple);
+}
+
+/* Estilos para el ion-textarea: se expande hasta 7 líneas */
+.chat-input {
+  min-height: 48px;  // Aproximadamente 3 líneas
+  max-height: 112px; // Aproximadamente 7 líneas
+  overflow-y: auto;
+  &:active, &:focus-within {
+    --highlight-color-valid: var(--ion-color-custom-purple) !important;
   }
-
-  .send-btn {
-    width: 40px !important;
-    height: 40px !important;
-    border-radius: 50% !important;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0 !important;
-    font-size: 18px; /* Tamaño del ícono */
-    --background: var(--ion-color-custom-purple);
-  }
 }
 
-@keyframes typewriter {
-  from { width: 0; }
-  to { width: 100%; }
-}
-
-@keyframes blinkCursor {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0; }
-}
-
-@keyframes hideCursor {
-  from { opacity: 1; }
-  to { opacity: 0; }
+/* Estilos para el colapso del primer mensaje de cada tipo */
+.collapsed {
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
