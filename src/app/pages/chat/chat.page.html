@@ -1,77 +1,30 @@
 <ion-app>
-  <!-- Versión escritorio -->
+  <!-- Desktop version: use ion-split-pane -->
   <ng-container *ngIf="isDesktop; else mobileTemplate">
     <ion-split-pane when="(min-width: 769px)" [disabled]="menuCollapsed" contentId="main-content">
-      <ion-menu contentId="main-content" menuId="main-menu" side="start" type="reveal" [disabled]="menuCollapsed">
-        <ion-header>
-          <ion-toolbar>
-            <ion-buttons slot="start">
-              <!-- Botón para cerrar el menú, visible solo si el menú está abierto -->
-              <ion-menu-toggle menu="main-menu" autoHide="false" *ngIf="!menuCollapsed">
-                <ion-button (click)="toggleMenu()">
-                  <ion-icon slot="icon-only" name="close-outline" color="dark"></ion-icon>
-                </ion-button>
-              </ion-menu-toggle>
-            </ion-buttons>
-            <!-- Se omite el título en el menú -->
-            <ion-buttons slot="end">
-              <ion-button>
-                <ion-icon slot="icon-only" name="search-outline" color="dark"></ion-icon>
-              </ion-button>
-              <ion-button>
-                <ion-icon slot="icon-only" name="add-circle-outline" color="dark"></ion-icon>
-              </ion-button>
-            </ion-buttons>
-          </ion-toolbar>
-        </ion-header>
-        <ion-content class="ion-padding">
-          <ion-list>
-            <ion-item button>Title 1</ion-item>
-            <ion-item button>Title 2</ion-item>
-            <ion-item button>Title 3</ion-item>
-          </ion-list>
-        </ion-content>
-      </ion-menu>
-
-      <div class="main-container ion-page" id="main-content">
-        <ion-header>
-          <ion-toolbar>
-            <ion-buttons slot="start">
-              <!-- Botón para abrir el menú, visible solo si el menú está cerrado -->
-              <ion-menu-toggle menu="main-menu" autoHide="false" *ngIf="menuCollapsed">
-                <ion-button (click)="toggleMenu()">
-                  <ion-icon slot="icon-only" name="menu-outline" color="dark"></ion-icon>
-                </ion-button>
-              </ion-menu-toggle>
-            </ion-buttons>
-            <!-- Título centrado -->
-            <ion-title class="header-title">Title 1</ion-title>
-            <ion-buttons slot="end">
-              <!-- Imagen redonda en la parte derecha -->
-              <ion-img src="assets/avatar.png" class="header-image"></ion-img>
-            </ion-buttons>
-          </ion-toolbar>
-        </ion-header>
-        <!-- Se utiliza el componente que gestiona el chat -->
-        <app-chat-content></app-chat-content>
-      </div>
+      <ng-container *ngTemplateOutlet="commonContent"></ng-container>
     </ion-split-pane>
   </ng-container>
 
-  <!-- Versión móvil -->
+  <!-- Mobile version: use the shared content directly -->
   <ng-template #mobileTemplate>
-    <ion-menu contentId="main-content" menuId="main-menu" type="overlay">
+    <ng-container *ngTemplateOutlet="commonContent"></ng-container>
+  </ng-template>
+
+  <!-- Shared content for desktop and mobile -->
+  <ng-template #commonContent>
+    <!-- Side menu -->
+    <ion-menu contentId="main-content" menuId="main-menu" side="start" type="reveal" [disabled]="menuCollapsed" class="side-menu">
       <ion-header>
         <ion-toolbar>
           <ion-buttons slot="start">
-            <!-- Botón dentro del menú para cerrarlo -->
-            <ion-menu-toggle menu="main-menu" autoHide="false">
-              <ion-button>
+            <!-- Show close button if menu is open -->
+            <ion-menu-toggle menu="main-menu" autoHide="false" *ngIf="!menuCollapsed">
+              <ion-button (click)="toggleMenu()">
                 <ion-icon slot="icon-only" name="close-outline" color="dark"></ion-icon>
               </ion-button>
             </ion-menu-toggle>
           </ion-buttons>
-          <!-- Se omite el título en el menú y se añaden los iconos a la derecha -->
           <ion-buttons slot="end">
             <ion-button>
               <ion-icon slot="icon-only" name="search-outline" color="dark"></ion-icon>
@@ -82,41 +35,56 @@
           </ion-buttons>
         </ion-toolbar>
       </ion-header>
-      <ion-content class="ion-padding">
-        <ion-list>
-          <ion-menu-toggle menu="main-menu" autoHide="false">
-            <ion-item button (click)="selectOption('Title 1')">Title 1</ion-item>
-          </ion-menu-toggle>
-          <ion-menu-toggle menu="main-menu" autoHide="false">
-            <ion-item button (click)="selectOption('Title 2')">Title 2</ion-item>
-          </ion-menu-toggle>
-          <ion-menu-toggle menu="main-menu" autoHide="false">
-            <ion-item button (click)="selectOption('Title 3')">Title 3</ion-item>
-          </ion-menu-toggle>
+      <ion-content class="menu-content ion-padding">
+        <ion-list class="menu-list">
+          <ion-item button class="menu-item">Title 1</ion-item>
+          <ion-item button class="menu-item">Title 2</ion-item>
+          <ion-item button class="menu-item">Title 3</ion-item>
         </ion-list>
       </ion-content>
     </ion-menu>
 
-    <div class="ion-page" id="main-content">
-      <ion-header>
+    <!-- Main container -->
+    <div class="main-container ion-page" id="main-content">
+      <!-- Header (only show after loading is complete) -->
+      <ion-header *ngIf="!isLoading" class="main-header">
         <ion-toolbar>
           <ion-buttons slot="start">
-            <!-- Botón fuera del menú para abrir/cerrar el menú -->
-            <ion-menu-toggle menu="main-menu" autoHide="false">
+            <!-- Show menu toggle button if the menu is collapsed -->
+            <ion-menu-toggle menu="main-menu" autoHide="false" *ngIf="menuCollapsed">
               <ion-button (click)="toggleMenu()">
                 <ion-icon slot="icon-only" name="menu-outline" color="dark"></ion-icon>
               </ion-button>
             </ion-menu-toggle>
           </ion-buttons>
-          <!-- Título centrado -->
-          <ion-title class="header-title">Title 1</ion-title>
+          <!-- Display essay title only when chat is visible -->
+          <ion-title *ngIf="!isLoading && messages && messages.length > 0 && essayTitle" class="header-title">
+            {{ essayTitle }}
+          </ion-title>
           <ion-buttons slot="end">
-            <!-- Imagen redonda en la parte derecha -->
             <ion-img src="assets/avatar.png" class="header-image"></ion-img>
           </ion-buttons>
         </ion-toolbar>
       </ion-header>
-      <app-chat-content></app-chat-content>
+
+      <!-- Main content area -->
+      <ion-content class="main-content ion-padding">
+        <!-- Show spinner while loading messages -->
+        <ng-container *ngIf="isLoading">
+          <div class="loading-container">
+            <ion-spinner></ion-spinner>
+          </div>
+        </ng-container>
+        <!-- When not loading, show either chat-content or essay-input -->
+        <ng-container *ngIf="!isLoading">
+          <ng-container *ngIf="messages && messages.length > 0; else essayTemplate">
+            <app-chat-content [messages]="messages"></app-chat-content>
+          </ng-container>
+          <ng-template #essayTemplate>
+            <app-essay-input (essaySubmit)="onEssaySubmit($event)"></app-essay-input>
+          </ng-template>
+        </ng-container>
+      </ion-content>
     </div>
   </ng-template>
 </ion-app>

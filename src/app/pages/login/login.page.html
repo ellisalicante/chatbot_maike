@@ -1,10 +1,14 @@
-<ion-content>
+<ion-content class="login-content">
   <div class="container">
+    <!-- Logo -->
     <img src="assets/maike_letters.png" alt="Maike Letters" class="logo">
+    <!-- Login form -->
     <div class="form">
-      <ion-list>
-        <ion-item>
+      <ion-list class="login-list">
+        <ion-item class="login-item">
+          <!-- Floating label for Username -->
           <ion-input
+            class="login-input"
             [(ngModel)]="username"
             type="text"
             fill="solid"
@@ -14,7 +18,8 @@
           </ion-input>
         </ion-item>
       </ion-list>
-      <ion-button (click)="login()">Log in</ion-button>
+      <!-- Login button -->
+      <ion-button class="login-button" (click)="login()">Log in</ion-button>
     </div>
   </div>
 </ion-content>

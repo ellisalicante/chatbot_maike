@@ -1,0 +1,39 @@
+<ion-content class="essay-content">
+  <div class="center-wrapper">
+    <div class="essay-container">
+      <!-- Header section -->
+      <div class="essay-header">
+        <h3>Please enter your essay details</h3>
+      </div>
+      <!-- Form section -->
+      <ion-item class="essay-item">
+        <div class="essay-input-wrapper">
+          <!-- Essay title textarea with floating label behavior -->
+          <ion-textarea 
+            class="essay-title"
+            placeholder="Enter your essay title..."
+            [(ngModel)]="essayTitle"
+            autoGrow="true">
+          </ion-textarea>
+          <!-- Divider between title and content -->
+          <hr class="divider">
+          <!-- Essay content textarea -->
+          <ion-textarea 
+            class="essay-textarea"
+            placeholder="Start writing your essay..."
+            [(ngModel)]="essayContent"
+            autoGrow="true">
+          </ion-textarea>
+        </div>
+        <!-- Send button -->
+        <ion-button 
+          class="send-btn"
+          [disabled]="!essayTitle || !essayContent"
+          (click)="submitEssay()"
+          shape="round">
+          <ion-icon slot="icon-only" name="send-outline"></ion-icon>
+        </ion-button>
+      </ion-item>
+    </div>
+  </div>
+</ion-content>

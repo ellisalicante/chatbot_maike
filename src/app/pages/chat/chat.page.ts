@@ -15,10 +15,13 @@ import {
   IonApp,
   IonIcon,
   IonMenuToggle,
-  IonImg
+  IonImg,
+  IonSpinner
 } from '@ionic/angular/standalone';
 import { MenuController } from '@ionic/angular';
 import { ChatContentComponent } from '../../components/chat-content/chat-content.component';
+import { EssayInputComponent } from '../../components/essay-input/essay-input.component';
+import { ChatService } from 'src/app/services/chat.service';
 
 @Component({
   selector: 'app-chat',
@@ -42,18 +45,41 @@ import { ChatContentComponent } from '../../components/chat-content/chat-content
     IonIcon,
     IonMenuToggle,
     IonImg,
-    ChatContentComponent
+    IonSpinner,
+    ChatContentComponent,
+    EssayInputComponent
   ],
   providers: [MenuController]
 })
 export class ChatPage implements OnInit {
-  menuCollapsed = false;
+  // Initially, the menu is collapsed and essay input is shown until messages exist.
+  menuCollapsed = true;
   isDesktop: boolean = window.innerWidth >= 769;
+  showChat: boolean = false;
+  essayTitle: string | undefined;
+  messages: any[] = [];
+  isLoading: boolean = true;
 
-  constructor(private menuController: MenuController) {}
+  constructor(
+    private menuController: MenuController,
+    private chatService: ChatService
+  ) {}
 
   ngOnInit(): void {
-    // La lógica de mensajes se maneja en ChatContentComponent
+    const username = localStorage.getItem('username') || 'Anonymous';
+    // Subscribe to chat messages
+    this.chatService.getMessages(username).subscribe((msgs) => {
+      this.messages = msgs;
+      this.isLoading = false;
+      if (this.messages && this.messages.length > 0) {
+        this.showChat = true;
+        // For desktop, open the menu when chat is visible
+        if (this.isDesktop) {
+          this.menuCollapsed = false;
+          this.menuController.open('main-menu');
+        }
+      }
+    });
   }
 
   @HostListener('window:resize')
@@ -61,6 +87,7 @@ export class ChatPage implements OnInit {
     this.isDesktop = window.innerWidth >= 769;
   }
 
+  // Toggle the side menu open/close
   toggleMenu(): void {
     this.menuCollapsed = !this.menuCollapsed;
     if (this.menuCollapsed) {
@@ -70,8 +97,34 @@ export class ChatPage implements OnInit {
     }
   }
 
+  // Close menu after selecting an option
   selectOption(option: string): void {
-    console.log('Opción seleccionada:', option);
+    console.log('Selected option:', option);
     this.menuController.close('main-menu');
+  }
+
+  // Called when the EssayInputComponent submits an essay.
+  onEssaySubmit(essayData: { title: string, content: string }): void {
+    console.log('Essay submitted:', essayData);
+    this.essayTitle = essayData.title;
+    const username = localStorage.getItem('username') || 'Anonymous';
+    const essayMessage = `Essay Title: ${essayData.title}\nEssay Content: ${essayData.content}`;
+    const message = {
+      text: essayMessage,
+      sent: true,
+      username: username,
+      expanded: false
+    };
+    // Send the essay as a message
+    this.chatService.sendMessage(message).subscribe(response => {
+      console.log('Essay message sent:', response);
+      this.messages.push(message, response);
+    });
+    this.showChat = true;
+    // For desktop, open the side menu automatically
+    if (this.isDesktop) {
+      this.menuCollapsed = false;
+      this.menuController.open('main-menu');
+    }
   }
 }

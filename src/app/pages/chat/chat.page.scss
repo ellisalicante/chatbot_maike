@@ -1,31 +1,36 @@
+/* Main container styling for ChatPage */
 .main-container {
   display: flex;
   height: 100%;
   width: 100%;
+
+  /* Remove default padding from inner scroll (if any) */
+  ion-content::part(scroll) {
+    padding: 0 !important;
+  }
 }
 
-ion-menu {
-  /* Valor por defecto para móviles */
+/* Side menu styling */
+.side-menu {
   --width: 250px;
   min-width: 250px;
   height: 100vh;
-
+  
   ion-toolbar {
-    --background: var(--ion-color-custom-lavender)
+    --background: var(--ion-color-custom-lavender);
   }
   
-  ion-content {
+  .menu-content {
     --background: var(--ion-color-custom-lavender);
-
-    ion-list {
+    
+    .menu-list {
       background: transparent;
     }
-
-    ion-item {
+    
+    .menu-item {
       border-radius: 10px;
       --background: white;
       margin-bottom: 20px;
-      /* Opcional: quita el borde si lo deseas */
       border: none;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -34,13 +39,15 @@ ion-menu {
     }
   }
 }
-/* Para escritorio: reduce el ancho */
+
+/* Desktop-specific menu width adjustment */
 @media (min-width: 769px) {
-  ion-split-pane ion-menu {
+  ion-split-pane ion-menu.side-menu {
     max-width: 300px !important;
   }
 }
 
+/* Header styling */
 ion-header {
   box-shadow: none;
 }
@@ -57,7 +64,15 @@ ion-header {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  border: 1px solid var(--ion-color-custom-purple);
+  border: 1px solid var(--ion-color-custom-lavender);
   object-fit: cover;
   margin-right: 10px;
+}
+
+/* Loading container to center spinner */
+.loading-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
 }

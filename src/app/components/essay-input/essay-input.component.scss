@@ -1,0 +1,100 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+/* Remove default ion-content paddings */
+.essay-content {
+  --padding-top: 0;
+  --padding-bottom: 0;
+}
+
+/* Center the content vertically and horizontally */
+.center-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%; /* Use full viewport height */
+  width: 100%;
+  transform: translateY(-10%); /* Slightly move content upward */
+}
+
+/* Container for the essay input form */
+.essay-container {
+  width: 90%;
+  max-width: 600px;
+  text-align: center;
+}
+
+/* Header styling */
+.essay-header {
+  margin-bottom: 30px;
+}
+
+/* Essay item: a vertical container for inputs and button */
+.essay-item {
+  width: 100%;
+  margin: 0;
+  border: 1px solid lightgray;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  --inner-border-width: 0;
+  --background-focused: transparent;
+}
+
+/* Wrapper for grouping the two textareas */
+.essay-input-wrapper {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+ion-textarea {
+  --padding-top: 5px;
+  --padding-bottom: 0;
+  &:active,
+  &:focus-within {
+    --highlight-color-valid: var(--ion-color-custom-purple) !important;
+  }
+}
+
+/* Essay title textarea: starts with one line and grows to 2 lines */
+.essay-title {
+  width: 100%;
+  margin: 0 0 5px 0;
+  /* Set max-height to 40px (approx. 2 lines) so it grows only until then */
+  max-height: 40px;
+  overflow-y: auto;
+}
+
+/* Divider between title and content */
+.divider {
+  border: none;
+  border-bottom: 1px solid lightgray;
+  margin: 5px 0;
+}
+
+/* Essay content textarea: displays about 7 lines initially */
+.essay-textarea {
+  min-height: 112px; // Approx. 7 lines
+  max-height: 200px; // Expand if needed
+  overflow-y: auto;
+  width: 100%;
+  margin: 5px 0;
+}
+
+/* Send button styling */
+.send-btn {
+  align-self: flex-end;
+  margin-top: 10px;
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 50% !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  --background: var(--ion-color-custom-purple);
+}

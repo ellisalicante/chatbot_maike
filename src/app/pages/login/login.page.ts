@@ -15,7 +15,8 @@ export class LoginPage {
 
   constructor(private router: Router) {}
 
-  login() {
+  // When the user logs in, store the username and navigate to the chat page
+  login(): void {
     if (this.username.trim().length > 0) {
       localStorage.setItem('username', this.username);
       this.router.navigate(['/chat']);
