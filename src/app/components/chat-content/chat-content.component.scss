@@ -11,6 +11,11 @@
   flex-direction: column;
 }
 
+/* Remove default padding from inner scroll (if any) */
+ion-content::part(scroll) {
+  padding: 0 !important;
+}
+
 /* Wrapper for message container and input */
 .chat-wrapper {
   display: flex;

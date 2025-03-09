@@ -1,32 +1,34 @@
-/* Main container styling for ChatPage */
+/* Main Container Styles */
 .main-container {
   display: flex;
   height: 100%;
   width: 100%;
 
-  /* Remove default padding from inner scroll (if any) */
+  // Remove default padding from inner scroll
   ion-content::part(scroll) {
     padding: 0 !important;
   }
 }
 
-/* Side menu styling */
+/* Side Menu Styles */
 .side-menu {
   --width: 250px;
   min-width: 250px;
   height: 100vh;
-  
-  ion-toolbar {
-    --background: var(--ion-color-custom-lavender);
+
+  .menu-header {
+    ion-toolbar {
+      --background: var(--ion-color-custom-lavender);
+    }
   }
-  
+
   .menu-content {
     --background: var(--ion-color-custom-lavender);
-    
+
     .menu-list {
       background: transparent;
     }
-    
+
     .menu-item {
       border-radius: 10px;
       --background: white;
@@ -40,14 +42,14 @@
   }
 }
 
-/* Desktop-specific menu width adjustment */
+/* Adjust side menu width on Desktop */
 @media (min-width: 769px) {
   ion-split-pane ion-menu.side-menu {
     max-width: 300px !important;
   }
 }
 
-/* Header styling */
+/* Header Styles */
 ion-header {
   box-shadow: none;
 }
@@ -69,10 +71,42 @@ ion-header {
   margin-right: 10px;
 }
 
-/* Loading container to center spinner */
+/* Loading Container */
 .loading-container {
   display: flex;
   justify-content: center;
   align-items: center;
   height: 100%;
+}
+
+/* Tabs Styles */
+ion-tabs {
+  --tabs-height: 50px;
+}
+
+@media (max-width: 768px) {
+  .main-container {
+    padding-bottom: 55px;
+  }
+}
+
+ion-tab-button {
+  --color-selected: var(--ion-color-custom-purple);
+}
+
+/* Desktop Split Layout */
+.desktop-split {
+  display: flex;
+  height: 100%;
+}
+
+.left-pane {
+  width: 40%; /* Adjust width as needed */
+  overflow: auto;
+  border-right: 1px solid #ccc;
+}
+
+.right-pane {
+  flex: 1;
+  overflow: auto;
 }
