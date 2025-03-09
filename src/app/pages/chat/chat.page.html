@@ -1,5 +1,5 @@
 <ion-app class="chat-app">
-  <!-- Desktop view -->
+  <!-- Desktop View using Split-Pane -->
   <ng-container *ngIf="isDesktop; else mobileTemplate">
     <ion-split-pane
       when="(min-width: 769px)"
@@ -11,10 +11,11 @@
     </ion-split-pane>
   </ng-container>
 
-  <!-- Mobile view -->
+  <!-- Mobile View using Tabs -->
   <ng-template #mobileTemplate>
     <ion-tabs class="chat-tabs">
       <ion-tab-bar slot="bottom" class="tabs-bar">
+        <!-- Chat Tab -->
         <ion-tab-button
           [selected]="selectedTab === 'chat'"
           (click)="selectedTab = 'chat'"
@@ -22,6 +23,7 @@
           <ion-icon name="chatbubble-outline"></ion-icon>
           <ion-label>Chat</ion-label>
         </ion-tab-button>
+        <!-- Versions Tab (disabled if no chat available) -->
         <ion-tab-button
           [disabled]="!showChat"
           [selected]="selectedTab === 'versions'"
@@ -31,12 +33,12 @@
           <ion-label>Versions</ion-label>
         </ion-tab-button>
       </ion-tab-bar>
-      <!-- Reuse common content to display header and menu -->
+      <!-- Reuse common content to show header and menu -->
       <ng-container *ngTemplateOutlet="commonContent"></ng-container>
     </ion-tabs>
   </ng-template>
 
-  <!-- Common content: menu, header and main content area -->
+  <!-- Common Content: Menu, Header and Main Content Area -->
   <ng-template #commonContent>
     <!-- Side Menu -->
     <ion-menu
@@ -50,7 +52,7 @@
       <ion-header class="menu-header">
         <ion-toolbar>
           <ion-buttons slot="start">
-            <!-- Close menu button -->
+            <!-- Close Menu Button -->
             <ion-menu-toggle menu="main-menu" autoHide="false" *ngIf="!menuCollapsed">
               <ion-button (click)="toggleMenu()">
                 <ion-icon slot="icon-only" name="close-outline" color="dark"></ion-icon>
@@ -58,15 +60,11 @@
             </ion-menu-toggle>
           </ion-buttons>
           <ion-buttons slot="end">
-            <!-- Eye button to toggle essay versions panel on desktop -->
-            <ion-button
-              *ngIf="isDesktop"
-              (click)="toggleEssayVersions()"
-              [disabled]="!showChat"
-            >
+            <!-- Toggle Essay Versions Panel (Desktop only) -->
+            <ion-button *ngIf="isDesktop" (click)="toggleEssayVersions()" [disabled]="!showChat">
               <ion-icon slot="icon-only" name="eye-outline" color="dark"></ion-icon>
             </ion-button>
-            <!-- New chat button -->
+            <!-- New Chat Button -->
             <ion-button (click)="newChat()">
               <ion-icon slot="icon-only" name="add-circle-outline" color="dark"></ion-icon>
             </ion-button>
@@ -84,49 +82,58 @@
 
     <!-- Main Container -->
     <div class="main-container ion-page" id="main-content">
-      <!-- Header (shared) -->
+      <!-- Shared Header -->
       <ion-header *ngIf="!isLoading" class="main-header">
         <ion-toolbar>
           <ion-buttons slot="start">
-            <!-- Menu toggle when menu is collapsed -->
-            <ion-menu-toggle
-              menu="main-menu"
-              autoHide="false"
-              *ngIf="menuCollapsed"
-            >
+            <!-- Show Menu Toggle when Menu is Collapsed -->
+            <ion-menu-toggle menu="main-menu" autoHide="false" *ngIf="menuCollapsed">
               <ion-button (click)="toggleMenu()">
                 <ion-icon slot="icon-only" name="menu-outline" color="dark"></ion-icon>
               </ion-button>
             </ion-menu-toggle>
           </ion-buttons>
+          <!-- Display Essay Title if available -->
           <ion-title *ngIf="!isLoading && messages?.length && essayTitle" class="header-title">
             {{ essayTitle }}
           </ion-title>
-          <ion-buttons slot="end">
-            <ion-img src="assets/avatar.png" class="header-image"></ion-img>
+          <ion-buttons slot="end" class="profile-container">
+            <!-- Profile Image Button triggers popover -->
+              <ion-img [src]="profilePicture" class="header-image" (click)="presentPopover($event)"></ion-img>
+            <!-- Popover for Profile Options -->
+            <ion-popover [event]="popoverEvent" [isOpen]="isPopoverOpen" (didDismiss)="isPopoverOpen = false">
+              <ng-template>
+                <ion-list>
+                  <ion-item button (click)="logout(); isPopoverOpen = false">
+                    <ion-icon slot="start" name="log-out-outline"></ion-icon>
+                    Log Out
+                  </ion-item>
+                </ion-list>
+              </ng-template>
+            </ion-popover>
           </ion-buttons>
         </ion-toolbar>
       </ion-header>
 
       <!-- Main Content Area -->
       <ion-content class="main-content ion-padding">
-        <!-- Show spinner when loading -->
+        <!-- Spinner displayed while loading -->
         <ng-container *ngIf="isLoading; else contentLoaded">
           <div class="loading-container">
             <ion-spinner></ion-spinner>
           </div>
         </ng-container>
 
-        <!-- Content loaded -->
+        <!-- Loaded Content -->
         <ng-template #contentLoaded>
-          <!-- Desktop: Split layout for chat and essay versions -->
+          <!-- Desktop: Split Layout for Chat and Essay Versions -->
           <ng-container *ngIf="isDesktop; else mobileContent">
             <div class="desktop-split">
-              <!-- Left pane: Essay Versions (shown if toggled) -->
+              <!-- Left Pane: Essay Versions (if toggled) -->
               <div class="left-pane" *ngIf="showEssayVersions">
                 <app-essay-versions [versions]="essayVersions"></app-essay-versions>
               </div>
-              <!-- Right pane: Chat content -->
+              <!-- Right Pane: Chat Content -->
               <div class="right-pane">
                 <ng-container *ngIf="messages?.length; else essayInputTemplate">
                   <app-chat-content [messages]="messages"></app-chat-content>
@@ -138,7 +145,7 @@
             </div>
           </ng-container>
 
-          <!-- Mobile: Tab-based layout -->
+          <!-- Mobile: Tab-based Layout -->
           <ng-template #mobileContent>
             <ng-container [ngSwitch]="selectedTab">
               <ng-container *ngSwitchCase="'chat'">

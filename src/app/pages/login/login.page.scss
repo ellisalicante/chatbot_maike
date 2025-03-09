@@ -6,6 +6,8 @@
   align-items: center;
   height: 100vh;
   --background: var(--ion-color-custom-lavender);
+  --padding-top: 0;
+  --padding-bottom: 0;
 }
 
 /* Center the container */
@@ -38,32 +40,35 @@
   box-shadow: none;
 }
 
-/* Custom class for ion-list */
+/* ion-list styling */
 .login-list {
   width: 100%;
+  padding-bottom: 0;
 }
 
-/* Custom class for ion-item */
+/* ion-item styling */
 .login-item {
   width: 100%;
   background: transparent;
   --padding-start: 0;
   --inner-padding-end: 0;
+  margin-bottom: 10px; /* Separation between inputs */
 }
 
-/* Custom class for ion-input */
+/* ion-input styling */
 .login-input {
   width: 100%;
-  height: 48px; /* Consistent height with other inputs */
+  height: 48px;
   font-size: 16px;
-  background-color: white;
   border-radius: 6px;
   color: black;
   --border-width: 0;
   --highlight-color-valid: black;
+    background-color: transparent !important;
+    --background: transparent !important;
 }
 
-/* Change highlight and border on focus */
+/* Focus styling for ion-input */
 .login-input:active,
 .login-input:focus-within {
   --highlight-color-valid: var(--ion-color-custom-purple) !important;
@@ -71,12 +76,66 @@
   --border-color: var(--ion-color-custom-purple) !important;
 }
 
-/* Custom class for ion-button */
+/* Button styling for Log in and Google sign in */
 .login-button {
   width: 100%;
   max-width: 400px;
   text-align: center;
   margin-top: 15px;
-  border-radius: 10px;
+  --border-radius: 10px;
   --background: var(--ion-color-custom-purple);
+}
+
+/* Sign Up Button styling */
+.signup-button {
+  width: 100%;
+  max-width: 400px;
+  text-align: center;
+  margin-top: 10px;
+  --border-radius: 10px;
+  --background: var(--ion-color-custom-purple);
+}
+
+/* Divider styling */
+.divider {
+  text-align: center;
+  margin: 15px 0;
+  font-size: 14px;
+  color: #888;
+}
+
+/* Forgot Password styling */
+.forgot-password-wrapper {
+  margin-top: 10px;
+}
+.forgot-password-button {
+  font-size: 12px;
+  color: var(--ion-color-custom-purple);
+}
+
+/* Error message styling */
+.error-message {
+  color: red;
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+
+/* Log message styling */
+.log-message {
+  margin-top: 15px;
+  font-size: 14px;
+  color: var(--ion-color-dark);
+}
+
+/* Google button override */
+.google-button {
+  width: 100%;
+  max-width: 400px;
+  text-align: center;
+  box-shadow: none;
+  --background: white;
+  --color: var(--ion-color-custom-purple);
+  --border-color: var(--ion-color-custom-purple);
+  --border-width: 1px;
+  --border-radius: 10px;
 }

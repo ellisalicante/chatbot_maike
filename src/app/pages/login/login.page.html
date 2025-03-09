@@ -1,25 +1,69 @@
-<ion-content class="login-content">
+<ion-content class="login-content ion-padding">
   <div class="container">
     <!-- Logo -->
     <img src="assets/maike_letters.png" alt="Maike Letters" class="logo">
     <!-- Login form -->
     <div class="form">
       <ion-list class="login-list">
+        <!-- Email Input -->
         <ion-item class="login-item">
-          <!-- Floating label for Username -->
           <ion-input
             class="login-input"
-            [(ngModel)]="username"
-            type="text"
+            [(ngModel)]="email"
+            type="email"
             fill="solid"
-            label="Username"
+            label="Email"
             labelPlacement="floating"
-            (keydown.enter)="login()">
+            (ngModelChange)="checkEmail($event)"
+            (keydown.enter)="loginWithEmail()">
           </ion-input>
         </ion-item>
+        <!-- Display email validation error -->
+        <div *ngIf="emailError" class="error-message">{{ emailError }}</div>
+        <!-- Password Input with toggle button -->
+        <ion-item class="login-item">
+          <ion-input
+            class="login-input"
+            [(ngModel)]="password"
+            [type]="passwordType"
+            fill="solid"
+            label="Password"
+            labelPlacement="floating"
+            (ngModelChange)="checkPassword($event)"
+            (keydown.enter)="loginWithEmail()">
+          </ion-input>
+          <!-- Toggle password visibility icon -->
+          <ion-icon
+            slot="end"
+            [name]="showPassword ? 'eye-off-outline' : 'eye-outline'"
+            (click)="toggleShowPassword()">
+          </ion-icon>
+        </ion-item>
+        <!-- Display password validation error -->
+        <div *ngIf="passwordError" class="error-message">{{ passwordError }}</div>
       </ion-list>
-      <!-- Login button -->
-      <ion-button class="login-button" (click)="login()">Log in</ion-button>
+      <!-- Forgot Password Button below the form in small text -->
+      <div class="forgot-password-wrapper">
+        <ion-button fill="clear" class="forgot-password-button" (click)="forgotPassword()">
+          Forgot your password?
+        </ion-button>
+      </div>
+      <!-- Email/Password Login Button -->
+      <ion-button class="login-button" (click)="loginWithEmail()">
+        Log in
+      </ion-button>
+      <!-- Sign Up Button placed below Log in -->
+      <ion-button class="signup-button" (click)="signup()">
+        Sign Up
+      </ion-button>
+      <!-- Divider -->
+      <div class="divider">or</div>
+      <!-- Google Login Button -->
+      <ion-button class="google-button" fill="outline" (click)="loginWithGoogle()">
+        Sign in with Google
+      </ion-button>
     </div>
+    <!-- Display log messages on screen -->
+    <div *ngIf="logMessage" class="log-message">{{ logMessage }}</div>
   </div>
 </ion-content>

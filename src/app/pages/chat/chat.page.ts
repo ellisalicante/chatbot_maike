@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, HostListener } from '@angular/core';
+import { Component, OnInit, HostListener, AfterViewInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   IonButton,
@@ -20,13 +20,17 @@ import {
   IonTabs,
   IonTabBar,
   IonTabButton,
-  IonLabel
+  IonLabel,
+  IonPopover
 } from '@ionic/angular/standalone';
+import { Router } from '@angular/router';
 import { MenuController } from '@ionic/angular';
 import { ChatContentComponent } from '../../components/chat-content/chat-content.component';
 import { EssayInputComponent } from '../../components/essay-input/essay-input.component';
 import { EssayVersionsComponent } from '../../components/essay-versions/essay-versions.component';
 import { ChatService } from 'src/app/services/chat.service';
+import { AuthService } from 'src/app/services/auth.service';
+import { getAuth } from 'firebase/auth';
 
 @Component({
   selector: 'app-chat',
@@ -55,35 +59,43 @@ import { ChatService } from 'src/app/services/chat.service';
     IonTabBar,
     IonTabButton,
     IonLabel,
+    IonPopover,
     ChatContentComponent,
     EssayInputComponent,
     EssayVersionsComponent
   ],
   providers: [MenuController]
 })
-export class ChatPage implements OnInit {
-  // Controls the side menu state
+export class ChatPage implements OnInit, AfterViewInit {
+  // Side menu state
   menuCollapsed = true;
-  // Detect if device is desktop based on window width
+  // Desktop flag based on window width
   isDesktop: boolean = window.innerWidth >= 769;
-  // Flag to show chat if messages exist
+  // Show chat if messages exist
   showChat: boolean = false;
-  // Essay title to display in header
+  // Essay title shown in header
   essayTitle?: string;
-  // Array of chat messages
+  // Chat messages array
   messages: any[] = [];
-  // Array of essay versions
+  // Essay versions array
   essayVersions: any[] = [];
   // Loading flag
   isLoading: boolean = true;
-  // Selected tab for mobile view ('chat' or 'versions')
+  // Selected mobile tab: 'chat' or 'versions'
   selectedTab: string = 'chat';
-  // Toggle for showing essay versions panel on desktop
+  // Toggle for essay versions panel (desktop)
   showEssayVersions: boolean = false;
+  // Profile picture (default or from authenticated Google account)
+  profilePicture: string = 'assets/avatar.png';
+  // Properties for IonPopover
+  isPopoverOpen: boolean = false;
+  popoverEvent: any;
 
   constructor(
     private menuController: MenuController,
-    private chatService: ChatService
+    private chatService: ChatService,
+    private authService: AuthService,
+    private router: Router
   ) {}
 
   ngOnInit(): void {
@@ -94,7 +106,7 @@ export class ChatPage implements OnInit {
       this.isLoading = false;
       if (this.messages.length > 0) {
         this.showChat = true;
-        // Open side menu automatically on desktop if chat exists
+        // On desktop, open the side menu if chat exists
         if (this.isDesktop) {
           this.menuCollapsed = false;
           this.menuController.open('main-menu');
@@ -103,13 +115,24 @@ export class ChatPage implements OnInit {
     });
   }
 
+  ngAfterViewInit(): void {
+    const auth = getAuth();
+    // If the current user has a photoURL from Google, use it
+    if (auth.currentUser && auth.currentUser.photoURL) {
+      this.profilePicture = auth.currentUser.photoURL;
+      localStorage.setItem('profilePicture', auth.currentUser.photoURL);
+    } else {
+      this.profilePicture = 'assets/avatar.png';
+    }
+  }
+
   // Update isDesktop flag on window resize
   @HostListener('window:resize')
   onResize(): void {
     this.isDesktop = window.innerWidth >= 769;
   }
 
-  // Toggle side menu open/close
+  // Toggle the side menu open/close
   toggleMenu(): void {
     this.menuCollapsed = !this.menuCollapsed;
     if (this.menuCollapsed) {
@@ -119,7 +142,7 @@ export class ChatPage implements OnInit {
     }
   }
 
-  // Close menu after selecting an option
+  // Close the menu after selecting an option
   selectOption(option: string): void {
     console.log('Selected option:', option);
     this.menuController.close('main-menu');
@@ -135,7 +158,7 @@ export class ChatPage implements OnInit {
       text: essayMessage,
       sent: true,
       username: username,
-      expanded: false
+      expanded: false,
     };
     // Send essay as a message
     this.chatService.sendMessage(message).subscribe((response) => {
@@ -143,23 +166,40 @@ export class ChatPage implements OnInit {
       this.messages.push(message, response);
     });
     this.showChat = true;
-    // Open menu on desktop after essay submission
+    // On desktop, open the menu after submission
     if (this.isDesktop) {
       this.menuCollapsed = false;
       this.menuController.open('main-menu');
     }
   }
 
-  // Toggle essay versions panel on desktop
+  // Toggle essay versions panel (desktop)
   toggleEssayVersions(): void {
     this.showEssayVersions = !this.showEssayVersions;
   }
 
-  // Reset state to start a new chat
+  // Reset state for a new chat
   newChat(): void {
     this.showEssayVersions = false;
     this.showChat = false;
     this.messages = [];
     this.essayVersions = [];
+  }
+
+  // Open popover when profile image is clicked
+  presentPopover(ev: any): void {
+    this.popoverEvent = ev;
+    this.isPopoverOpen = true;
+  }
+
+  // Logout and navigate to login page
+  logout(): void {
+    this.authService.signOut().then(() => {
+      localStorage.removeItem('username');
+      localStorage.removeItem('profilePicture');
+      this.router.navigate(['/login']);
+    }).catch(error => {
+      console.error('Logout error:', error);
+    });
   }
 }

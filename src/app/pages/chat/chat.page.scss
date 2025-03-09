@@ -65,10 +65,14 @@ ion-header {
 .header-image {
   width: 40px;
   height: 40px;
-  border-radius: 50%;
   border: 1px solid var(--ion-color-custom-lavender);
+  border-radius: 50%;
   object-fit: cover;
   margin-right: 10px;
+}
+
+.header-image::part(image) {
+  border-radius: 50%;
 }
 
 /* Loading Container */
@@ -101,7 +105,7 @@ ion-tab-button {
 }
 
 .left-pane {
-  width: 40%; /* Adjust width as needed */
+  width: 40%; /* Adjust as needed */
   overflow: auto;
   border-right: 1px solid #ccc;
 }
@@ -109,4 +113,23 @@ ion-tab-button {
 .right-pane {
   flex: 1;
   overflow: auto;
+}
+
+/* Profile Container for Header */
+.profile-container {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* IonPopover customization */
+ion-popover {
+  ion-list {
+    padding: 0;
+    ion-item {
+      --inner-border-width: 0;
+      --min-height: 30px;
+    }
+  }
 }
