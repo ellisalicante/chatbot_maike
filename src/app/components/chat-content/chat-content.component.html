@@ -10,7 +10,7 @@
           <p [ngClass]="{'collapsed': !message.expanded && isFirstMessageOfType(i, message.sent)}">
             {{ message.text }}
           </p>
-          <!-- Show "See more/less" button if text is long and it's the first message of that type -->
+          <!-- "See more/less" button for long messages -->
           <button 
             *ngIf="message.text.length > 100 && isFirstMessageOfType(i, message.sent)"
             (click)="message.expanded = !message.expanded">
@@ -22,6 +22,16 @@
 
     <!-- Input container: always visible at the bottom -->
     <div class="chat-input-container">
+      <!-- Extra buttons container -->
+      <div class="extra-btns">
+        <ion-button class="extra-btn voice-btn" shape="round" (click)="activateVoiceChat()">
+          <ion-icon slot="icon-only" name="mic-outline"></ion-icon>
+        </ion-button>
+        <ion-button class="extra-btn redo-btn" shape="round" (click)="redoEssay()">
+          <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
+        </ion-button>
+      </div>
+      <!-- Chat input field with send button -->
       <ion-item class="chat-input-item">
         <ion-textarea
           class="chat-input"

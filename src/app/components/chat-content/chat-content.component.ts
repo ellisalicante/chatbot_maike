@@ -18,7 +18,7 @@ import { ChatService } from 'src/app/services/chat.service';
   imports: [CommonModule, FormsModule, IonContent, IonButton, IonIcon, IonItem, IonTextarea]
 })
 export class ChatContentComponent implements OnInit {
-  // Messages are passed from the parent component
+  // Messages passed from parent
   @Input() messages: any[] = [];
   newMessage = '';
   username = '';
@@ -26,24 +26,35 @@ export class ChatContentComponent implements OnInit {
   constructor(private chatService: ChatService) {}
 
   ngOnInit(): void {
-    // Get the username from localStorage; messages come from the parent.
+    // Retrieve the username; messages come from the parent component
     this.username = localStorage.getItem('username') || 'Anonymous';
   }
 
-  // Sends a new message using the chat service
+  // Send a new message using the chat service
   sendMessage(): void {
     const text = this.newMessage.trim();
     if (!text) return;
     const message = { text, sent: true, username: this.username, expanded: false };
     this.chatService.sendMessage(message).subscribe(response => {
-      // Add the new message to the list. (Assuming the array reference is maintained)
       this.messages.push(message, response);
       this.newMessage = '';
     });
   }
 
-  // Checks if the current message is the first of its type (sent or received)
+  // Check if the current message is the first of its type (sent or received)
   isFirstMessageOfType(index: number, sent: boolean): boolean {
     return this.messages.findIndex(m => m.sent === sent) === index;
+  }
+
+  // Activate voice chat (placeholder function)
+  activateVoiceChat(): void {
+    console.log('Voice chat activated');
+    // Add your voice chat activation logic here
+  }
+
+  // Redo the essay initial (placeholder function)
+  redoEssay(): void {
+    console.log('Redo essay action triggered');
+    // Add logic to redo the initial essay here (e.g., clear messages or navigate to essay input)
   }
 }
