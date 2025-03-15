@@ -21,6 +21,8 @@
         text-overflow: ellipsis;
         white-space: nowrap;
         overflow: hidden;
+        padding-inline-start: 50px;
+        padding-inline-end: 0;
       }
 
       .header-image {
@@ -29,7 +31,6 @@
         border: 1px solid var(--ion-color-custom-lavender);
         border-radius: 50%;
         object-fit: cover;
-        margin-right: 10px;
 
         // Ensure the internal image part is rounded
         &::part(image) {
