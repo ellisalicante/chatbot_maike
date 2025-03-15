@@ -1,0 +1,23 @@
+<ion-content class="essay-editor-content">
+  <!-- Editor Section: Full-height textarea for writing the essay -->
+  <ion-item lines="none" class="full-item">
+    <ion-textarea
+      class="full-textarea"
+      name="essayMessage"
+      [(ngModel)]="essayContent"
+      placeholder="Write your essay..."
+      autoGrow="true">
+    </ion-textarea>
+  </ion-item>
+
+  <!-- Send Button Container: Sticky footer aligned to the right -->
+  <div class="send-btn-container">
+    <ion-button
+      class="send-btn"
+      [disabled]="!essayContent.trim()"
+      (click)="sendMessage()"
+      shape="round">
+      <ion-icon slot="icon-only" name="send-outline"></ion-icon>
+    </ion-button>
+  </div>
+</ion-content>

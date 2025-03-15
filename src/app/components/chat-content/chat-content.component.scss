@@ -1,83 +1,145 @@
-:host {
-  flex: 1; /* Allow the component to expand in the available space */
-}
-
-/* Main container for chat content */
 .chat-content {
   height: 100%;
   width: 100%;
   display: flex;
   flex-direction: column;
-}
+  --keyboard-offset: 0 !important; // TODO: Check if necessary for physical devices
 
-/* Remove default padding from inner scroll */
-ion-content::part(scroll) {
-  padding: 0 !important;
-}
-
-/* Wrapper for messages */
-.chat-wrapper {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
-
-/* Container that holds the message list */
-.chat-container {
-  flex: 1;
-  padding: 10px;
-  background-color: white;
-  overflow-y: auto;
-}
-
-/* List of messages */
-.chat-messages {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-/* Styling for each message box */
-.message {
-  padding: 10px;
-  border-radius: 10px;
-  max-width: 70%;
-  font-size: 14px;
-  line-height: 1.4;
-  word-wrap: break-word;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  text-align: left;
-
-  &.sent {
-    background-color: var(--ion-color-custom-lavender);
-    align-self: flex-end;
+  // Remove default padding from inner scroll area
+  ion-content::part(scroll) {
+    padding: 0 !important;
   }
-  
-  &.received {
-    align-self: flex-start;
-    box-shadow: none;
-    border: 1px solid var(--ion-color-custom-lavender);
-  }
-  
-  p {
-    overflow: hidden;
-    white-space: pre-wrap;
-    position: relative;
-  }
-  
-  button {
-    background: transparent;
-    opacity: 0.7;
-    border: none;
-    cursor: pointer;
-  }
-}
 
-/* Collapsed text styling for messages (max 5 lines) */
-.collapsed {
-  display: -webkit-box;
-  -webkit-line-clamp: 5;
-  line-clamp: 5;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  .chat-wrapper {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+
+    // Message List Container
+    .chat-container {
+      flex: 1; // Fill available space
+      padding: 10px;
+      background-color: white;
+      overflow-y: auto; // Enable vertical scroll if needed
+
+      .chat-messages {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+
+        .message {
+          padding: 10px;
+          border-radius: 10px;
+          max-width: 70%;
+          font-size: 14px;
+          line-height: 1.4;
+          word-wrap: break-word;
+          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+          text-align: left;
+
+          &.sent {
+            background-color: var(--ion-color-custom-lavender);
+            align-self: flex-end;
+          }
+
+          &.received {
+            align-self: flex-start;
+            box-shadow: none;
+            border: 1px solid var(--ion-color-custom-lavender);
+          }
+
+          // Message text styling
+          p {
+            overflow: hidden;
+            white-space: pre-wrap;
+            position: relative;
+
+            // Collapsed text styling (max 5 lines)
+            &.collapsed {
+              display: -webkit-box;
+              -webkit-line-clamp: 5;
+              line-clamp: 5;
+              -webkit-box-orient: vertical;
+              overflow: hidden;
+            }
+            
+          }
+
+          // Expand/Collapse button styling
+          button {
+            background: transparent;
+            opacity: 0.7;
+            border: none;
+            cursor: pointer;
+          }
+        }
+      }
+    }
+
+    // Chat Input Container
+    .chat-input-container {
+      display: flex;
+      align-items: center;
+      padding: 0 10px 5px 10px;
+      background-color: white;
+
+      // Extra Buttons Container
+      .extra-btns {
+        display: flex;
+        flex-direction: column;
+        margin-right: 5px;
+
+        .extra-btn {
+          width: 25px !important;
+          height: 25px !important;
+          border-radius: 50% !important;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 10px;
+          margin: 0;
+          --background: var(--ion-color-custom-purple);
+
+          &:first-child {
+            margin-bottom: 2px;
+          }
+        }
+      }
+
+      // Chat Input Item: holds the textarea and send button
+      .chat-input-item {
+        width: 100%;
+        margin: 0;
+        border: 1px solid lightgray;
+        border-radius: 10px;
+        --inner-border-width: 0;
+        display: flex;
+        align-items: center;
+
+        // Chat Input (Textarea) Styling
+        .chat-input {
+          min-height: 48px;   // Approximately 3 lines
+          max-height: 112px;  // Approximately 7 lines
+          overflow-y: auto;
+
+          &:active,
+          &:focus-within {
+            --highlight-color-valid: var(--ion-color-custom-purple) !important;
+          }
+        }
+
+        // Send Button Styling
+        .send-btn {
+          width: 40px !important;
+          height: 40px !important;
+          border-radius: 50% !important;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 18px;
+          --background: var(--ion-color-custom-purple);
+        }
+      }
+    }
+  }
 }

@@ -1,38 +1,37 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, HostListener, AfterViewInit } from '@angular/core';
+import { AfterViewInit, Component, HostListener, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import { MenuController } from '@ionic/angular';
 import {
   IonApp,
   IonButton,
   IonButtons,
   IonContent,
   IonHeader,
-  IonToolbar,
-  IonTitle,
+  IonIcon,
+  IonImg,
   IonItem,
+  IonLabel,
   IonList,
   IonMenu,
-  IonSplitPane,
-  IonIcon,
   IonMenuToggle,
-  IonImg,
+  IonPopover,
   IonSpinner,
-  IonTabs,
+  IonSplitPane,
   IonTabBar,
   IonTabButton,
-  IonLabel,
-  IonPopover,
-  IonTextarea
+  IonTabs,
+  IonTitle,
+  IonToolbar
 } from '@ionic/angular/standalone';
-import { Router } from '@angular/router';
-import { MenuController } from '@ionic/angular';
-import { ChatContentComponent } from '../../components/chat-content/chat-content.component';
-import { EssayInputComponent } from '../../components/essay-input/essay-input.component';
-import { EssayVersionsComponent } from '../../components/essay-versions/essay-versions.component';
-import { ChatService } from 'src/app/services/chat.service';
-import { AuthService } from 'src/app/services/auth.service';
-import { FirestoreService } from 'src/app/services/firestore.service';
 import { getAuth } from 'firebase/auth';
+import { AuthService } from 'src/app/services/auth.service';
+import { ChatService } from 'src/app/services/chat.service';
+import { FirestoreService } from 'src/app/services/firestore.service';
+import { ChatContentComponent } from '../../components/chat-content/chat-content.component';
+import { EssayEditorComponent } from '../../components/essay-editor/essay-editor.component';
+import { EssayInputComponent } from '../../components/essay-input/essay-input.component';
 
 @Component({
   selector: 'app-chat',
@@ -62,29 +61,27 @@ import { getAuth } from 'firebase/auth';
     IonTabButton,
     IonLabel,
     IonPopover,
-    IonTextarea,
     ChatContentComponent,
     EssayInputComponent,
-    EssayVersionsComponent
+    EssayEditorComponent
   ],
   providers: [MenuController]
 })
 export class ChatPage implements OnInit, AfterViewInit {
-  // State variables for layout and data
-  menuCollapsed = true; // Indicates if the side menu is collapsed
-  isDesktop: boolean = window.innerWidth >= 769; // True for desktop view based on window width
-  showChat: boolean = false; // True if chat messages exist
-  essayTitle?: string; // Essay title displayed in header
-  messages: any[] = []; // Array of messages from API
-  essayVersions: any[] = []; // Array of essay versions (history)
-  isLoading: boolean = true; // Loading flag while data is fetched
-  selectedTab: string = 'chat'; // Selected tab for mobile view ('chat' or 'versions')
-  showEssayVersions: boolean = false; // Toggle for showing essay versions panel (desktop)
-  profilePicture: string = 'assets/avatar.png'; // Profile image (default or from Google)
-  uid: string = ''; // Current user's UID
-  isPopoverOpen: boolean = false; // Controls profile popover visibility
-  popoverEvent: any; // Stores the event for the popover
-  newMessage: string | undefined = ''; // New message input value
+  // State Variables
+  menuCollapsed = true;
+  isDesktop: boolean = window.innerWidth >= 769;
+  showChat: boolean = false;
+  essayTitle?: string;
+  messages: any[] = [];
+  essayVersions: any[] = [];
+  isLoading: boolean = true;
+  selectedTab: string = 'chat';
+  profilePicture: string = 'assets/avatar.png';
+  uid: string = '';
+  isPopoverOpen: boolean = false;
+  popoverEvent: any;
+  newMessage: string | undefined = '';
 
   constructor(
     private menuController: MenuController,
@@ -95,14 +92,14 @@ export class ChatPage implements OnInit, AfterViewInit {
   ) {}
 
   ngOnInit(): void {
-    // Retrieve username from localStorage and fetch messages from API
+    // Retrieve username from localStorage or default to 'Anonymous'
     const username = localStorage.getItem('username') || 'Anonymous';
     this.chatService.getMessages(username).subscribe((msgs) => {
       this.messages = msgs;
       this.isLoading = false;
       if (this.messages.length > 0) {
         this.showChat = true;
-        // For desktop, auto-open side menu if messages exist
+        // On desktop, open the side menu if messages exist
         if (this.isDesktop) {
           this.menuCollapsed = false;
           this.menuController.open('main-menu');
@@ -112,7 +109,7 @@ export class ChatPage implements OnInit, AfterViewInit {
   }
 
   ngAfterViewInit(): void {
-    // Get authenticated user's UID and profile picture
+    // Set authenticated user's UID and profile picture
     const auth = getAuth();
     if (auth.currentUser) {
       this.uid = auth.currentUser.uid;
@@ -131,8 +128,8 @@ export class ChatPage implements OnInit, AfterViewInit {
     this.isDesktop = window.innerWidth >= 769;
   }
 
+  // Toggle the side menu open/close state
   toggleMenu(): void {
-    // Toggle side menu open/close
     this.menuCollapsed = !this.menuCollapsed;
     if (this.menuCollapsed) {
       this.menuController.close('main-menu');
@@ -141,36 +138,38 @@ export class ChatPage implements OnInit, AfterViewInit {
     }
   }
 
+  // Handle option selection from the side menu
   selectOption(option: string): void {
-    // Log selected option and close side menu
     console.log('Selected option:', option);
     this.menuController.close('main-menu');
   }
 
   /**
-   * Send a new chat message.
-   * Sends the message via the API and saves it in Firestore.
+   * Sends a message from the ChatContent component.
+   * Adds the message to the messages array and stores it in Firestore.
    */
-  sendMessage(): void {
-    const text = this.newMessage?.trim();
-    if (!text) return;
+  sendMessageFromChild(messageText: string): void {
+    if (!messageText) return;
     const username = localStorage.getItem('username') || 'Anonymous';
-    const message = { text, sent: true, username, expanded: false };
+    const message = { text: messageText, sent: true, username, expanded: false };
 
-    // Send message via API
     this.chatService.sendMessage(message).subscribe(
       (response) => {
         console.log('Message sent via API:', response);
-        // Add both user message and API response to messages array
+        // Push both the sent message and the server response
         this.messages.push(message, response);
-        // Save message in Firestore if UID is available
         if (this.uid) {
           const collectionPath = `users/${this.uid}/conversations/default/messages`;
           this.firestoreService.addDocument(collectionPath, message)
             .then(() => console.log('Message saved in Firestore'))
             .catch((error) => console.error('Error saving message in Firestore:', error));
         }
-        this.newMessage = '';
+        // Activate chat and open side menu on desktop
+        this.showChat = true;
+        if (this.isDesktop) {
+          this.menuCollapsed = false;
+          this.menuController.open('main-menu');
+        }
       },
       (error) => {
         console.error('Error sending message via API:', error);
@@ -179,8 +178,8 @@ export class ChatPage implements OnInit, AfterViewInit {
   }
 
   /**
-   * Handle essay submission.
-   * Sends the essay message via the API and saves it in Firestore.
+   * Handles essay submission.
+   * Constructs an essay message from title and content, then sends it.
    */
   onEssaySubmit(essayData: { title: string; content: string }): void {
     console.log('Essay submitted:', essayData);
@@ -189,7 +188,6 @@ export class ChatPage implements OnInit, AfterViewInit {
     const essayMessage = `Essay Title: ${essayData.title}\nEssay Content: ${essayData.content}`;
     const message = { text: essayMessage, sent: true, username, expanded: false };
 
-    // Send essay message via API
     this.chatService.sendMessage(message).subscribe(
       (response) => {
         console.log('Essay message sent via API:', response);
@@ -205,6 +203,7 @@ export class ChatPage implements OnInit, AfterViewInit {
         console.error('Error sending essay message via API:', error);
       }
     );
+    // Activate chat and open side menu on desktop after essay submission
     this.showChat = true;
     if (this.isDesktop) {
       this.menuCollapsed = false;
@@ -212,27 +211,21 @@ export class ChatPage implements OnInit, AfterViewInit {
     }
   }
 
-  toggleEssayVersions(): void {
-    // Toggle essay versions panel visibility
-    this.showEssayVersions = !this.showEssayVersions;
-  }
-
+  // Reset the chat state to start a new conversation
   newChat(): void {
-    // Reset chat state for a new conversation
-    this.showEssayVersions = false;
     this.showChat = false;
     this.messages = [];
     this.essayVersions = [];
   }
 
+  // Show the profile popover
   presentPopover(ev: any): void {
-    // Show the popover with profile options
     this.popoverEvent = ev;
     this.isPopoverOpen = true;
   }
 
+  // Logout the user and navigate to the login page
   logout(): void {
-    // Log out and navigate to the login page
     this.authService.signOut().then(() => {
       localStorage.removeItem('username');
       localStorage.removeItem('profilePicture');
@@ -240,20 +233,5 @@ export class ChatPage implements OnInit, AfterViewInit {
     }).catch((error) => {
       console.error('Logout error:', error);
     });
-  }
-
-  // Placeholder: Activate voice chat
-  activateVoiceChat(): void {
-    console.log('Voice chat activated');
-  }
-
-  // Placeholder: Redo the essay initial
-  redoEssay(): void {
-    console.log('Redo essay action triggered');
-  }
-
-  onInputChange(): void {
-    // Trim extra spaces from newMessage on input change
-    this.newMessage = this.newMessage?.trim() || '';
   }
 }

@@ -1,0 +1,91 @@
+// Prevent the internal ion-content scroll container from scrolling
+ion-content::part(scroll) {
+  overflow: hidden !important;
+}
+
+.essay-editor-content {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  --padding-top: 0;
+  --padding-bottom: 5px;
+  --padding-start: 10px;
+  --padding-end: 10px;
+
+  // Full Item: Container for the textarea
+  // .full-item {
+  //   position: relative;
+  //   flex: 1; // Fills available height
+  //   width: 100%;
+  //   height: 100%;
+  //   display: flex;
+  //   flex-direction: column;
+  //   margin: 0 !important;
+  //   padding: 0 !important;
+
+    // Full Textarea: Makes the textarea fill its container
+    // .full-textarea {
+    //   flex: 1 !important;
+    //   width: 100% !important;
+    //   height: 100% !important;
+    //   min-height: 100% !important;
+    //   overflow-y: auto;
+    // }
+
+    .full-item {
+      position: relative;
+    flex: 1; // Fills available height
+    width: 100%;
+    height: 100%;
+    margin: 0 !important;
+    padding: 0 !important;
+      border: 1px solid lightgray;
+      border-radius: 10px;
+      --inner-border-width: 0;
+
+      // Chat Input (Textarea) Styling
+      .full-textarea {
+        min-height: 48px;   // Approximately 3 lines
+        max-height: 112px;  // Approximately 7 lines
+        overflow-y: auto;
+
+        &:active,
+        &:focus-within {
+          --highlight-color-valid: var(--ion-color-custom-purple) !important;
+        }
+      }
+  }
+
+  // Ensure the native textarea inside ion-textarea fills its container
+  ion-textarea::part(native) {
+    height: 100% !important;
+    min-height: 100% !important;
+    width: 100% !important;
+  }
+
+  // Send Button Container:
+  // - Sticky at the bottom
+  // - Full width, with content aligned to the right
+  .send-btn-container {
+    position: sticky;
+    bottom: 8px;
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+    z-index: 2;
+    padding-right: 17px;
+    height: 48px;
+
+    // Send Button Styling
+    .send-btn {
+      width: 40px !important;
+      height: 40px !important;
+      border-radius: 50% !important;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      --background: var(--ion-color-custom-purple);
+    }
+  }
+}

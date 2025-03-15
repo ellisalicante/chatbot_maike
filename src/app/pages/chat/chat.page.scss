@@ -1,244 +1,155 @@
-/* MAIN CONTAINER */
-/* This container holds the entire main content area */
-.main-container {
-  display: flex;
-  flex-direction: column; // Arrange children in a column
-  height: 100%;
-  width: 100%;
+.chat-app {
+  // Main container holds the entire content area
+  .main-container {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    width: 100%;
 
-  // Remove default padding from the inner scroll area
-  ion-content::part(scroll) {
-    padding: 0 !important;
-  }
-}
+    // Remove default padding from ion-content's inner scroll area
+    ion-content::part(scroll) {
+      padding: 0 !important;
+    }
 
-/* SIDE MENU */
-/* Styles for the side menu (visible on both desktop and mobile) */
-.side-menu {
-  --width: 250px;
-  min-width: 250px;
-  height: 100vh;
+    // Header styles for the main content area
+    ion-header.main-header {
+      box-shadow: none;
 
-  .menu-header {
-    ion-toolbar {
-      --background: var(--ion-color-custom-lavender); // Custom background for toolbar
+      .header-title {
+        text-align: center;
+        flex: 1;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        overflow: hidden;
+      }
+
+      .header-image {
+        width: 40px;
+        height: 40px;
+        border: 1px solid var(--ion-color-custom-lavender);
+        border-radius: 50%;
+        object-fit: cover;
+        margin-right: 10px;
+
+        // Ensure the internal image part is rounded
+        &::part(image) {
+          border-radius: 50%;
+        }
+      }
+    }
+
+    // Desktop Split Layout: Left (Editor) and Right (Chat) panes
+    .desktop-split {
+      display: flex;
+      height: 100%;
+
+      .left-pane {
+        width: 50%; // Adjust as necessary
+        overflow: auto;
+        border-right: 1px solid #ccc;
+      }
+
+      .right-pane {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        overflow: hidden; // Prevent unwanted scrollbars
+
+        .chat-content-wrapper {
+          flex: 1;
+          overflow-y: auto;
+        }
+      }
     }
   }
 
-  .menu-content {
-    --background: var(--ion-color-custom-lavender); // Background for menu content
+  // Side Menu Styles
+  .side-menu {
+    --width: 250px;
+    min-width: 250px;
+    height: 100vh;
 
-    .menu-list {
-      background: transparent;
+    .menu-header {
+      box-shadow: none;
+
+      ion-toolbar {
+        --background: var(--ion-color-custom-lavender); // Custom toolbar background
+      }
     }
 
-    .menu-item {
-      border-radius: 10px;
-      --background: white;
-      margin-bottom: 20px;
-      border: none;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      overflow: hidden;
-      --background-activated: transparent;
+    .menu-content {
+      --background: var(--ion-color-custom-lavender);
+
+      .menu-list {
+        background: transparent;
+
+        .menu-item {
+          border-radius: 10px;
+          --background: white;
+          margin-bottom: 20px;
+          border: none;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          overflow: hidden;
+          --background-activated: transparent;
+        }
+      }
     }
   }
-}
 
-/* Increase side menu width on desktop */
-@media (min-width: 769px) {
-  ion-split-pane ion-menu.side-menu {
-    max-width: 300px !important;
-  }
-}
-
-/* HEADER */
-/* Styles for the header that appears above the main content */
-ion-header {
-  box-shadow: none;
-}
-
-.header-title {
-  text-align: center;
-  flex: 1;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  overflow: hidden;
-}
-
-.header-image {
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--ion-color-custom-lavender);
-  border-radius: 50%;
-  object-fit: cover;
-  margin-right: 10px;
-}
-
-/* Ensure the internal image part is rounded */
-.header-image::part(image) {
-  border-radius: 50%;
-}
-
-/* LOADING CONTAINER */
-/* Centers the spinner while content is loading */
-.loading-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100%;
-}
-
-/* TABS */
-/* Custom height for tabs */
-ion-tabs {
-  --tabs-height: 50px;
-}
-
-@media (max-width: 768px) {
-  /* Fix the chat input container to the bottom above the tab bar */
-  .chat-input-container {
-    position: fixed;
-    bottom: 55px; // Adjust this if your tab bar height is different
-    left: 0;
-    right: 0;
-    z-index: 1000;
-  }
-
-  /* Add bottom padding to the main content so it doesn't hide behind the fixed input */
-  .main-content {
-    padding-bottom: 110px; // Adjust according to the input container height
-  }
-}
-
-/* Tab Button Styles */
-ion-tab-button {
-  --color-selected: var(--ion-color-custom-purple);
-}
-
-/* DESKTOP SPLIT LAYOUT */
-/* Layout for desktop view: left pane for versions, right pane for chat */
-.desktop-split {
-  display: flex;
-  height: 100%;
-}
-
-.left-pane {
-  width: 40%; // Adjust as needed
-  overflow: auto;
-  border-right: 1px solid #ccc;
-}
-
-/* RIGHT PANE */
-/* Arranged as a column: chat content (scrollable) on top and input area at bottom */
-.right-pane {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  overflow: hidden; // Prevent unwanted scrollbars
-}
-
-/* CHAT CONTENT WRAPPER */
-/* Scrollable area for chat messages */
-.chat-content-wrapper {
-  flex: 1;
-  overflow-y: auto;
-}
-
-/* PROFILE CONTAINER */
-/* Holds the profile button in the header */
-.profile-container {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.profile-button {
-  padding: 0 !important;
-  min-width: 0 !important;
-}
-
-/* ION POPOVER CUSTOMIZATION */
-/* Customize popover appearance for profile options */
-ion-popover {
-  ion-list {
-    padding: 0;
-    ion-item {
-      --inner-border-width: 0;
-      --min-height: 30px;
+  // Increase side menu width on desktop screens
+  @media (min-width: 769px) {
+    ion-split-pane {
+      ion-menu.side-menu {
+        max-width: 300px !important;
+      }
     }
   }
-}
 
-/* CHAT INPUT CONTAINER */
-/* Fixed container for the chat input area (common for both desktop and mobile) */
-.chat-input-container {
-  display: flex;
-  align-items: center;
-  padding: 0 10px 5px 10px;
-  background-color: white;
-}
-
-/* EXTRA BUTTONS CONTAINER */
-/* Container for extra buttons (voice, redo) */
-.extra-btns {
-  display: flex;
-  flex-direction: column;
-  margin-right: 5px;
-}
-
-/* EXTRA BUTTONS STYLES */
-.extra-btn {
-  width: 25px !important;
-  height: 25px !important;
-  border-radius: 50% !important;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 10px;
-  margin: 0;
-  --background: var(--ion-color-custom-purple);
-
-  &:first-child {
-    margin-bottom: 2px;
+  // Loading container centers the spinner
+  .loading-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
   }
-}
 
-/* CHAT INPUT ITEM */
-/* Container wrapping the textarea and send button */
-.chat-input-item {
-  width: 100%;
-  margin: 0;
-  border: 1px solid lightgray;
-  border-radius: 10px;
-  --inner-border-width: 0;
-  display: flex;
-  align-items: center;
-}
+  // Tabs styles
+  ion-tabs {
+    --tabs-height: 50px;
 
-/* SEND BUTTON */
-/* Styling for the send button */
-.send-btn {
-  width: 40px !important;
-  height: 40px !important;
-  border-radius: 50% !important;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 18px;
-  --background: var(--ion-color-custom-purple);
-}
+    ion-tab-button {
+      --color-selected: var(--ion-color-custom-purple);
+    }
+  }
 
-/* CHAT INPUT (TEXTAREA) */
-/* Defines minimum and maximum height for the chat input */
-.chat-input {
-  min-height: 48px;   // Approximately 3 lines
-  max-height: 112px;  // Approximately 7 lines
-  overflow-y: auto;
-  
-  &:active,
-  &:focus-within {
-    --highlight-color-valid: var(--ion-color-custom-purple) !important;
+  // Profile container (if used elsewhere)
+  .profile-container {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    .profile-button {
+      padding: 0 !important;
+      min-width: 0 !important;
+    }
+  }
+
+  // Ion Popover customization for profile options
+  ion-popover {
+    ion-list {
+      padding: 0;
+      ion-item {
+        --inner-border-width: 0;
+        --min-height: 30px;
+      }
+    }
+  }
+
+  // Mobile-specific styles: adds bottom padding to avoid overlap (e.g., with keyboard)
+  .mobile-content {
+    height: 100%;
+    padding-bottom: 55px;
   }
 }

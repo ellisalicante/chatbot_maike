@@ -1,17 +1,17 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
-import { EssayVersionsComponent } from './essay-versions.component';
+import { EssayEditorComponent } from './essay-editor.component';
 
-describe('EssayVersionsComponent', () => {
-  let component: EssayVersionsComponent;
-  let fixture: ComponentFixture<EssayVersionsComponent>;
+describe('EssayEditorComponent', () => {
+  let component: EssayEditorComponent;
+  let fixture: ComponentFixture<EssayEditorComponent>;
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [EssayVersionsComponent],
+      imports: [EssayEditorComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(EssayVersionsComponent);
+    fixture = TestBed.createComponent(EssayEditorComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   }));
