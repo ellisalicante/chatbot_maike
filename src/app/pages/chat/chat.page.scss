@@ -1,19 +1,23 @@
 .chat-app {
-  // Main container holds the entire content area
+  /* Main container */
   .main-container {
     display: flex;
     flex-direction: column;
     height: 100%;
     width: 100%;
 
-    // Remove default padding from ion-content's inner scroll area
+    /* Remove default ion-content padding */
     ion-content::part(scroll) {
       padding: 0 !important;
     }
 
-    // Header styles for the main content area
+    /* Header styles */
     ion-header.main-header {
       box-shadow: none;
+
+      ion-toolbar {
+        --min-height: 48px;
+      }
 
       .header-title {
         text-align: center;
@@ -32,21 +36,21 @@
         border-radius: 50%;
         object-fit: cover;
 
-        // Ensure the internal image part is rounded
+        /* Round internal image part */
         &::part(image) {
           border-radius: 50%;
         }
       }
     }
 
-    // Desktop Split Layout: Left (Editor) and Right (Chat) panes
+    /* Desktop split layout */
     .desktop-split {
       display: flex;
       height: 100%;
 
       .left-pane {
-        width: 50%; // Adjust as necessary
-        overflow: auto;
+        width: 50%; /* Adjust as needed */
+        overflow: hidden;
         border-right: 1px solid #ccc;
       }
 
@@ -54,7 +58,7 @@
         display: flex;
         flex-direction: column;
         flex: 1;
-        overflow: hidden; // Prevent unwanted scrollbars
+        overflow: hidden; /* Prevent unwanted scrollbars */
 
         .chat-content-wrapper {
           flex: 1;
@@ -64,7 +68,7 @@
     }
   }
 
-  // Side Menu Styles
+  /* Side menu styles */
   .side-menu {
     --width: 250px;
     min-width: 250px;
@@ -74,7 +78,7 @@
       box-shadow: none;
 
       ion-toolbar {
-        --background: var(--ion-color-custom-lavender); // Custom toolbar background
+        --background: var(--ion-color-custom-lavender);
       }
     }
 
@@ -98,7 +102,7 @@
     }
   }
 
-  // Increase side menu width on desktop screens
+  /* Increase side menu width on desktop screens */
   @media (min-width: 769px) {
     ion-split-pane {
       ion-menu.side-menu {
@@ -107,7 +111,7 @@
     }
   }
 
-  // Loading container centers the spinner
+  /* Loading container */
   .loading-container {
     display: flex;
     justify-content: center;
@@ -115,7 +119,7 @@
     height: 100%;
   }
 
-  // Tabs styles
+  /* Tabs styles */
   ion-tabs {
     --tabs-height: 50px;
 
@@ -124,7 +128,7 @@
     }
   }
 
-  // Profile container (if used elsewhere)
+  /* Profile container */
   .profile-container {
     position: relative;
     display: flex;
@@ -137,20 +141,54 @@
     }
   }
 
-  // Mobile-specific styles: adds bottom padding to avoid overlap (e.g., with keyboard)
+  /* Mobile content */
   .mobile-content {
     height: 100%;
     padding-bottom: 55px;
   }
+
+  /* Editor wrapper (below ion-segment) */
+  .segment-content-wrapper {
+    height: calc(100% - 40px); /* 40px is the ion-segment height */
+    overflow-y: auto;
+  }
 }
 
-// Ion Popover customization for profile options
+/* Ion popover styles */
 ion-popover {
   ion-list {
     padding: 0;
     ion-item {
-    --inner-border-width: 0 !important;
+      --inner-border-width: 0 !important;
       --min-height: 30px;
     }
   }
+}
+
+/* Ion segment styles */
+::ng-deep ion-segment {
+  --background: transparent !important;
+  --color: var(--ion-color-custom-purple) !important;
+  --color-checked: var(--ion-color-custom-lavender);
+  --indicator-color: var(--ion-color-custom-purple) !important;
+  --indicator-height: 2px !important;
+  border-radius: 10px;
+  padding-inline: 5px;
+}
+
+::ng-deep ion-segment::part(indicator) {
+  background: var(--ion-color-custom-purple) !important;
+  height: 2px !important;
+}
+
+/* Ion segment button styles */
+::ng-deep ion-segment-button {
+  --color-checked: var(--ion-color-custom-purple) !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  line-height: 40px !important;
+}
+
+::ng-deep ion-segment-button::part(text) {
+  font-size: 12px !important;
 }

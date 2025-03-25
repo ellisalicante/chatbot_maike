@@ -1,54 +1,48 @@
 <ion-app class="chat-app">
-  <!-- Desktop View using Split-Pane -->
+  <!-- Desktop view -->
   <ng-container *ngIf="isDesktop; else mobileTemplate">
     <ion-split-pane
       when="(min-width: 769px)"
       [disabled]="menuCollapsed"
       contentId="main-content"
       class="desktop-split-pane">
-      <!-- Common Content: Menu, Header, and Main Content -->
+      <!-- Common content: side menu, header, and main area -->
       <ng-container *ngTemplateOutlet="commonContent"></ng-container>
     </ion-split-pane>
   </ng-container>
 
-  <!-- Mobile View using Tabs -->
+  <!-- Mobile view -->
   <ng-template #mobileTemplate>
     <ion-tabs class="chat-tabs">
       <ion-tab-bar slot="bottom" class="tabs-bar">
-        <!-- Chat Tab -->
-        <ion-tab-button
-          [selected]="selectedTab === 'chat'"
-          (click)="selectedTab = 'chat'">
+        <!-- Chat tab -->
+        <ion-tab-button [selected]="selectedTab === 'chat'" (click)="selectedTab = 'chat'">
           <ion-icon name="chatbubble-outline"></ion-icon>
           <ion-label>Chat</ion-label>
         </ion-tab-button>
-        <!-- Editor Tab (disabled if chat is not available) -->
-        <ion-tab-button
-          [disabled]="!showChat"
-          [selected]="selectedTab === 'editor'"
-          (click)="selectedTab = 'editor'">
+        <!-- Editor tab (disabled if chat is not available) -->
+        <ion-tab-button [disabled]="!showChat" [selected]="selectedTab === 'editor'" (click)="selectedTab = 'editor'">
           <ion-icon name="create-outline"></ion-icon>
           <ion-label>Editor</ion-label>
         </ion-tab-button>
       </ion-tab-bar>
-      <!-- Reused Common Content for both Desktop and Mobile -->
+      <!-- Common content reused for both views -->
       <ng-container *ngTemplateOutlet="commonContent"></ng-container>
     </ion-tabs>
   </ng-template>
 
-  <!-- Common Content Template: Contains Side Menu, Header, and Main Container -->
+  <!-- Common content template -->
   <ng-template #commonContent>
-    <!-- Side Menu -->
+    <!-- Side menu -->
     <ion-menu
       contentId="main-content"
       menuId="main-menu"
       side="start"
       [disabled]="menuCollapsed"
       class="side-menu">
-      <!-- Menu Header -->
       <ion-header class="menu-header">
         <ion-toolbar>
-          <!-- Left: Close Menu Toggle -->
+          <!-- Left: Close menu toggle -->
           <ion-buttons slot="start">
             <ion-menu-toggle menu="main-menu" autoHide="false" *ngIf="!menuCollapsed">
               <ion-button (click)="toggleMenu()">
@@ -56,16 +50,14 @@
               </ion-button>
             </ion-menu-toggle>
           </ion-buttons>
-          <!-- Right: Menu Actions -->
+          <!-- Right: New chat button -->
           <ion-buttons slot="end">
-            <!-- New Chat Button -->
             <ion-button (click)="newChat()">
               <ion-icon slot="icon-only" name="add-circle-outline" color="dark"></ion-icon>
             </ion-button>
           </ion-buttons>
         </ion-toolbar>
       </ion-header>
-      <!-- Menu Content: List of Conversation Titles -->
       <ion-content class="menu-content ion-padding">
         <ion-list class="menu-list">
           <ion-item button class="menu-item">Title 1</ion-item>
@@ -75,12 +67,12 @@
       </ion-content>
     </ion-menu>
 
-    <!-- Main Container -->
+    <!-- Main container -->
     <div class="main-container ion-page" id="main-content">
       <!-- Header -->
       <ion-header *ngIf="!isLoading" class="main-header">
         <ion-toolbar>
-          <!-- Left: Menu Toggle (if collapsed) -->
+          <!-- Left: Menu toggle (when menu is collapsed) -->
           <ion-buttons slot="start">
             <ion-menu-toggle menu="main-menu" autoHide="false" *ngIf="menuCollapsed">
               <ion-button (click)="toggleMenu()">
@@ -88,11 +80,11 @@
               </ion-button>
             </ion-menu-toggle>
           </ion-buttons>
-          <!-- Title: Displays Essay Title if available -->
+          <!-- Title -->
           <ion-title *ngIf="!isLoading && messages?.length && essayTitle" class="header-title">
             {{ essayTitle }}
           </ion-title>
-          <!-- Right: Profile Image and Popover -->
+          <!-- Right: Profile image and popover -->
           <ion-buttons slot="end">
             <ion-button fill="clear" (click)="presentPopover($event)">
               <ion-img [src]="profilePicture" class="header-image"></ion-img>
@@ -111,25 +103,43 @@
         </ion-toolbar>
       </ion-header>
 
-      <!-- Main Content Area -->
+      <!-- Main content area -->
       <ion-content class="main-content ion-padding">
-        <!-- Loading Spinner -->
+        <!-- Loading spinner -->
         <ng-container *ngIf="isLoading; else contentLoaded">
           <div class="loading-container">
             <ion-spinner></ion-spinner>
           </div>
         </ng-container>
-
-        <!-- Loaded Content -->
+        <!-- Loaded content -->
         <ng-template #contentLoaded>
-          <!-- Desktop Layout -->
+          <!-- Desktop layout -->
           <ng-container *ngIf="isDesktop; else mobileContent">
             <div class="desktop-split">
-              <!-- Left Pane: Essay Editor (if chat is active) -->
+              <!-- Left pane: ion-segment for Editor/Analysis toggle -->
               <div class="left-pane" *ngIf="showChat">
-                <app-essay-editor></app-essay-editor>
+                <ion-segment [(ngModel)]="selectedEssaySegment">
+                  <ion-segment-button value="analysis">
+                    <ion-label>Analysis</ion-label>
+                  </ion-segment-button>
+                  <ion-segment-button value="editor">
+                    <ion-label>Editor</ion-label>
+                  </ion-segment-button>
+                </ion-segment>
+                <ng-container [ngSwitch]="selectedEssaySegment">
+                  <ng-container *ngSwitchCase="'analysis'">
+                    <div class="segment-content-wrapper">
+                    <app-essay-analysis></app-essay-analysis>
+                    </div>
+                  </ng-container>
+                  <ng-container *ngSwitchCase="'editor'">
+                    <div class="segment-content-wrapper">
+                      <app-essay-editor></app-essay-editor>
+                    </div>
+                  </ng-container>
+                </ng-container>
               </div>
-              <!-- Right Pane: Chat Content or Essay Input -->
+              <!-- Right pane: Chat content or fallback Essay Input -->
               <div class="right-pane">
                 <ng-container *ngIf="messages?.length; else essayInputTemplate">
                   <div class="chat-content-wrapper">
@@ -139,7 +149,6 @@
                     </app-chat-content>
                   </div>
                 </ng-container>
-                <!-- Fallback: Essay Input if no messages -->
                 <ng-template #essayInputTemplate>
                   <app-essay-input (essaySubmit)="onEssaySubmit($event)"></app-essay-input>
                 </ng-template>
@@ -147,10 +156,11 @@
             </div>
           </ng-container>
 
-          <!-- Mobile Layout -->
+          <!-- Mobile layout -->
           <ng-template #mobileContent>
             <div class="mobile-content">
               <ng-container [ngSwitch]="selectedTab">
+                <!-- Chat tab -->
                 <ng-container *ngSwitchCase="'chat'">
                   <ng-container *ngIf="showChat; else mobileEssayInput">
                     <app-chat-content
@@ -162,8 +172,28 @@
                     <app-essay-input (essaySubmit)="onEssaySubmit($event)"></app-essay-input>
                   </ng-template>
                 </ng-container>
+                <!-- Editor tab -->
                 <ng-container *ngSwitchCase="'editor'">
-                  <app-essay-editor></app-essay-editor>
+                  <ion-segment [(ngModel)]="selectedEssaySegment">
+                    <ion-segment-button value="analysis">
+                      <ion-label>Analysis</ion-label>
+                    </ion-segment-button>
+                    <ion-segment-button value="editor">
+                      <ion-label>Editor</ion-label>
+                    </ion-segment-button>
+                  </ion-segment>
+                  <ng-container [ngSwitch]="selectedEssaySegment">
+                    <ng-container *ngSwitchCase="'analysis'">
+                      <div class="segment-content-wrapper">
+                      <app-essay-analysis></app-essay-analysis>
+                      </div>
+                    </ng-container>
+                    <ng-container *ngSwitchCase="'editor'">
+                      <div class="segment-content-wrapper">
+                        <app-essay-editor></app-essay-editor>
+                      </div>
+                    </ng-container>
+                  </ng-container>
                 </ng-container>
               </ng-container>
             </div>

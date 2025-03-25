@@ -23,7 +23,9 @@ import {
   IonTabButton,
   IonTabs,
   IonTitle,
-  IonToolbar
+  IonToolbar,
+  IonSegment,
+  IonSegmentButton
 } from '@ionic/angular/standalone';
 import { getAuth } from 'firebase/auth';
 import { AuthService } from 'src/app/services/auth.service';
@@ -32,6 +34,7 @@ import { FirestoreService } from 'src/app/services/firestore.service';
 import { ChatContentComponent } from '../../components/chat-content/chat-content.component';
 import { EssayEditorComponent } from '../../components/essay-editor/essay-editor.component';
 import { EssayInputComponent } from '../../components/essay-input/essay-input.component';
+import { EssayAnalysisComponent } from '../../components/essay-analysis/essay-analysis.component';
 
 @Component({
   selector: 'app-chat',
@@ -61,9 +64,12 @@ import { EssayInputComponent } from '../../components/essay-input/essay-input.co
     IonTabButton,
     IonLabel,
     IonPopover,
+    IonSegment,
+    IonSegmentButton,
     ChatContentComponent,
     EssayInputComponent,
-    EssayEditorComponent
+    EssayEditorComponent,
+    EssayAnalysisComponent
   ],
   providers: [MenuController]
 })
@@ -72,7 +78,7 @@ export class ChatPage implements OnInit, AfterViewInit {
   menuCollapsed = true;
   isDesktop: boolean = window.innerWidth >= 769;
   showChat: boolean = false;
-  essayTitle?: string;
+  essayTitle?: string = 'Default title';
   messages: any[] = [];
   essayVersions: any[] = [];
   isLoading: boolean = true;
@@ -82,6 +88,7 @@ export class ChatPage implements OnInit, AfterViewInit {
   isPopoverOpen: boolean = false;
   popoverEvent: any;
   newMessage: string | undefined = '';
+  selectedEssaySegment: string = 'analysis';
 
   constructor(
     private menuController: MenuController,
