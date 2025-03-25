@@ -49,11 +49,4 @@ export class ChatContentComponent {
   activateVoiceChat(): void {
     console.log('Voice chat activated');
   }
-
-  /**
-   * Trigger redo essay action (stub function).
-   */
-  redoEssay(): void {
-    console.log('Redo essay action triggered');
-  }
 }
