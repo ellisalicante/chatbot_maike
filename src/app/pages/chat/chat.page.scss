@@ -15,10 +15,6 @@
     ion-header.main-header {
       box-shadow: none;
 
-      ion-toolbar {
-        --min-height: 48px;
-      }
-
       .header-title {
         text-align: center;
         flex: 1;
@@ -151,6 +147,10 @@
   .segment-content-wrapper {
     height: calc(100% - 40px); /* 40px is the ion-segment height */
     overflow-y: auto;
+  }
+
+  ion-toolbar {
+    --min-height: 48px;
   }
 }
 
