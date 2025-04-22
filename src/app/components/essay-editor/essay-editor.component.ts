@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { IonContent, IonItem, IonTextarea, IonButton, IonIcon } from '@ionic/angular/standalone';
@@ -11,21 +11,18 @@ import { IonContent, IonItem, IonTextarea, IonButton, IonIcon } from '@ionic/ang
   imports: [CommonModule, FormsModule, IonContent, IonItem, IonTextarea, IonButton, IonIcon]
 })
 export class EssayEditorComponent {
-  /** Holds the essay text input by the user */
-  essayContent: string = '';
+  // Receive essay content from parent
+  @Input() essayContent: string = '';
 
-  /** Emits the essay content when the user sends it */
+  // Emit essay content when submitted
   @Output() essaySubmit = new EventEmitter<string>();
 
-  /**
-   * Sends the essay content if it's not empty.
-   * Clears the input after emitting.
-   */
+  // Send the essay if not empty. Do not clear the content so it remains visible.
   sendMessage(): void {
     if (this.essayContent.trim()) {
       this.essaySubmit.emit(this.essayContent);
-      // Optionally clear the content after sending
-      this.essayContent = '';
+      // Optionally, you can clear the content here if needed.
+      // this.essayContent = '';
     }
   }
 }

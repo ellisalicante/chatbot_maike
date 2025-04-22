@@ -1,5 +1,11 @@
 <ion-content class="essay-analysis-content">
-  <!-- Editor Section: Full-height textarea for writing the essay -->
+  <!-- Display essay content in a read-only textarea -->
   <ion-item lines="none" class="full-item">
+    <ion-textarea 
+      class="full-textarea"
+      readonly="true"
+      [value]="essayContent"
+      autoGrow="true">
+    </ion-textarea>
   </ion-item>
 </ion-content>

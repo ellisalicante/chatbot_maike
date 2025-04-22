@@ -17,24 +17,24 @@ import {
   IonMenu,
   IonMenuToggle,
   IonPopover,
+  IonSegment,
+  IonSegmentButton,
   IonSpinner,
   IonSplitPane,
   IonTabBar,
   IonTabButton,
   IonTabs,
   IonTitle,
-  IonToolbar,
-  IonSegment,
-  IonSegmentButton
+  IonToolbar
 } from '@ionic/angular/standalone';
 import { getAuth } from 'firebase/auth';
 import { AuthService } from 'src/app/services/auth.service';
 import { ChatService } from 'src/app/services/chat.service';
 import { FirestoreService } from 'src/app/services/firestore.service';
 import { ChatContentComponent } from '../../components/chat-content/chat-content.component';
+import { EssayAnalysisComponent } from '../../components/essay-analysis/essay-analysis.component';
 import { EssayEditorComponent } from '../../components/essay-editor/essay-editor.component';
 import { EssayInputComponent } from '../../components/essay-input/essay-input.component';
-import { EssayAnalysisComponent } from '../../components/essay-analysis/essay-analysis.component';
 
 @Component({
   selector: 'app-chat',
@@ -74,21 +74,22 @@ import { EssayAnalysisComponent } from '../../components/essay-analysis/essay-an
   providers: [MenuController]
 })
 export class ChatPage implements OnInit, AfterViewInit {
-  // State Variables
+  // Component state variables
   menuCollapsed = true;
   isDesktop: boolean = window.innerWidth >= 769;
-  showChat: boolean = false;
+  showChat = false;
   essayTitle?: string = 'Default title';
   messages: any[] = [];
   essayVersions: any[] = [];
-  isLoading: boolean = true;
-  selectedTab: string = 'chat';
-  profilePicture: string = 'assets/avatar.png';
-  uid: string = '';
-  isPopoverOpen: boolean = false;
+  isLoading = true;
+  selectedTab = 'chat';
+  profilePicture = 'assets/avatar.png';
+  uid = '';
+  isPopoverOpen = false;
   popoverEvent: any;
-  newMessage: string | undefined = '';
-  selectedEssaySegment: string = 'analysis';
+  newMessage?: string = '';
+  selectedEssaySegment = 'analysis';
+  submittedEssay = ''; // Holds the submitted essay content
 
   constructor(
     private menuController: MenuController,
@@ -99,14 +100,17 @@ export class ChatPage implements OnInit, AfterViewInit {
   ) {}
 
   ngOnInit(): void {
-    // Retrieve username from localStorage or default to 'Anonymous'
+    // Retrieve username or default to 'Anonymous'
     const username = localStorage.getItem('username') || 'Anonymous';
+
+    // Subscribe to chat messages for this user
     this.chatService.getMessages(username).subscribe((msgs) => {
       this.messages = msgs;
       this.isLoading = false;
+
+      // Show chat and open menu on desktop if messages exist
       if (this.messages.length > 0) {
         this.showChat = true;
-        // On desktop, open the side menu if messages exist
         if (this.isDesktop) {
           this.menuCollapsed = false;
           this.menuController.open('main-menu');
@@ -116,16 +120,14 @@ export class ChatPage implements OnInit, AfterViewInit {
   }
 
   ngAfterViewInit(): void {
-    // Set authenticated user's UID and profile picture
+    // Get current authenticated user and set UID and profile picture
     const auth = getAuth();
     if (auth.currentUser) {
       this.uid = auth.currentUser.uid;
-      this.profilePicture = auth.currentUser.photoURL ? auth.currentUser.photoURL : 'assets/avatar.png';
+      this.profilePicture = auth.currentUser.photoURL || 'assets/avatar.png';
       if (auth.currentUser.photoURL) {
         localStorage.setItem('profilePicture', auth.currentUser.photoURL);
       }
-    } else {
-      this.profilePicture = 'assets/avatar.png';
     }
   }
 
@@ -135,7 +137,7 @@ export class ChatPage implements OnInit, AfterViewInit {
     this.isDesktop = window.innerWidth >= 769;
   }
 
-  // Toggle the side menu open/close state
+  // Toggle the side menu open or closed
   toggleMenu(): void {
     this.menuCollapsed = !this.menuCollapsed;
     if (this.menuCollapsed) {
@@ -145,33 +147,35 @@ export class ChatPage implements OnInit, AfterViewInit {
     }
   }
 
-  // Handle option selection from the side menu
+  // Handle selection of a menu option
   selectOption(option: string): void {
     console.log('Selected option:', option);
     this.menuController.close('main-menu');
   }
 
-  /**
-   * Sends a message from the ChatContent component.
-   * Adds the message to the messages array and stores it in Firestore.
-   */
+  // Send a chat message from the child component
   sendMessageFromChild(messageText: string): void {
     if (!messageText) return;
     const username = localStorage.getItem('username') || 'Anonymous';
     const message = { text: messageText, sent: true, username, expanded: false };
 
+    // Send message via API
     this.chatService.sendMessage(message).subscribe(
       (response) => {
         console.log('Message sent via API:', response);
-        // Push both the sent message and the server response
+
+        // Add both sent and received messages to the list
         this.messages.push(message, response);
+
+        // Save message to Firestore if user is authenticated
         if (this.uid) {
-          const collectionPath = `users/${this.uid}/conversations/default/messages`;
-          this.firestoreService.addDocument(collectionPath, message)
+          const path = `users/${this.uid}/conversations/default/messages`;
+          this.firestoreService.addDocument(path, message)
             .then(() => console.log('Message saved in Firestore'))
             .catch((error) => console.error('Error saving message in Firestore:', error));
         }
-        // Activate chat and open side menu on desktop
+
+        // Show chat and open menu on desktop
         this.showChat = true;
         if (this.isDesktop) {
           this.menuCollapsed = false;
@@ -184,33 +188,13 @@ export class ChatPage implements OnInit, AfterViewInit {
     );
   }
 
-  /**
-   * Handles essay submission.
-   * Constructs an essay message from title and content, then sends it.
-   */
+  // Handle essay submission from the EssayInput component
   onEssaySubmit(essayData: { title: string; content: string }): void {
     console.log('Essay submitted:', essayData);
     this.essayTitle = essayData.title;
-    const username = localStorage.getItem('username') || 'Anonymous';
-    const essayMessage = `Essay Title: ${essayData.title}\nEssay Content: ${essayData.content}`;
-    const message = { text: essayMessage, sent: true, username, expanded: false };
+    this.submittedEssay = essayData.content;
 
-    this.chatService.sendMessage(message).subscribe(
-      (response) => {
-        console.log('Essay message sent via API:', response);
-        this.messages.push(message, response);
-        if (this.uid) {
-          const collectionPath = `users/${this.uid}/conversations/default/messages`;
-          this.firestoreService.addDocument(collectionPath, message)
-            .then(() => console.log('Essay message saved in Firestore'))
-            .catch((error) => console.error('Error saving essay message in Firestore:', error));
-        }
-      },
-      (error) => {
-        console.error('Error sending essay message via API:', error);
-      }
-    );
-    // Activate chat and open side menu on desktop after essay submission
+    // Show chat area and open menu on desktop
     this.showChat = true;
     if (this.isDesktop) {
       this.menuCollapsed = false;
@@ -218,27 +202,32 @@ export class ChatPage implements OnInit, AfterViewInit {
     }
   }
 
-  // Reset the chat state to start a new conversation
+  // Reset chat state to start a new conversation
   newChat(): void {
     this.showChat = false;
     this.messages = [];
     this.essayVersions = [];
+    // Optionally reset essay data:
+    // this.submittedEssay = '';
+    // this.essayTitle = '';
   }
 
-  // Show the profile popover
-  presentPopover(ev: any): void {
-    this.popoverEvent = ev;
+  // Open the profile popover
+  presentPopover(event: any): void {
+    this.popoverEvent = event;
     this.isPopoverOpen = true;
   }
 
-  // Logout the user and navigate to the login page
+  // Sign out the user and navigate to login page
   logout(): void {
-    this.authService.signOut().then(() => {
-      localStorage.removeItem('username');
-      localStorage.removeItem('profilePicture');
-      this.router.navigate(['/login']);
-    }).catch((error) => {
-      console.error('Logout error:', error);
-    });
+    this.authService.signOut()
+      .then(() => {
+        localStorage.removeItem('username');
+        localStorage.removeItem('profilePicture');
+        this.router.navigate(['/login']);
+      })
+      .catch((error) => {
+        console.error('Logout error:', error);
+      });
   }
 }
