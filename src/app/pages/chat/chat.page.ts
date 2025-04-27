@@ -35,6 +35,7 @@ import { ChatContentComponent } from '../../components/chat-content/chat-content
 import { EssayAnalysisComponent } from '../../components/essay-analysis/essay-analysis.component';
 import { EssayEditorComponent } from '../../components/essay-editor/essay-editor.component';
 import { EssayInputComponent } from '../../components/essay-input/essay-input.component';
+import { EssayArgument } from '../../interfaces/essay-argument.interface';
 
 @Component({
   selector: 'app-chat',
@@ -230,4 +231,63 @@ export class ChatPage implements OnInit, AfterViewInit {
         console.error('Logout error:', error);
       });
   }
+
+  mockedArguments: EssayArgument[] = [
+    {
+      "id": "1a2b3c4d-0000-0000-0000-000000000001",
+      "essayId": "essay-1234",
+      "content": "In today’s digital age, a strong thesis statement is crucial to guide the reader.",
+      "argumentType": "lead",
+      "quality": "effective",
+      "order": 1
+    },
+    {
+      "id": "1a2b3c4d-0000-0000-0000-000000000002",
+      "essayId": "essay-1234",
+      "content": "The author takes the position that technology enhances human communication.",
+      "argumentType": "position",
+      "quality": "adequate",
+      "order": 2
+    },
+    {
+      "id": "1a2b3c4d-0000-0000-0000-000000000003",
+      "essayId": "essay-1234",
+      "content": "Research shows social media platforms foster global connections.",
+      "argumentType": "claim",
+      "quality": "ineffective",
+      "order": 3
+    },
+    {
+      "id": "1a2b3c4d-0000-0000-0000-000000000004",
+      "essayId": "essay-1234",
+      "content": "However, critics argue that online interactions are superficial.",
+      "argumentType": "counterclaim",
+      "quality": "effective",
+      "order": 4
+    },
+    {
+      "id": "1a2b3c4d-0000-0000-0000-000000000005",
+      "essayId": "essay-1234",
+      "content": "Yet this criticism overlooks meaningful communities formed around niche interests.",
+      "argumentType": "rebuttal",
+      "quality": "adequate",
+      "order": 5
+    },
+    {
+      "id": "1a2b3c4d-0000-0000-0000-000000000006",
+      "essayId": "essay-1234",
+      "content": "A 2021 survey found 82% of users report deeper engagement than before.",
+      "argumentType": "evidence",
+      "quality": "effective",
+      "order": 6
+    },
+    {
+      "id": "1a2b3c4d-0000-0000-0000-000000000007",
+      "essayId": "essay-1234",
+      "content": "In conclusion, digital platforms significantly strengthen human bonds.",
+      "argumentType": "concluding-statement",
+      "quality": "adequate",
+      "order": 7
+    }
+  ]  
 }

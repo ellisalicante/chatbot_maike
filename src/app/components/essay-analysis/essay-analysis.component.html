@@ -3,48 +3,17 @@
     <div class="full-item">
       <div class="full-textarea">
         <!-- Each span is an “argument pill” with its icon attached -->
-        <span class="arg lead effective">
-          Lead argument text<ion-icon class="quality-icon top-right effective" name="checkmark-circle-outline"></ion-icon>
-        </span>
-        <span class="arg position adequate">
-          Position argument text Position argument text<ion-icon class="quality-icon top-right adequate" name="alert-circle-outline"></ion-icon>
-        </span>
-        <span class="arg claim ineffective">
-          Claim argument text<ion-icon class="quality-icon top-right ineffective" name="close-circle-outline"></ion-icon>
-        </span>
-        <span class="arg counterclaim effective">
-          Counterclaim argument text<ion-icon class="quality-icon top-right effective" name="checkmark-circle-outline"></ion-icon>
-        </span>
-        <span class="arg rebuttal adequate">
-          Rebuttal argument text<ion-icon class="quality-icon top-right adequate" name="alert-circle-outline"></ion-icon>
-        </span>
-        <span class="arg evidence effective">
-          Evidence argument text<ion-icon class="quality-icon top-right effective" name="checkmark-circle-outline"></ion-icon>
-        </span>
-        <span class="arg concluding-statement adequate">
-          Concluding statement text<ion-icon class="quality-icon top-right adequate" name="alert-circle-outline"></ion-icon>
-        </span>
-        <span class="arg lead effective">
-          Lead argument text<ion-icon class="quality-icon top-right effective" name="checkmark-circle-outline"></ion-icon>
-        </span>
-        <span class="arg position adequate">
-          Position argument text<ion-icon class="quality-icon top-right adequate" name="alert-circle-outline"></ion-icon>
-        </span>
-        <span class="arg claim ineffective">
-          Claim argument text<ion-icon class="quality-icon top-right ineffective" name="close-circle-outline"></ion-icon>
-        </span>
-        <span class="arg counterclaim effective">
-          Counterclaim argument text<ion-icon class="quality-icon top-right effective" name="checkmark-circle-outline"></ion-icon>
-        </span>
-        <span class="arg rebuttal adequate">
-          Rebuttal argument text<ion-icon class="quality-icon top-right adequate" name="alert-circle-outline"></ion-icon>
-        </span>
-        <span class="arg evidence effective">
-          Evidence argument text<ion-icon class="quality-icon top-right effective" name="checkmark-circle-outline"></ion-icon>
-        </span>
-        <span class="arg concluding-statement adequate">
-          Concluding statement text<ion-icon class="quality-icon top-right adequate" name="alert-circle-outline"></ion-icon>
-        </span>
+        <span
+        *ngFor="let arg of arguments"
+        class="arg"
+        [ngClass]="[arg.argumentType, arg.quality]">
+        {{ arg.content }}
+          <ion-icon
+            class="quality-icon top-right"
+            [ngClass]="arg.quality"
+            [name]="getIconName(arg.quality)">
+          </ion-icon>
+      </span>
       </div>
     </div>
     

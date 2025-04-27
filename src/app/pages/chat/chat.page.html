@@ -118,7 +118,7 @@
                   <ng-container [ngSwitch]="selectedEssaySegment">
                     <ng-container *ngSwitchCase="'analysis'">
                       <div class="segment-content-wrapper">
-                        <app-essay-analysis [essayContent]="submittedEssay"></app-essay-analysis>
+                        <app-essay-analysis [arguments]="mockedArguments"></app-essay-analysis>
                       </div>
                     </ng-container>
                     <ng-container *ngSwitchCase="'editor'">
@@ -158,7 +158,7 @@
                     <ng-container [ngSwitch]="selectedEssaySegment">
                       <ng-container *ngSwitchCase="'analysis'">
                         <div class="segment-content-wrapper">
-                          <app-essay-analysis [essayContent]="submittedEssay"></app-essay-analysis>
+                          <app-essay-analysis [arguments]="mockedArguments"></app-essay-analysis>
                         </div>
                       </ng-container>
                       <ng-container *ngSwitchCase="'editor'">
