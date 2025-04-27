@@ -157,7 +157,7 @@ export class ChatPage implements OnInit, AfterViewInit {
   sendMessageFromChild(messageText: string): void {
     if (!messageText) return;
     const username = localStorage.getItem('username') || 'Anonymous';
-    const message = { text: messageText, sent: true, username, expanded: false };
+    const message = { text: messageText, sent: true, username };
 
     // Send message via API
     this.chatService.sendMessage(message).subscribe(

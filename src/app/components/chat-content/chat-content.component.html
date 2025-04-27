@@ -1,47 +1,36 @@
 <ion-content class="chat-content">
+  <!-- Chat messages -->
   <div class="chat-wrapper">
-    <!-- Message List Container -->
     <div class="chat-container">
       <div class="chat-messages">
-        <!-- Loop through messages; apply "sent" or "received" classes based on sender -->
         <div
-          *ngFor="let message of messages; let i = index"
+          *ngFor="let message of messages"
           class="message"
           [ngClass]="{ sent: message.sent, received: !message.sent }">
-          <!-- Message text with collapsed styling if necessary -->
-          <p [ngClass]="{ collapsed: !message.expanded && isFirstMessageOfType(i, message.sent) }">
-            {{ message.text }}
-          </p>
-          <!-- Toggle button for expanding/collapsing long messages -->
-          <button
-            *ngIf="message.text.length > 100 && isFirstMessageOfType(i, message.sent)"
-            (click)="message.expanded = !message.expanded">
-            {{ message.expanded ? 'See less' : 'See more' }}
-          </button>
+          <p>{{ message.text }}</p>
         </div>
       </div>
     </div>
 
-    <!-- Chat Input Container -->
+    <!-- Input area (voice button, text input, send button; send on Enter) -->
     <div class="chat-input-container">
-      <!-- Extra Buttons: Voice and Redo -->
       <div class="extra-btns">
-        <ion-button class="extra-btn voice-btn" shape="round" (click)="activateVoiceChat()">
+        <ion-button class="voice-btn" shape="round" (click)="activateVoiceChat()">
           <ion-icon slot="icon-only" name="mic-outline"></ion-icon>
         </ion-button>
       </div>
-      <!-- Chat Input Item: Textarea and Send Button -->
       <ion-item class="chat-input-item">
-        <ion-textarea
-          name="chatMessage"
-          class="chat-input"
+        <ion-textarea class="chat-input"
           [(ngModel)]="newMessage"
           placeholder="Type a message..."
           autoGrow="true"
-          (keydown.enter)="onSendMessage()">
+          (keydown.enter)="onSendMessage(); $event.preventDefault()">
         </ion-textarea>
-        <ion-button class="send-btn" [disabled]="!newMessage.trim()"
-                    (click)="onSendMessage()" shape="round">
+        <ion-button
+          class="send-btn"
+          [disabled]="!newMessage.trim()"
+          (click)="onSendMessage()"
+          shape="round">
           <ion-icon slot="icon-only" name="send-outline"></ion-icon>
         </ion-button>
       </ion-item>
