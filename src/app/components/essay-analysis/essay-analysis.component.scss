@@ -1,48 +1,119 @@
-/* Prevent internal ion-content scroll container from scrolling */
 ion-content::part(scroll) {
-  overflow: hidden !important;
+  overflow: hidden !important; 
 }
 
-/* Essay analysis content container */
 .essay-analysis-content {
   height: 100%;
-  display: flex;
-  flex-direction: column;
-  --padding-top: 5px;
-  --padding-bottom: 5px;
-  --padding-start: 5px;
-  --padding-end: 5px;
-
-  /* Container for the textarea */
-  .full-item {
-    position: relative;
-    flex: 1; /* Fills available height */
-    width: 100%;
+  .analysis-container {
+    display: flex;
+    flex-direction: column;
     height: 100%;
-    overflow-y: auto;
-    margin: 0 !important;
-    padding: 0 !important;
-    border: 1px solid lightgray;
-    border-radius: 10px;
-    --inner-border-width: 0;
-
-    /* Textarea styling */
-    .full-textarea {
-      height: 100%;
-      font-size: 14px;
-      &:active,
-      &:focus-within {
-        --highlight-color-valid: var(--ion-color-custom-purple) !important;
-      }
-    }
   }
 
-  /* Ensure the native textarea fills its container and scrolls if needed */
-  ion-textarea::part(native) {
-    height: 100% !important;
-    min-height: 100% !important;
-    max-height: 100% !important;
-    width: 100% !important;
-    overflow-y: auto;
+  .full-item {
+    flex: 1 1 auto;        
+    min-height: 0;        
+    margin: 5px;
+    border: 1px solid lightgray;
+    border-radius: 10px;
+    overflow-y: auto;     
+    overflow-x: hidden;
+  }
+
+  .full-textarea {
+    padding: 5px;
+    font-size: 14px;
+    line-height: 2;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    word-break: break-word;
+  }
+
+  .arg {
+    display: inline;                  
+    box-decoration-break: clone;      
+    -webkit-box-decoration-break: clone;
+    margin: 0 0.1em;               
+    padding: 0.2em;             
+    border-radius: 4px;
+    position: relative;            
+    overflow-wrap: break-word;       
+  }
+
+  .arg.lead                 { background: rgba(255, 235,  59, 0.15); } /* amarillo */
+  .arg.position             { background: rgba(129, 212, 250, 0.15); } /* azul claro */
+  .arg.claim                { background: rgba(156,  39, 176, 0.15); } /* morado */
+  .arg.counterclaim         { background: rgba( 76, 175,  80, 0.15); } /* verde */
+  .arg.rebuttal             { background: rgba(255, 152,   0, 0.15); } /* naranja */
+  .arg.evidence             { background: rgba(244,  67,  54, 0.15); } /* rojo */
+  .arg.concluding-statement { background: rgba( 13,  71, 161, 0.15); } /* azul oscuro */
+
+  .arg ion-icon.quality-icon {
+    display: inline-block;    
+    white-space: nowrap;     
+    position: relative;       
+    top: -0.3em;             
+    right: -0.1em;   
+    font-size: 1.1em;
+    background: #fff;
+    border-radius: 50%;
+    padding: 1px;
+    box-shadow: 0 0 2px rgba(0,0,0,0.2);
+    pointer-events: none;
+  }
+
+  .quality-icon.ineffective { color: #E74C3C; opacity: 0.6; }
+  .quality-icon.adequate    { color: #F1C40F; opacity: 0.8; }
+  .quality-icon.effective   { color: #27AE60; opacity: 1; }
+
+  .legend {
+    flex: 0 0 auto;        
+    margin: 0 5px 5px;      
+    padding: 0.3em 0.5em;
+    background: #fff;
+    border-top: 1px solid #ccc;
+    font-size: 0.75em;     
+  }
+
+  .legend-section {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 0.3em;
+  }
+
+  .legend-section.types {
+    row-gap:    0.3em;
+    column-gap: 0.5em;
+  }
+
+  .legend-section.quality {
+    gap: 0.3em 1em;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    margin: 0.2em 0.5em 0.2em 0;
+  }
+
+  .legend-color {
+    width: 0.9em;
+    height: 0.9em;
+    border-radius: 2px;
+    margin-right: 0.3em;
+  }
+
+  .legend-color.lead                 { background: rgba(255, 235,  59, 0.15); }
+  .legend-color.position             { background: rgba(129, 212, 250, 0.15); }
+  .legend-color.claim                { background: rgba(156,  39, 176, 0.15); }
+  .legend-color.counterclaim         { background: rgba( 76, 175,  80, 0.15); }
+  .legend-color.rebuttal             { background: rgba(255, 152,   0, 0.15); }
+  .legend-color.evidence             { background: rgba(244,  67,  54, 0.15); }
+  .legend-color.concluding-statement { background: rgba( 13,  71, 161, 0.15); }
+
+  .legend-item ion-icon {
+    margin-right: 0.3em;
+    font-size: 1.1em;
   }
 }

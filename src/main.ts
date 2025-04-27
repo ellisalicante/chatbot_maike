@@ -26,7 +26,22 @@ import { provideHttpClient } from "@angular/common/http";
 
 // Import icons and register them
 import { addIcons } from 'ionicons';
-import { menuOutline, closeOutline, addCircleOutline, sendOutline, eyeOutline, chatbubbleOutline, eyeOffOutline, logOutOutline, micOutline, createOutline } from 'ionicons/icons';
+import {
+  menuOutline,
+  closeOutline,
+  addCircleOutline,
+  sendOutline,
+  eyeOutline,
+  eyeOffOutline,
+  chatbubbleOutline,
+  logOutOutline,
+  micOutline,
+  createOutline,
+  checkmarkCircleOutline,
+  closeCircleOutline,
+  alertCircleOutline
+} from 'ionicons/icons';
+
 import { routes } from './app/app.routes';
 import { AppComponent } from './app/app.component';
 
@@ -40,7 +55,10 @@ addIcons({
   'chatbubble-outline': chatbubbleOutline,
   'log-out-outline': logOutOutline,
   'mic-outline': micOutline,
-  'create-outline': createOutline
+  'create-outline': createOutline,
+  'checkmark-circle-outline': checkmarkCircleOutline,
+  'alert-circle-outline': alertCircleOutline,
+  'close-circle-outline': closeCircleOutline
 });
 
 bootstrapApplication(AppComponent, {

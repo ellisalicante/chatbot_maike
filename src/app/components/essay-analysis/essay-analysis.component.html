@@ -1,11 +1,75 @@
 <ion-content class="essay-analysis-content">
-  <!-- Display essay content in a read-only textarea -->
-  <ion-item lines="none" class="full-item">
-    <ion-textarea 
-      class="full-textarea"
-      readonly="true"
-      [value]="essayContent"
-      autoGrow="true">
-    </ion-textarea>
-  </ion-item>
+  <div class="analysis-container">
+    <div class="full-item">
+      <div class="full-textarea">
+        <!-- Each span is an “argument pill” with its icon attached -->
+        <span class="arg lead effective">
+          Lead argument text<ion-icon class="quality-icon top-right effective" name="checkmark-circle-outline"></ion-icon>
+        </span>
+        <span class="arg position adequate">
+          Position argument text Position argument text<ion-icon class="quality-icon top-right adequate" name="alert-circle-outline"></ion-icon>
+        </span>
+        <span class="arg claim ineffective">
+          Claim argument text<ion-icon class="quality-icon top-right ineffective" name="close-circle-outline"></ion-icon>
+        </span>
+        <span class="arg counterclaim effective">
+          Counterclaim argument text<ion-icon class="quality-icon top-right effective" name="checkmark-circle-outline"></ion-icon>
+        </span>
+        <span class="arg rebuttal adequate">
+          Rebuttal argument text<ion-icon class="quality-icon top-right adequate" name="alert-circle-outline"></ion-icon>
+        </span>
+        <span class="arg evidence effective">
+          Evidence argument text<ion-icon class="quality-icon top-right effective" name="checkmark-circle-outline"></ion-icon>
+        </span>
+        <span class="arg concluding-statement adequate">
+          Concluding statement text<ion-icon class="quality-icon top-right adequate" name="alert-circle-outline"></ion-icon>
+        </span>
+        <span class="arg lead effective">
+          Lead argument text<ion-icon class="quality-icon top-right effective" name="checkmark-circle-outline"></ion-icon>
+        </span>
+        <span class="arg position adequate">
+          Position argument text<ion-icon class="quality-icon top-right adequate" name="alert-circle-outline"></ion-icon>
+        </span>
+        <span class="arg claim ineffective">
+          Claim argument text<ion-icon class="quality-icon top-right ineffective" name="close-circle-outline"></ion-icon>
+        </span>
+        <span class="arg counterclaim effective">
+          Counterclaim argument text<ion-icon class="quality-icon top-right effective" name="checkmark-circle-outline"></ion-icon>
+        </span>
+        <span class="arg rebuttal adequate">
+          Rebuttal argument text<ion-icon class="quality-icon top-right adequate" name="alert-circle-outline"></ion-icon>
+        </span>
+        <span class="arg evidence effective">
+          Evidence argument text<ion-icon class="quality-icon top-right effective" name="checkmark-circle-outline"></ion-icon>
+        </span>
+        <span class="arg concluding-statement adequate">
+          Concluding statement text<ion-icon class="quality-icon top-right adequate" name="alert-circle-outline"></ion-icon>
+        </span>
+      </div>
+    </div>
+    
+    <!-- Legend footer -->
+    <div class="legend">
+      <div class="legend-section types"><strong>Types:</strong>
+        <span class="legend-item"><span class="legend-color lead"></span>Lead</span>
+        <span class="legend-item"><span class="legend-color position"></span>Position</span>
+        <span class="legend-item"><span class="legend-color claim"></span>Claim</span>
+        <span class="legend-item"><span class="legend-color counterclaim"></span>Counterclaim</span>
+        <span class="legend-item"><span class="legend-color rebuttal"></span>Rebuttal</span>
+        <span class="legend-item"><span class="legend-color evidence"></span>Evidence</span>
+        <span class="legend-item"><span class="legend-color concluding-statement"></span>Concluding</span>
+      </div>
+      <div class="legend-section quality"><strong>Quality:</strong>
+        <span class="legend-item">
+          <ion-icon class="quality-icon ineffective" name="close-circle-outline"></ion-icon>Ineffective
+        </span>
+        <span class="legend-item">
+          <ion-icon class="quality-icon adequate" name="alert-circle-outline"></ion-icon>Adequate
+        </span>
+        <span class="legend-item">
+          <ion-icon class="quality-icon effective" name="checkmark-circle-outline"></ion-icon>Effective
+        </span>
+      </div>
+    </div>
+  </div>
 </ion-content>
