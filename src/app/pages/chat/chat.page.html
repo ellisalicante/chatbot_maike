@@ -45,9 +45,12 @@
       </ion-header>
       <ion-content class="menu-content ion-padding">
         <ion-list class="menu-list">
-          <ion-item button class="menu-item">Title 1</ion-item>
-          <ion-item button class="menu-item">Title 2</ion-item>
-          <ion-item button class="menu-item">Title 3</ion-item>
+          <ion-item class="menu-item"
+            *ngFor="let essay of userEssays"
+            button
+            (click)="selectEssay(essay)">
+            {{ essay.title }}
+          </ion-item>
         </ion-list>
       </ion-content>
     </ion-menu>
@@ -64,7 +67,6 @@
               </ion-button>
             </ion-menu-toggle>
           </ion-buttons>
-          <!-- Always display the title when defined -->
           <ion-title *ngIf="!isLoading && essayTitle" class="header-title">
             {{ essayTitle }}
           </ion-title>
@@ -94,18 +96,20 @@
             <ion-spinner></ion-spinner>
           </div>
         </ng-container>
+
         <!-- Loaded content -->
         <ng-template #contentLoaded>
-          <!-- If the essay has not yet been submitted, the input is displayed in full screen -->
+          <!-- If no essay submitted yet, show the input component -->
           <ng-container *ngIf="!submittedEssay; else chatLayout">
-            <app-essay-input (essaySubmit)="onEssaySubmit($event)"></app-essay-input>
+            <app-essay-input (essaySubmit)="onCreateEssay($event)"></app-essay-input>
           </ng-container>
-          <!-- Layout after submitting the essay -->
+
+          <!-- After essay is submitted -->
           <ng-template #chatLayout>
             <!-- Desktop layout -->
             <ng-container *ngIf="isDesktop; else mobileContent">
               <div class="desktop-split">
-                <!-- Left panel: essay editor and analysis -->
+                <!-- Left pane: analysis/editor -->
                 <div class="left-pane">
                   <ion-segment [(ngModel)]="selectedEssaySegment">
                     <ion-segment-button value="analysis">
@@ -123,15 +127,22 @@
                     </ng-container>
                     <ng-container *ngSwitchCase="'editor'">
                       <div class="segment-content-wrapper">
-                        <app-essay-editor [essayContent]="submittedEssay"></app-essay-editor>
+                        <app-essay-editor
+                          [essayContent]="submittedEssay"
+                          (essaySubmit)="onAddVersion($event)">
+                        </app-essay-editor>
                       </div>
                     </ng-container>
                   </ng-container>
                 </div>
-                <!-- Right panel: chat content  -->
+
+                <!-- Right pane: chat -->
                 <div class="right-pane">
                   <div class="chat-content-wrapper">
-                    <app-chat-content [messages]="messages" (sendMessageEvent)="sendMessageFromChild($event)"></app-chat-content>
+                    <app-chat-content
+                      [messages]="messages"
+                      (sendMessageEvent)="onSendChatMessage($event)">
+                    </app-chat-content>
                   </div>
                 </div>
               </div>
@@ -143,9 +154,13 @@
                 <ng-container [ngSwitch]="selectedTab">
                   <!-- Chat tab -->
                   <ng-container *ngSwitchCase="'chat'">
-                    <app-chat-content [messages]="messages" (sendMessageEvent)="sendMessageFromChild($event)"></app-chat-content>
+                    <app-chat-content
+                      [messages]="messages"
+                      (sendMessageEvent)="onSendChatMessage($event)">
+                    </app-chat-content>
                   </ng-container>
-                  <!-- Essay tab (editor/analysis) -->
+
+                  <!-- Essay tab -->
                   <ng-container *ngSwitchCase="'editor'">
                     <ion-segment [(ngModel)]="selectedEssaySegment">
                       <ion-segment-button value="analysis">
@@ -163,7 +178,10 @@
                       </ng-container>
                       <ng-container *ngSwitchCase="'editor'">
                         <div class="segment-content-wrapper">
-                          <app-essay-editor [essayContent]="submittedEssay"></app-essay-editor>
+                          <app-essay-editor
+                            [essayContent]="submittedEssay"
+                            (essaySubmit)="onAddVersion($event)">
+                          </app-essay-editor>
                         </div>
                       </ng-container>
                     </ng-container>
