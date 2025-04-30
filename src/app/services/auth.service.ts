@@ -36,8 +36,8 @@ export class AuthService {
     return signOut(this.auth);
   }
 
+  // Send password reset email
   forgotPassword(email: string) {
-    const auth = getAuth(); 
-    return sendPasswordResetEmail(auth, email);
+    return sendPasswordResetEmail(this.auth, email);
   }
 }
