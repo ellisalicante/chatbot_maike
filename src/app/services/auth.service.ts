@@ -13,7 +13,7 @@ import {
   providedIn: 'root'
 })
 export class AuthService {
-  private auth = getAuth(); // getAuth ya utiliza la app inicializada en main.ts
+  private auth = getAuth();
 
   // Sign in with email and password
   signIn(email: string, password: string) {
