@@ -45,9 +45,10 @@
       </ion-header>
       <ion-content class="menu-content ion-padding">
         <ion-list class="menu-list">
-          <ion-item class="menu-item"
+          <ion-item
             *ngFor="let essay of userEssays"
             button
+            class="menu-item"
             (click)="selectEssay(essay)">
             {{ essay.title }}
           </ion-item>
@@ -67,16 +68,31 @@
               </ion-button>
             </ion-menu-toggle>
           </ion-buttons>
+
           <ion-title *ngIf="!isLoading && essayTitle" class="header-title">
             {{ essayTitle }}
           </ion-title>
+
           <ion-buttons slot="end">
+            <!-- Profile button -->
             <ion-button fill="clear" (click)="presentPopover($event)">
-              <ion-img [src]="profilePicture" class="header-image"></ion-img>
+              <ion-img [src]="userProfile?.photoUrl || 'assets/avatar.png'" class="header-image"></ion-img>
             </ion-button>
-            <ion-popover [event]="popoverEvent" [isOpen]="isPopoverOpen" (didDismiss)="isPopoverOpen = false">
+            <!-- Popover showing profile info + logout -->
+            <ion-popover
+              [event]="popoverEvent"
+              [isOpen]="isPopoverOpen"
+              (didDismiss)="isPopoverOpen = false">
               <ng-template>
                 <ion-list>
+                  <!-- User info -->
+                  <ion-item lines="none">
+                    <ion-label>
+                      <h2 *ngIf="userProfile?.displayName">{{ userProfile?.displayName }}</h2>
+                      <p>{{ userProfile?.email }}</p>
+                    </ion-label>
+                  </ion-item>
+                  <!-- Logout button -->
                   <ion-item button (click)="logout(); isPopoverOpen = false">
                     <ion-icon slot="start" name="log-out-outline"></ion-icon>
                     Log Out
@@ -99,17 +115,17 @@
 
         <!-- Loaded content -->
         <ng-template #contentLoaded>
-          <!-- If no essay submitted yet, show the input component -->
+          <!-- If no essay submitted yet, show input -->
           <ng-container *ngIf="!submittedEssay; else chatLayout">
             <app-essay-input (essaySubmit)="onCreateEssay($event)"></app-essay-input>
           </ng-container>
 
-          <!-- After essay is submitted -->
+          <!-- After essay submitted -->
           <ng-template #chatLayout>
-            <!-- Desktop layout -->
+            <!-- Desktop -->
             <ng-container *ngIf="isDesktop; else mobileContent">
               <div class="desktop-split">
-                <!-- Left pane: analysis/editor -->
+                <!-- Left: analysis/editor -->
                 <div class="left-pane">
                   <ion-segment [(ngModel)]="selectedEssaySegment">
                     <ion-segment-button value="analysis">
@@ -136,7 +152,7 @@
                   </ng-container>
                 </div>
 
-                <!-- Right pane: chat -->
+                <!-- Right: chat -->
                 <div class="right-pane">
                   <div class="chat-content-wrapper">
                     <app-chat-content
@@ -148,19 +164,16 @@
               </div>
             </ng-container>
 
-            <!-- Mobile layout -->
+            <!-- Mobile -->
             <ng-template #mobileContent>
               <div class="mobile-content">
                 <ng-container [ngSwitch]="selectedTab">
-                  <!-- Chat tab -->
                   <ng-container *ngSwitchCase="'chat'">
                     <app-chat-content
                       [messages]="messages"
                       (sendMessageEvent)="onSendChatMessage($event)">
                     </app-chat-content>
                   </ng-container>
-
-                  <!-- Essay tab -->
                   <ng-container *ngSwitchCase="'editor'">
                     <ion-segment [(ngModel)]="selectedEssaySegment">
                       <ion-segment-button value="analysis">
