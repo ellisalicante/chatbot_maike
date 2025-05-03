@@ -7,7 +7,9 @@ import {
   updateDoc,
   deleteDoc,
   doc,
-  DocumentReference
+  DocumentReference,
+  QuerySnapshot,
+  QueryDocumentSnapshot
 } from 'firebase/firestore';
 
 @Injectable({
@@ -16,14 +18,22 @@ import {
 export class FirestoreService {
 
   /**
-   * Get all essays for a specific user.
+   * Get all essays for a specific user, ordered by lastModified descending.
    * Path: /users/{uid}/essays
    */
   async getUserEssays(uid: string): Promise<any[]> {
-    const querySnapshot = await getDocs(collection(db, 'users', uid, 'essays'));
+    const snap: QuerySnapshot = await getDocs(
+      collection(db, 'users', uid, 'essays')
+    );
     const essays: any[] = [];
-    querySnapshot.forEach(docSnap => {
+    snap.forEach((docSnap: QueryDocumentSnapshot) => {
       essays.push({ id: docSnap.id, ...docSnap.data() });
+    });
+    // sort by lastModified (newest first)
+    essays.sort((a, b) => {
+      const aTs = a.lastModified?.toMillis?.() ?? a.lastModified;
+      const bTs = b.lastModified?.toMillis?.() ?? b.lastModified;
+      return bTs - aTs;
     });
     return essays;
   }
@@ -35,7 +45,7 @@ export class FirestoreService {
    */
   async addEssay(
     uid: string,
-    essayData: { title: string; versionsCount: number }
+    essayData: { title: string; versionsCount: number; lastModified: any }
   ): Promise<DocumentReference> {
     const essayRef = await addDoc(
       collection(db, 'users', uid, 'essays'),
@@ -45,13 +55,13 @@ export class FirestoreService {
   }
 
   /**
-   * Update an existing essay document.
+   * Update an existing essay document, including lastModified.
    * Path: /users/{uid}/essays/{essayId}
    */
   async updateEssay(
     uid: string,
     essayId: string,
-    data: Partial<{ title: string; versionsCount: number }>
+    data: Partial<{ title: string; versionsCount: number; lastModified: any }>
   ): Promise<void> {
     const essayRef = doc(db, 'users', uid, 'essays', essayId);
     await updateDoc(essayRef, data);

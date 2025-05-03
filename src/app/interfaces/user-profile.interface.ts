@@ -1,6 +1,8 @@
 import { Timestamp } from 'firebase/firestore';
 
 export interface UserProfile {
+  /** Firestore document ID */
+  id: string;
   /** The user's email address */
   email: string;
   /** URL to the user's profile picture */

@@ -28,18 +28,23 @@ import {
   IonToolbar
 } from '@ionic/angular/standalone';
 import { getAuth } from 'firebase/auth';
-import { doc, getDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, getDoc, serverTimestamp, Timestamp } from 'firebase/firestore';
 
 import { UserProfile } from 'src/app/interfaces/user-profile.interface';
+import { ChatMessage } from 'src/app/interfaces/chat-message.interface';
+import { EssayVersion } from 'src/app/interfaces/essay-version.interface';
+import { Essay } from 'src/app/interfaces/essay.interface';
+import { EssayArgument } from '../../interfaces/essay-argument.interface';
+
 import { AuthService } from 'src/app/services/auth.service';
 import { ChatService } from 'src/app/services/chat.service';
 import { FirestoreService } from 'src/app/services/firestore.service';
-import { db } from 'src/main';
+import { db } from 'src/main'; // Firestore instance
+
 import { ChatContentComponent } from '../../components/chat-content/chat-content.component';
 import { EssayAnalysisComponent } from '../../components/essay-analysis/essay-analysis.component';
 import { EssayEditorComponent } from '../../components/essay-editor/essay-editor.component';
 import { EssayInputComponent } from '../../components/essay-input/essay-input.component';
-import { EssayArgument } from '../../interfaces/essay-argument.interface';
 
 @Component({
   selector: 'app-chat',
@@ -79,7 +84,7 @@ import { EssayArgument } from '../../interfaces/essay-argument.interface';
   providers: [MenuController]
 })
 export class ChatPage implements OnInit, AfterViewInit {
-  // Layout & UI state
+  // Layout & UI
   menuCollapsed = true;
   isDesktop = window.innerWidth >= 769;
   showChat = false;
@@ -91,19 +96,14 @@ export class ChatPage implements OnInit, AfterViewInit {
   uid = '';
   userProfile: UserProfile | null = null;
 
-  // Essays & messages
+  // Essays & chat state
   currentEssayId: string | null = null;
   currentVersionId: string | null = null;
   essayTitle = 'New essay';
   submittedEssay = '';
-  messages: any[] = [];
-  essayVersions: {
-    id: string;
-    versionNo: number;
-    content: string;
-    createdAt: any;
-  }[] = [];
-  userEssays: { id: string; title: string }[] = [];
+  messages: ChatMessage[] = [];
+  essayVersions: EssayVersion[] = [];
+  userEssays: Essay[] = [];
 
   // Popover state
   popoverEvent: any;
@@ -118,9 +118,9 @@ export class ChatPage implements OnInit, AfterViewInit {
   ) {}
 
   ngOnInit(): void {
-    // Subscribe to chat messages
+    // Load chat messages
     const username = localStorage.getItem('username') || 'Anonymous';
-    this.chatService.getMessages(username).subscribe((msgs) => {
+    this.chatService.getMessages(username).subscribe(msgs => {
       this.messages = msgs;
       this.isLoading = false;
       if (msgs.length) {
@@ -131,7 +131,7 @@ export class ChatPage implements OnInit, AfterViewInit {
   }
 
   ngAfterViewInit(): void {
-    // On auth ready, load profile and essays
+    // Once auth is ready, grab profile + essays
     const auth = getAuth();
     if (auth.currentUser) {
       this.uid = auth.currentUser.uid;
@@ -146,40 +146,48 @@ export class ChatPage implements OnInit, AfterViewInit {
     this.openMenuIfDesktop();
   }
 
-  /** Opens the side menu on desktop if the user has essays */
-  private openMenuIfDesktop() {
+  /** Opens side‐menu on desktop if user has essays */
+  private openMenuIfDesktop(): void {
     if (this.isDesktop && this.userEssays.length > 0) {
       this.menuCollapsed = false;
       this.menuController.open('main-menu');
     }
   }
 
-  /** Load user profile fields from Firestore */
+  /** Load the authenticated user’s profile document */
   private async loadUserProfile(): Promise<void> {
     if (!this.uid) return;
     const ref = doc(db, 'users', this.uid);
     const snap = await getDoc(ref);
-    if (snap.exists()) {
-      this.userProfile = snap.data() as UserProfile;
-    }
+    if (!snap.exists()) return;
+
+    const data = snap.data() as Omit<UserProfile, 'id'>;
+    this.userProfile = { id: snap.id, ...data };
   }
 
-  /** Loads all essays for the user and updates the side menu */
+  /** Fetch all essays authored by the current user, sorted by lastModified desc */
   private async loadUserEssays(): Promise<void> {
     if (!this.uid) return;
     const essays = await this.firestoreService.getUserEssays(this.uid);
-    this.userEssays = essays.map((e) => ({ id: e.id, title: e.title }));
+    this.userEssays = essays
+      .map(e => ({
+        id: e.id,
+        title: e.title,
+        versionsCount: e.versionsCount,
+        lastModified: e.lastModified
+      }))
+      .sort((a, b) => (b.lastModified.toMillis() - a.lastModified.toMillis()));
     this.openMenuIfDesktop();
   }
 
-  /** Toggle side menu */
+  /** Toggle side‐menu open/closed */
   toggleMenu(): void {
     this.menuCollapsed = !this.menuCollapsed;
     this.menuController.toggle('main-menu');
   }
 
-  /** Select essay from list */
-  async selectEssay(essay: { id: string; title: string }) {
+  /** Switch to a particular essay from the list */
+  async selectEssay(essay: Essay): Promise<void> {
     this.currentEssayId = essay.id;
     this.essayTitle = essay.title;
     await this.loadVersions();
@@ -190,76 +198,70 @@ export class ChatPage implements OnInit, AfterViewInit {
     this.openMenuIfDesktop();
   }
 
-  /** Load versions for selected essay */
+  /** Load all versions for the currently selected essay */
   private async loadVersions(): Promise<void> {
     if (!this.uid || !this.currentEssayId) return;
-    const versions = await this.firestoreService.getEssayVersions(
-      this.uid,
-      this.currentEssayId
-    );
-    this.essayVersions = versions.map((v) => ({
-      id: v.id,
-      versionNo: v.versionNo,
-      content: v.content,
-      createdAt: v.createdAt
-    }));
+    this.essayVersions = await this.firestoreService.getEssayVersions(this.uid, this.currentEssayId);
   }
 
-  /** Send chat message & persist student message */
+  /** Send a chat message and persist the student’s part */
   onSendChatMessage(text: string): void {
     if (!text) return;
-    const outgoing = {
+    const outgoing: ChatMessage = {
+      id: '',
+      sender: 'student',
       text,
-      sent: true,
-      username: localStorage.getItem('username') || 'Anonymous'
+      timestamp: serverTimestamp() as any
     };
-    this.chatService.sendMessage(outgoing).subscribe((resp) => {
+    this.chatService.sendMessage(outgoing).subscribe(
+      resp => {
         this.messages.push(outgoing, resp);
         if (this.uid && this.currentEssayId && this.currentVersionId) {
           this.firestoreService
-            .addMessage(this.uid, this.currentEssayId, this.currentVersionId, {
-              sender: 'student',
-              text,
-            timestamp: serverTimestamp()
-            })
+            .addMessage(this.uid, this.currentEssayId, this.currentVersionId, resp as ChatMessage)
             .catch(console.error);
         }
         this.showChat = true;
-      this.openMenuIfDesktop();
-    }, console.error);
+        this.openMenuIfDesktop();
+      },
+      console.error
+    );
   }
 
-  /** Create or append essay version */
+  /** Create a new essay or append a new version */
   async onEssaySubmit(content: string): Promise<void> {
     this.submittedEssay = content;
     const ts = serverTimestamp();
     if (!this.uid) return;
     try {
       if (!this.currentEssayId) {
-        // First essay
+        // First essay creation
         const ref = await this.firestoreService.addEssay(this.uid, {
           title: this.essayTitle,
-          versionsCount: 1
+          versionsCount: 1,
+          lastModified: ts as Timestamp
         });
         this.currentEssayId = ref.id;
         await this.loadUserEssays();
         const vref = await this.firestoreService.addVersion(
           this.uid,
           this.currentEssayId,
-          { versionNo: 0, createdAt: ts, content }
+          { versionNo: 0, createdAt: ts as any, content }
         );
         this.currentVersionId = vref.id;
       } else {
-        // New version
+        // Subsequent version
         const next = this.essayVersions.length;
         const vref = await this.firestoreService.addVersion(
           this.uid,
           this.currentEssayId,
-          { versionNo: next, createdAt: ts, content }
+          { versionNo: next, createdAt: ts as any, content }
         );
         this.currentVersionId = vref.id;
+        // bump lastModified on essay doc
         await this.firestoreService.updateEssay(this.uid, this.currentEssayId, {
-          versionsCount: next + 1
+          versionsCount: next + 1,
+          lastModified: ts as Timestamp
         });
       }
       await this.loadVersions();
@@ -270,18 +272,18 @@ export class ChatPage implements OnInit, AfterViewInit {
     }
   }
 
-  /** First-time essay creation from input */
-  async onCreateEssay(data: { title: string; content: string }) {
+  /** Handler for the very first essay submission */
+  async onCreateEssay(data: { title: string; content: string }): Promise<void> {
     this.essayTitle = data.title;
     await this.onEssaySubmit(data.content);
   }
 
-  /** Add version from editor */
-  async onAddVersion(content: string) {
+  /** Handler for adding a version from the editor */
+  async onAddVersion(content: string): Promise<void> {
     await this.onEssaySubmit(content);
   }
 
-  /** Reset chat & essay state */
+  /** Reset everything for a brand-new chat session */
   newChat(): void {
     this.showChat = false;
     this.messages = [];
@@ -291,16 +293,15 @@ export class ChatPage implements OnInit, AfterViewInit {
     this.currentVersionId = null;
   }
 
-  /** Open profile popover */
+  /** Show the profile popover */
   presentPopover(event: any): void {
     this.popoverEvent = event;
     this.isPopoverOpen = true;
   }
 
-  /** Log out user */
+  /** Log out the current user */
   logout(): void {
-    this.authService
-      .signOut()
+    this.authService.signOut()
       .then(() => {
         localStorage.clear();
         this.router.navigate(['/login']);
@@ -308,6 +309,7 @@ export class ChatPage implements OnInit, AfterViewInit {
       .catch(console.error);
   }
 
+  /** Mocked arguments passed to the analysis component */
   mockedArguments: EssayArgument[] = [
     {
       id: '1a2b3c4d-0000-0000-0000-000000000001',
