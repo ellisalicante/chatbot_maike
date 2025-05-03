@@ -1,5 +1,5 @@
 import { CommonModule, Location } from '@angular/common';
-import { AfterViewInit, Component, HostListener, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { MenuController } from '@ionic/angular';
@@ -83,7 +83,7 @@ import { EssayInputComponent } from '../../components/essay-input/essay-input.co
   ],
   providers: [MenuController]
 })
-export class ChatPage implements OnInit, AfterViewInit {
+export class ChatPage implements OnInit {
   menuCollapsed = true;                   // whether side menu is collapsed
   isDesktop = window.innerWidth >= 769;   // detect desktop view
   showChat = false;                       // flag to show chat pane
@@ -136,10 +136,6 @@ export class ChatPage implements OnInit, AfterViewInit {
         this.newChat();
       }
     });
-  }
-
-  ngAfterViewInit(): void {
-    // no-op; initialization done in loadEssayById / onCreateEssay
   }
 
   @HostListener('window:resize')
@@ -273,65 +269,77 @@ export class ChatPage implements OnInit, AfterViewInit {
     );
   }
 
-  /**
+    /**
    * Handle essay submission:
    * - Create new essay or add version
    * - Refresh menu and navigate to essay
    */
-  async onEssaySubmit(content: string): Promise<void> {
-    this.submittedEssay = content;
-    const ts = serverTimestamp();
-    if (!this.uid) return;
-    try {
-      if (!this.currentEssayId) {
-        // Create first essay record
-        const ref = await this.firestoreService.addEssay(this.uid, {
-          title: this.essayTitle,
-          versionsCount: 1,
-          lastModified: ts as Timestamp
-        });
-        this.currentEssayId = ref.id;
-        await this.loadUserEssays();
-        // Navigate to newly created essay
-        await this.selectEssay({
-          id: ref.id,
-          title: this.essayTitle,
-          versionsCount: 1,
-          lastModified: ts
-        } as Essay);
-        const vref = await this.firestoreService.addVersion(
-          this.uid,
-          this.currentEssayId,
-          { versionNo: 0, createdAt: ts as any, content }
-        );
-        this.currentVersionId = vref.id;
-      } else {
-        // Add new version to existing essay
-        const next = this.essayVersions.length;
-        const vref = await this.firestoreService.addVersion(
-          this.uid,
-          this.currentEssayId,
-          { versionNo: next, createdAt: ts as any, content }
-        );
-        this.currentVersionId = vref.id;
-        await this.firestoreService.updateEssay(this.uid, this.currentEssayId, {
-          versionsCount: next + 1,
-          lastModified: ts as Timestamp
-        });
-        await this.loadUserEssays();
-        await this.selectEssay({
-          id: this.currentEssayId!,
-          title: this.essayTitle,
-          versionsCount: next + 1,
-          lastModified: ts
-        } as Essay);
+    async onEssaySubmit(content: string): Promise<void> {
+      this.submittedEssay = content;
+      const ts = serverTimestamp();
+      if (!this.uid) return;
+  
+      try {
+        if (!this.currentEssayId) {
+          // 1) Create the essay record
+          const ref = await this.firestoreService.addEssay(this.uid, {
+            title: this.essayTitle,
+            versionsCount: 1,
+            lastModified: ts as Timestamp
+          });
+          this.currentEssayId = ref.id;
+  
+          // 2) Immediately add the first version
+          const vref = await this.firestoreService.addVersion(
+            this.uid,
+            this.currentEssayId,
+            { versionNo: 0, createdAt: ts as any, content }
+          );
+          this.currentVersionId = vref.id;
+  
+          // 3) Reload the menu list (so the new essay appears)
+          await this.loadUserEssays();
+  
+          // 4) Navigate into the newly created essay (loads content correctly)
+          await this.selectEssay({
+            id: ref.id,
+            title: this.essayTitle,
+            versionsCount: 1,
+            lastModified: ts
+          } as Essay);
+  
+        } else {
+          const next = this.essayVersions.length;
+          const vref = await this.firestoreService.addVersion(
+            this.uid,
+            this.currentEssayId,
+            { versionNo: next, createdAt: ts as any, content }
+          );
+          this.currentVersionId = vref.id;
+  
+          // Update essay metadata
+          await this.firestoreService.updateEssay(this.uid, this.currentEssayId, {
+            versionsCount: next + 1,
+            lastModified: ts as Timestamp
+          });
+  
+          // Refresh menu order & navigate back to this essay
+          await this.loadUserEssays();
+          await this.selectEssay({
+            id: this.currentEssayId!,
+            title: this.essayTitle,
+            versionsCount: next + 1,
+            lastModified: ts
+          } as Essay);
+        }
+  
+        // Finally, fetch all versions & show chat/editor
+        await this.loadVersions();
+        this.showChat = true;
+      } catch (e) {
+        console.error('Error saving essay/version:', e);
       }
-      await this.loadVersions();
-      this.showChat = true;
-    } catch (e) {
-      console.error('Error saving essay/version:', e);
-    }
-  }
+    }  
 
   /** Create a new essay, closing menu on mobile first */
   async onCreateEssay(data: { title: string; content: string }): Promise<void> {
@@ -341,6 +349,9 @@ export class ChatPage implements OnInit, AfterViewInit {
       await this.menuController.close('main-menu');
     }
     await this.onEssaySubmit(data.content);
+
+    this.selectedEssaySegment = 'editor';
+    this.selectedTab = 'editor';
   }
 
   /** Add a new version via editor component */

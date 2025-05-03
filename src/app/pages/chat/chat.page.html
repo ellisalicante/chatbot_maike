@@ -41,7 +41,7 @@
           </ion-buttons>
           <ion-buttons slot="end">
             <!-- New essay button, disabled until current essay is submitted -->
-            <ion-button [disabled]="!submittedEssay" (click)="newChat()">
+            <ion-button [disabled]="!currentEssayId" (click)="newChat()">
               <ion-icon slot="icon-only" name="add-circle-outline" color="dark"></ion-icon>
             </ion-button>
           </ion-buttons>
