@@ -1,7 +1,7 @@
-import { CommonModule } from '@angular/common';
+import { CommonModule, Location } from '@angular/common';
 import { AfterViewInit, Component, HostListener, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { MenuController } from '@ionic/angular';
 import {
   IonApp,
@@ -39,7 +39,7 @@ import { EssayArgument } from '../../interfaces/essay-argument.interface';
 import { AuthService } from 'src/app/services/auth.service';
 import { ChatService } from 'src/app/services/chat.service';
 import { FirestoreService } from 'src/app/services/firestore.service';
-import { db } from 'src/main'; // Firestore instance
+import { db } from 'src/main';
 
 import { ChatContentComponent } from '../../components/chat-content/chat-content.component';
 import { EssayAnalysisComponent } from '../../components/essay-analysis/essay-analysis.component';
@@ -84,28 +84,25 @@ import { EssayInputComponent } from '../../components/essay-input/essay-input.co
   providers: [MenuController]
 })
 export class ChatPage implements OnInit, AfterViewInit {
-  // Layout & UI
-  menuCollapsed = true;
-  isDesktop = window.innerWidth >= 769;
-  showChat = false;
-  isLoading = true;
+  menuCollapsed = true;                   // whether side menu is collapsed
+  isDesktop = window.innerWidth >= 769;   // detect desktop view
+  showChat = false;                       // flag to show chat pane
+  isLoading = true;                       // global loading spinner
+  loadingEssay = false;                   // essay-specific loading
   selectedTab: 'chat' | 'editor' = 'chat';
   selectedEssaySegment: 'analysis' | 'editor' = 'analysis';
 
-  // Auth & profile
-  uid = '';
-  userProfile: UserProfile | null = null;
+  uid = '';                               // current user ID
+  userProfile: UserProfile | null = null; // user profile data
 
-  // Essays & chat state
-  currentEssayId: string | null = null;
-  currentVersionId: string | null = null;
-  essayTitle = 'New essay';
-  submittedEssay = '';
-  messages: ChatMessage[] = [];
-  essayVersions: EssayVersion[] = [];
-  userEssays: Essay[] = [];
+  currentEssayId: string | null = null;   // selected essay ID
+  currentVersionId: string | null = null; // selected version ID
+  essayTitle = 'New essay';               // essay title
+  submittedEssay = '';                    // content of the essay
+  messages: ChatMessage[] = [];           // chat messages
+  essayVersions: EssayVersion[] = [];     // all versions of selected essay
+  userEssays: Essay[] = [];               // list of user's essays
 
-  // Popover state
   popoverEvent: any;
   isPopoverOpen = false;
 
@@ -114,11 +111,12 @@ export class ChatPage implements OnInit, AfterViewInit {
     private chatService: ChatService,
     private authService: AuthService,
     private firestoreService: FirestoreService,
-    private router: Router
+    private route: ActivatedRoute,
+    private location: Location
   ) {}
 
   ngOnInit(): void {
-    // Load chat messages
+    // Load initial chat messages
     const username = localStorage.getItem('username') || 'Anonymous';
     this.chatService.getMessages(username).subscribe(msgs => {
       this.messages = msgs;
@@ -128,25 +126,41 @@ export class ChatPage implements OnInit, AfterViewInit {
         this.openMenuIfDesktop();
       }
     });
+
+    // React to route changes: either load an essay or reset to new chat
+    this.route.paramMap.subscribe(params => {
+      const essayId = params.get('id');
+      if (essayId) {
+        this.loadEssayById(essayId);
+      } else {
+        this.newChat();
+      }
+    });
   }
 
   ngAfterViewInit(): void {
-    // Once auth is ready, grab profile + essays
-    const auth = getAuth();
-    if (auth.currentUser) {
-      this.uid = auth.currentUser.uid;
-      this.loadUserProfile();
-      this.loadUserEssays();
-    }
+    // no-op; initialization done in loadEssayById / onCreateEssay
   }
 
   @HostListener('window:resize')
   onResize(): void {
+    // Update desktop detection on window resize
     this.isDesktop = window.innerWidth >= 769;
     this.openMenuIfDesktop();
   }
 
-  /** Opens side‐menu on desktop if user has essays */
+  /** Ensure user ID, profile, and essay list are loaded */
+  private async initUser(): Promise<void> {
+    if (!this.uid) {
+      const auth = getAuth();
+      this.uid = auth.currentUser?.uid || '';
+    }
+    if (!this.uid) return;
+    if (!this.userProfile) await this.loadUserProfile();
+    if (this.userEssays.length === 0) await this.loadUserEssays();
+  }
+
+  /** Open side menu automatically on desktop if essays exist */
   private openMenuIfDesktop(): void {
     if (this.isDesktop && this.userEssays.length > 0) {
       this.menuCollapsed = false;
@@ -154,18 +168,16 @@ export class ChatPage implements OnInit, AfterViewInit {
     }
   }
 
-  /** Load the authenticated user’s profile document */
+  /** Load user profile from Firestore */
   private async loadUserProfile(): Promise<void> {
     if (!this.uid) return;
     const ref = doc(db, 'users', this.uid);
     const snap = await getDoc(ref);
     if (!snap.exists()) return;
-
-    const data = snap.data() as Omit<UserProfile, 'id'>;
-    this.userProfile = { id: snap.id, ...data };
+    this.userProfile = { id: snap.id, ...(snap.data() as Omit<UserProfile, 'id'>) };
   }
 
-  /** Fetch all essays authored by the current user, sorted by lastModified desc */
+  /** Load all essays authored by the user */
   private async loadUserEssays(): Promise<void> {
     if (!this.uid) return;
     const essays = await this.firestoreService.getUserEssays(this.uid);
@@ -176,35 +188,68 @@ export class ChatPage implements OnInit, AfterViewInit {
         versionsCount: e.versionsCount,
         lastModified: e.lastModified
       }))
-      .sort((a, b) => (b.lastModified.toMillis() - a.lastModified.toMillis()));
+      .sort((a, b) => b.lastModified.toMillis() - a.lastModified.toMillis());
     this.openMenuIfDesktop();
   }
 
-  /** Toggle side‐menu open/closed */
+  /** Toggle side menu open/closed */
   toggleMenu(): void {
     this.menuCollapsed = !this.menuCollapsed;
     this.menuController.toggle('main-menu');
   }
 
-  /** Switch to a particular essay from the list */
+  /**
+   * Handle essay selection:
+   * - Close menu on mobile
+   * - Update URL and load essay contents
+   */
   async selectEssay(essay: Essay): Promise<void> {
-    this.currentEssayId = essay.id;
-    this.essayTitle = essay.title;
-    await this.loadVersions();
-    const last = this.essayVersions[this.essayVersions.length - 1];
-    this.submittedEssay = last?.content ?? '';
-    this.currentVersionId = last?.id ?? null;
-    this.showChat = true;
-    this.openMenuIfDesktop();
+    if (!this.isDesktop) {
+      this.menuCollapsed = true;
+      await this.menuController.close('main-menu');
+    }
+    this.location.replaceState(`/chat/${essay.id}`);
+    await this.loadEssayById(essay.id);
   }
 
-  /** Load all versions for the currently selected essay */
+  /**
+   * Load essay by ID:
+   * - Ensure user data is ready
+   * - Fetch versions and pick the latest
+   */
+  private async loadEssayById(id: string): Promise<void> {
+    this.loadingEssay = true;
+    try {
+      await this.initUser();
+      this.currentEssayId = id;
+
+      const essay = this.userEssays.find(e => e.id === id);
+      if (!essay) return;
+
+      this.essayTitle = essay.title;
+      await this.loadVersions();
+
+      // Sort versions and pick the last one
+      this.essayVersions.sort((a, b) => a.versionNo - b.versionNo);
+      const last = this.essayVersions[this.essayVersions.length - 1];
+      this.submittedEssay   = last?.content ?? '';
+      this.currentVersionId = last?.id      ?? null;
+      this.showChat = true;
+    } finally {
+      this.loadingEssay = false;
+    }
+  }
+
+  /** Fetch all versions for the current essay */
   private async loadVersions(): Promise<void> {
     if (!this.uid || !this.currentEssayId) return;
-    this.essayVersions = await this.firestoreService.getEssayVersions(this.uid, this.currentEssayId);
+    this.essayVersions = await this.firestoreService.getEssayVersions(
+      this.uid,
+      this.currentEssayId
+    );
   }
 
-  /** Send a chat message and persist the student’s part */
+  /** Send a chat message and persist it */
   onSendChatMessage(text: string): void {
     if (!text) return;
     const outgoing: ChatMessage = {
@@ -228,14 +273,18 @@ export class ChatPage implements OnInit, AfterViewInit {
     );
   }
 
-  /** Create a new essay or append a new version */
+  /**
+   * Handle essay submission:
+   * - Create new essay or add version
+   * - Refresh menu and navigate to essay
+   */
   async onEssaySubmit(content: string): Promise<void> {
     this.submittedEssay = content;
     const ts = serverTimestamp();
     if (!this.uid) return;
     try {
       if (!this.currentEssayId) {
-        // First essay creation
+        // Create first essay record
         const ref = await this.firestoreService.addEssay(this.uid, {
           title: this.essayTitle,
           versionsCount: 1,
@@ -243,6 +292,13 @@ export class ChatPage implements OnInit, AfterViewInit {
         });
         this.currentEssayId = ref.id;
         await this.loadUserEssays();
+        // Navigate to newly created essay
+        await this.selectEssay({
+          id: ref.id,
+          title: this.essayTitle,
+          versionsCount: 1,
+          lastModified: ts
+        } as Essay);
         const vref = await this.firestoreService.addVersion(
           this.uid,
           this.currentEssayId,
@@ -250,7 +306,7 @@ export class ChatPage implements OnInit, AfterViewInit {
         );
         this.currentVersionId = vref.id;
       } else {
-        // Subsequent version
+        // Add new version to existing essay
         const next = this.essayVersions.length;
         const vref = await this.firestoreService.addVersion(
           this.uid,
@@ -258,115 +314,79 @@ export class ChatPage implements OnInit, AfterViewInit {
           { versionNo: next, createdAt: ts as any, content }
         );
         this.currentVersionId = vref.id;
-        // bump lastModified on essay doc
         await this.firestoreService.updateEssay(this.uid, this.currentEssayId, {
           versionsCount: next + 1,
           lastModified: ts as Timestamp
         });
+        await this.loadUserEssays();
+        await this.selectEssay({
+          id: this.currentEssayId!,
+          title: this.essayTitle,
+          versionsCount: next + 1,
+          lastModified: ts
+        } as Essay);
       }
       await this.loadVersions();
       this.showChat = true;
-      this.openMenuIfDesktop();
     } catch (e) {
       console.error('Error saving essay/version:', e);
     }
   }
 
-  /** Handler for the very first essay submission */
+  /** Create a new essay, closing menu on mobile first */
   async onCreateEssay(data: { title: string; content: string }): Promise<void> {
     this.essayTitle = data.title;
+    if (!this.isDesktop) {
+      this.menuCollapsed = true;
+      await this.menuController.close('main-menu');
+    }
     await this.onEssaySubmit(data.content);
   }
 
-  /** Handler for adding a version from the editor */
+  /** Add a new version via editor component */
   async onAddVersion(content: string): Promise<void> {
     await this.onEssaySubmit(content);
   }
 
-  /** Reset everything for a brand-new chat session */
+  /** Reset state for a brand new chat session */
   newChat(): void {
-    this.showChat = false;
-    this.messages = [];
-    this.essayVersions = [];
+    if (!this.isDesktop) {
+      this.menuCollapsed = true;
+      this.menuController.close('main-menu');
+    }
+    this.loadingEssay   = false;
+    this.showChat       = false;
+    this.messages       = [];
+    this.essayVersions  = [];
     this.submittedEssay = '';
     this.currentEssayId = null;
     this.currentVersionId = null;
   }
 
-  /** Show the profile popover */
+  /** Show profile popover */
   presentPopover(event: any): void {
-    this.popoverEvent = event;
+    this.popoverEvent  = event;
     this.isPopoverOpen = true;
   }
 
-  /** Log out the current user */
+  /** Log out the user */
   logout(): void {
     this.authService.signOut()
       .then(() => {
         localStorage.clear();
-        this.router.navigate(['/login']);
+        this.location.replaceState('/login');
       })
       .catch(console.error);
   }
 
-  /** Mocked arguments passed to the analysis component */
+  // Mocked arguments passed to the analysis component
   mockedArguments: EssayArgument[] = [
-    {
-      id: '1a2b3c4d-0000-0000-0000-000000000001',
-      essayId: 'essay-1234',
-      content: 'In today’s digital age, a strong thesis statement is crucial to guide the reader.',
-      argumentType: 'lead',
-      quality: 'effective',
-      order: 1
-    },
-    {
-      id: '1a2b3c4d-0000-0000-0000-000000000002',
-      essayId: 'essay-1234',
-      content: 'The author takes the position that technology enhances human communication.',
-      argumentType: 'position',
-      quality: 'adequate',
-      order: 2
-    },
-    {
-      id: '1a2b3c4d-0000-0000-0000-000000000003',
-      essayId: 'essay-1234',
-      content: 'Research shows social media platforms foster global connections.',
-      argumentType: 'claim',
-      quality: 'ineffective',
-      order: 3
-    },
-    {
-      id: '1a2b3c4d-0000-0000-0000-000000000004',
-      essayId: 'essay-1234',
-      content: 'However, critics argue that online interactions are superficial.',
-      argumentType: 'counterclaim',
-      quality: 'effective',
-      order: 4
-    },
-    {
-      id: '1a2b3c4d-0000-0000-0000-000000000005',
-      essayId: 'essay-1234',
-      content: 'Yet this criticism overlooks meaningful communities formed around niche interests.',
-      argumentType: 'rebuttal',
-      quality: 'adequate',
-      order: 5
-    },
-    {
-      id: '1a2b3c4d-0000-0000-0000-000000000006',
-      essayId: 'essay-1234',
-      content:
-        'A 2021 survey found 82% of users report deeper engagement than before.',
-      argumentType: 'evidence',
-      quality: 'effective',
-      order: 6,
-    },
-    {
-      id: '1a2b3c4d-0000-0000-0000-000000000007',
-      essayId: 'essay-1234',
-      content: 'In conclusion, digital platforms significantly strengthen human bonds.',
-      argumentType: 'concluding-statement',
-      quality: 'adequate',
-      order: 7
-    }
+    { id: '1a2b3c4d-0000-0000-0000-000000000001', essayId: 'essay-1234', content: 'In today’s digital age, a strong thesis statement is crucial to guide the reader.', argumentType: 'lead', quality: 'effective', order: 1 },
+    { id: '1a2b3c4d-0000-0000-0000-000000000002', essayId: 'essay-1234', content: 'The author takes the position that technology enhances human communication.', argumentType: 'position', quality: 'adequate', order: 2 },
+    { id: '1a2b3c4d-0000-0000-0000-000000000003', essayId: 'essay-1234', content: 'Research shows social media platforms foster global connections.', argumentType: 'claim', quality: 'ineffective', order: 3 },
+    { id: '1a2b3c4d-0000-0000-0000-000000000004', essayId: 'essay-1234', content: 'However, critics argue that online interactions are superficial.', argumentType: 'counterclaim', quality: 'effective', order: 4 },
+    { id: '1a2b3c4d-0000-0000-0000-000000000005', essayId: 'essay-1234', content: 'Yet this criticism overlooks meaningful communities formed around niche interests.', argumentType: 'rebuttal', quality: 'adequate', order: 5 },
+    { id: '1a2b3c4d-0000-0000-0000-000000000006', essayId: 'essay-1234', content: 'A 2021 survey found 82% of users report deeper engagement than before.', argumentType: 'evidence', quality: 'effective', order: 6 },
+    { id: '1a2b3c4d-0000-0000-0000-000000000007', essayId: 'essay-1234', content: 'In conclusion, digital platforms significantly strengthen human bonds.', argumentType: 'concluding-statement', quality: 'adequate', order: 7 }
   ];
 }

@@ -1,19 +1,21 @@
 <ion-app class="chat-app">
-  <!-- Desktop view -->
+  <!-- Desktop view: split-pane layout for wide screens -->
   <ng-container *ngIf="isDesktop; else mobileTemplate">
     <ion-split-pane when="(min-width: 769px)" [disabled]="menuCollapsed" contentId="main-content" class="desktop-split-pane">
       <ng-container *ngTemplateOutlet="commonContent"></ng-container>
     </ion-split-pane>
   </ng-container>
 
-  <!-- Mobile view -->
+  <!-- Mobile view: tab-based navigation for narrow screens -->
   <ng-template #mobileTemplate>
     <ion-tabs class="chat-tabs">
       <ion-tab-bar slot="bottom" class="tabs-bar">
+        <!-- Chat tab -->
         <ion-tab-button [selected]="selectedTab === 'chat'" (click)="selectedTab = 'chat'">
           <ion-icon name="chatbubble-outline"></ion-icon>
           <ion-label>Chat</ion-label>
         </ion-tab-button>
+        <!-- Essay tab, only enabled after submitting an essay -->
         <ion-tab-button [disabled]="!showChat" [selected]="selectedTab === 'editor'" (click)="selectedTab = 'editor'">
           <ion-icon name="create-outline"></ion-icon>
           <ion-label>Essay</ion-label>
@@ -23,13 +25,14 @@
     </ion-tabs>
   </ng-template>
 
-  <!-- Common content template -->
+  <!-- Common content template: shared between desktop and mobile -->
   <ng-template #commonContent>
-    <!-- Side menu -->
+    <!-- Side menu with essay list -->
     <ion-menu contentId="main-content" menuId="main-menu" side="start" [disabled]="menuCollapsed" class="side-menu">
       <ion-header class="menu-header">
         <ion-toolbar>
           <ion-buttons slot="start">
+            <!-- Close menu button -->
             <ion-menu-toggle menu="main-menu" autoHide="false" *ngIf="!menuCollapsed">
               <ion-button (click)="toggleMenu()">
                 <ion-icon slot="icon-only" name="close-outline" color="dark"></ion-icon>
@@ -37,6 +40,7 @@
             </ion-menu-toggle>
           </ion-buttons>
           <ion-buttons slot="end">
+            <!-- New essay button, disabled until current essay is submitted -->
             <ion-button [disabled]="!submittedEssay" (click)="newChat()">
               <ion-icon slot="icon-only" name="add-circle-outline" color="dark"></ion-icon>
             </ion-button>
@@ -44,24 +48,22 @@
         </ion-toolbar>
       </ion-header>
       <ion-content class="menu-content ion-padding">
+        <!-- List of user essays -->
         <ion-list class="menu-list">
-          <ion-item
-            *ngFor="let essay of userEssays"
-            button
-            class="menu-item"
-            (click)="selectEssay(essay)">
+          <ion-item *ngFor="let essay of userEssays" button class="menu-item" (click)="selectEssay(essay)">
             {{ essay.title }}
           </ion-item>
         </ion-list>
       </ion-content>
     </ion-menu>
 
-    <!-- Main container -->
+    <!-- Main container for header + content -->
     <div class="main-container ion-page" id="main-content">
-      <!-- Header -->
-      <ion-header *ngIf="!isLoading" class="main-header">
+      <!-- Header: visible when not loading and an essay is selected -->
+      <ion-header *ngIf="!isLoading && currentEssayId" class="main-header">
         <ion-toolbar>
           <ion-buttons slot="start">
+            <!-- Open menu button -->
             <ion-menu-toggle menu="main-menu" autoHide="false" *ngIf="menuCollapsed">
               <ion-button (click)="toggleMenu()">
                 <ion-icon slot="icon-only" name="menu-outline" color="dark"></ion-icon>
@@ -69,30 +71,26 @@
             </ion-menu-toggle>
           </ion-buttons>
 
-          <ion-title *ngIf="!isLoading && essayTitle" class="header-title">
+          <!-- Essay title -->
+          <ion-title class="header-title">
             {{ essayTitle }}
           </ion-title>
 
           <ion-buttons slot="end">
-            <!-- Profile button -->
+            <!-- Profile popover trigger -->
             <ion-button fill="clear" (click)="presentPopover($event)">
               <ion-img [src]="userProfile?.photoUrl || 'assets/avatar.png'" class="header-image"></ion-img>
             </ion-button>
-            <!-- Popover showing profile info + logout -->
-            <ion-popover
-              [event]="popoverEvent"
-              [isOpen]="isPopoverOpen"
-              (didDismiss)="isPopoverOpen = false">
+            <!-- Popover with profile info and logout -->
+            <ion-popover [event]="popoverEvent" [isOpen]="isPopoverOpen" (didDismiss)="isPopoverOpen = false">
               <ng-template>
                 <ion-list>
-                  <!-- User info -->
                   <ion-item lines="none">
                     <ion-label>
                       <h2 *ngIf="userProfile?.displayName">{{ userProfile?.displayName }}</h2>
                       <p>{{ userProfile?.email }}</p>
                     </ion-label>
                   </ion-item>
-                  <!-- Logout button -->
                   <ion-item button (click)="logout(); isPopoverOpen = false">
                     <ion-icon slot="start" name="log-out-outline"></ion-icon>
                     Log Out
@@ -106,26 +104,26 @@
 
       <!-- Main content area -->
       <ion-content class="main-content ion-padding">
-        <!-- Loading spinner -->
+        <!-- Global loading spinner -->
         <ng-container *ngIf="isLoading; else contentLoaded">
           <div class="loading-container">
             <ion-spinner></ion-spinner>
           </div>
         </ng-container>
 
-        <!-- Loaded content -->
+        <!-- Content after initial load -->
         <ng-template #contentLoaded>
-          <!-- If no essay submitted yet, show input -->
-          <ng-container *ngIf="!submittedEssay; else chatLayout">
+          <!-- Show essay input when no essay is selected -->
+          <ng-container *ngIf="!currentEssayId && !loadingEssay; else chatLayout">
             <app-essay-input (essaySubmit)="onCreateEssay($event)"></app-essay-input>
           </ng-container>
 
-          <!-- After essay submitted -->
+          <!-- Layout when an essay is selected -->
           <ng-template #chatLayout>
-            <!-- Desktop -->
+            <!-- Desktop split view: analysis/editor on left, chat on right -->
             <ng-container *ngIf="isDesktop; else mobileContent">
               <div class="desktop-split">
-                <!-- Left: analysis/editor -->
+                <!-- Left pane: analysis / editor segment -->
                 <div class="left-pane">
                   <ion-segment [(ngModel)]="selectedEssaySegment">
                     <ion-segment-button value="analysis">
@@ -143,6 +141,7 @@
                     </ng-container>
                     <ng-container *ngSwitchCase="'editor'">
                       <div class="segment-content-wrapper">
+                        <!-- Editor component with essay content -->
                         <app-essay-editor
                           [essayContent]="submittedEssay"
                           (essaySubmit)="onAddVersion($event)">
@@ -152,7 +151,7 @@
                   </ng-container>
                 </div>
 
-                <!-- Right: chat -->
+                <!-- Right pane: chat content -->
                 <div class="right-pane">
                   <div class="chat-content-wrapper">
                     <app-chat-content
@@ -164,7 +163,7 @@
               </div>
             </ng-container>
 
-            <!-- Mobile -->
+            <!-- Mobile content: switch between chat and editor segments -->
             <ng-template #mobileContent>
               <div class="mobile-content">
                 <ng-container [ngSwitch]="selectedTab">
@@ -175,6 +174,7 @@
                     </app-chat-content>
                   </ng-container>
                   <ng-container *ngSwitchCase="'editor'">
+                    <!-- Nested segment for analysis/editor on mobile -->
                     <ion-segment [(ngModel)]="selectedEssaySegment">
                       <ion-segment-button value="analysis">
                         <ion-label>Analysis</ion-label>
