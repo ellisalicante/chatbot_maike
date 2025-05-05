@@ -1,7 +1,7 @@
 import { CommonModule, Location } from '@angular/common';
 import { Component, HostListener, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { MenuController } from '@ionic/angular';
 import {
   IonApp,
@@ -97,7 +97,7 @@ export class ChatPage implements OnInit {
 
   currentEssayId: string | null = null;   // selected essay ID
   currentVersionId: string | null = null; // selected version ID
-  essayTitle = 'New essay';               // essay title
+  essayTitle = '';               // essay title
   submittedEssay = '';                    // content of the essay
   messages: ChatMessage[] = [];           // chat messages
   essayVersions: EssayVersion[] = [];     // all versions of selected essay
@@ -112,22 +112,24 @@ export class ChatPage implements OnInit {
     private authService: AuthService,
     private firestoreService: FirestoreService,
     private route: ActivatedRoute,
+    private router: Router,
     private location: Location
   ) {}
 
-  ngOnInit(): void {
-    // Load initial chat messages
+  async ngOnInit(): Promise<void> {
+    await this.initUser();
+    this.openMenuIfDesktop();
+    this.isLoading = false;
+
     const username = localStorage.getItem('username') || 'Anonymous';
     this.chatService.getMessages(username).subscribe(msgs => {
       this.messages = msgs;
-      this.isLoading = false;
       if (msgs.length) {
         this.showChat = true;
         this.openMenuIfDesktop();
       }
     });
 
-    // React to route changes: either load an essay or reset to new chat
     this.route.paramMap.subscribe(params => {
       const essayId = params.get('id');
       if (essayId) {
@@ -218,18 +220,14 @@ export class ChatPage implements OnInit {
     try {
       await this.initUser();
       this.currentEssayId = id;
-
       const essay = this.userEssays.find(e => e.id === id);
       if (!essay) return;
-
       this.essayTitle = essay.title;
       await this.loadVersions();
-
-      // Sort versions and pick the last one
       this.essayVersions.sort((a, b) => a.versionNo - b.versionNo);
       const last = this.essayVersions[this.essayVersions.length - 1];
-      this.submittedEssay   = last?.content ?? '';
-      this.currentVersionId = last?.id      ?? null;
+      this.submittedEssay = last?.content ?? '';
+      this.currentVersionId = last?.id ?? null;
       this.showChat = true;
     } finally {
       this.loadingEssay = false;
@@ -278,36 +276,27 @@ export class ChatPage implements OnInit {
       this.submittedEssay = content;
       const ts = serverTimestamp();
       if (!this.uid) return;
-  
       try {
         if (!this.currentEssayId) {
-          // 1) Create the essay record
           const ref = await this.firestoreService.addEssay(this.uid, {
             title: this.essayTitle,
             versionsCount: 1,
             lastModified: ts as Timestamp
           });
           this.currentEssayId = ref.id;
-  
-          // 2) Immediately add the first version
           const vref = await this.firestoreService.addVersion(
             this.uid,
             this.currentEssayId,
             { versionNo: 0, createdAt: ts as any, content }
           );
           this.currentVersionId = vref.id;
-  
-          // 3) Reload the menu list (so the new essay appears)
           await this.loadUserEssays();
-  
-          // 4) Navigate into the newly created essay (loads content correctly)
           await this.selectEssay({
             id: ref.id,
             title: this.essayTitle,
             versionsCount: 1,
             lastModified: ts
           } as Essay);
-  
         } else {
           const next = this.essayVersions.length;
           const vref = await this.firestoreService.addVersion(
@@ -316,14 +305,10 @@ export class ChatPage implements OnInit {
             { versionNo: next, createdAt: ts as any, content }
           );
           this.currentVersionId = vref.id;
-  
-          // Update essay metadata
           await this.firestoreService.updateEssay(this.uid, this.currentEssayId, {
             versionsCount: next + 1,
             lastModified: ts as Timestamp
           });
-  
-          // Refresh menu order & navigate back to this essay
           await this.loadUserEssays();
           await this.selectEssay({
             id: this.currentEssayId!,
@@ -332,8 +317,6 @@ export class ChatPage implements OnInit {
             lastModified: ts
           } as Essay);
         }
-  
-        // Finally, fetch all versions & show chat/editor
         await this.loadVersions();
         this.showChat = true;
       } catch (e) {
@@ -349,7 +332,6 @@ export class ChatPage implements OnInit {
       await this.menuController.close('main-menu');
     }
     await this.onEssaySubmit(data.content);
-
     this.selectedEssaySegment = 'editor';
     this.selectedTab = 'editor';
   }
@@ -365,27 +347,26 @@ export class ChatPage implements OnInit {
       this.menuCollapsed = true;
       this.menuController.close('main-menu');
     }
-    this.loadingEssay   = false;
-    this.showChat       = false;
-    this.messages       = [];
-    this.essayVersions  = [];
+    this.loadingEssay = false;
+    this.showChat = false;
+    this.messages = [];
+    this.essayVersions = [];
     this.submittedEssay = '';
     this.currentEssayId = null;
     this.currentVersionId = null;
+    this.essayTitle = '';
   }
 
-  /** Show profile popover */
   presentPopover(event: any): void {
-    this.popoverEvent  = event;
+    this.popoverEvent = event;
     this.isPopoverOpen = true;
   }
 
-  /** Log out the user */
   logout(): void {
     this.authService.signOut()
       .then(() => {
         localStorage.clear();
-        this.location.replaceState('/login');
+        this.router.navigate(['/login']);
       })
       .catch(console.error);
   }

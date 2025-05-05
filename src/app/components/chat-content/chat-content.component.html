@@ -6,7 +6,7 @@
         <div
           *ngFor="let message of messages"
           class="message"
-          [ngClass]="{ sent: message.sent, received: !message.sent }">
+          [ngClass]="{ sent: message.sender === 'student', received: message.sender !== 'student' }">
           <p>{{ message.text }}</p>
         </div>
       </div>

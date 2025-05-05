@@ -59,11 +59,10 @@
 
     <!-- Main container for header + content -->
     <div class="main-container ion-page" id="main-content">
-      <!-- Header: visible when not loading and an essay is selected -->
-      <ion-header *ngIf="!isLoading && currentEssayId" class="main-header">
+      <!-- Unified header: shows toggle when menuCollapsed, hides when open -->
+      <ion-header *ngIf="!isLoading" class="main-header">
         <ion-toolbar>
           <ion-buttons slot="start">
-            <!-- Open menu button -->
             <ion-menu-toggle menu="main-menu" autoHide="false" *ngIf="menuCollapsed">
               <ion-button (click)="toggleMenu()">
                 <ion-icon slot="icon-only" name="menu-outline" color="dark"></ion-icon>
@@ -73,7 +72,7 @@
 
           <!-- Essay title -->
           <ion-title class="header-title">
-            {{ essayTitle }}
+            {{ essayTitle ? essayTitle : 'New essay' }}
           </ion-title>
 
           <ion-buttons slot="end">
@@ -81,23 +80,23 @@
             <ion-button fill="clear" (click)="presentPopover($event)">
               <ion-img [src]="userProfile?.photoUrl || 'assets/avatar.png'" class="header-image"></ion-img>
             </ion-button>
-            <!-- Popover with profile info and logout -->
-            <ion-popover [event]="popoverEvent" [isOpen]="isPopoverOpen" (didDismiss)="isPopoverOpen = false">
-              <ng-template>
-                <ion-list>
-                  <ion-item lines="none">
-                    <ion-label>
-                      <h2 *ngIf="userProfile?.displayName">{{ userProfile?.displayName }}</h2>
-                      <p>{{ userProfile?.email }}</p>
-                    </ion-label>
-                  </ion-item>
-                  <ion-item button (click)="logout(); isPopoverOpen = false">
-                    <ion-icon slot="start" name="log-out-outline"></ion-icon>
-                    Log Out
-                  </ion-item>
-                </ion-list>
-              </ng-template>
-            </ion-popover>
+              <!-- Popover with profile info and logout -->
+              <ion-popover [event]="popoverEvent" [isOpen]="isPopoverOpen" (didDismiss)="isPopoverOpen = false">
+                <ng-template>
+                  <ion-list>
+                    <ion-item lines="none">
+                      <ion-label>
+                        <h2 *ngIf="userProfile?.displayName">{{ userProfile?.displayName }}</h2>
+                        <p>{{ userProfile?.email }}</p>
+                      </ion-label>
+                    </ion-item>
+                    <ion-item button (click)="logout(); isPopoverOpen = false">
+                      <ion-icon slot="start" name="log-out-outline"></ion-icon>
+                      Log Out
+                    </ion-item>
+                  </ion-list>
+                </ng-template>
+              </ion-popover>
           </ion-buttons>
         </ion-toolbar>
       </ion-header>
