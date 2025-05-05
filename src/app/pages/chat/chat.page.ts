@@ -121,11 +121,14 @@ export class ChatPage implements OnInit {
     this.openMenuIfDesktop();
     this.isLoading = false;
 
+    // Subscribe to generic chat only until user selects an essay version
     const username = localStorage.getItem('username') || 'Anonymous';
     this.chatService.getMessages(username).subscribe(msgs => {
-      this.messages = msgs;
-      if (msgs.length) {
-        this.showChat = true;
+      if (!this.currentVersionId) {
+        this.messages = msgs.sort((a, b) =>
+          (a.timestamp as any).toMillis() - (b.timestamp as any).toMillis()
+        );
+        this.showChat = msgs.length > 0;
         this.openMenuIfDesktop();
       }
     });
@@ -155,7 +158,7 @@ export class ChatPage implements OnInit {
     }
     if (!this.uid) return;
     if (!this.userProfile) await this.loadUserProfile();
-    if (this.userEssays.length === 0) await this.loadUserEssays();
+    if (!this.userEssays.length) await this.loadUserEssays();
   }
 
   /** Open side menu automatically on desktop if essays exist */
@@ -229,6 +232,8 @@ export class ChatPage implements OnInit {
       this.submittedEssay = last?.content ?? '';
       this.currentVersionId = last?.id ?? null;
       this.showChat = true;
+      // load and sort messages for this version
+      await this.loadMessages();
     } finally {
       this.loadingEssay = false;
     }
@@ -243,25 +248,57 @@ export class ChatPage implements OnInit {
     );
   }
 
-  /** Send a chat message and persist it */
-  onSendChatMessage(text: string): void {
-    if (!text) return;
-    const outgoing: ChatMessage = {
+  /** Load messages for the current version, sorted ascending */
+  private async loadMessages(): Promise<void> {
+    if (!this.uid || !this.currentEssayId || !this.currentVersionId) {
+      this.messages = [];
+      return;
+    }
+    const msgs = await this.firestoreService.getVersionMessages(
+      this.uid,
+      this.currentEssayId,
+      this.currentVersionId
+    );
+    this.messages = msgs.sort((a, b) => {
+      const tA = typeof a.timestamp?.toMillis === 'function'
+        ? (a.timestamp as any).toMillis() : 0;
+      const tB = typeof b.timestamp?.toMillis === 'function'
+        ? (b.timestamp as any).toMillis() : 0;
+      return tA - tB;
+    });
+  }
+
+  async onSendChatMessage(text: string): Promise<void> {
+    if (!text || !this.uid || !this.currentEssayId || !this.currentVersionId) {
+      return;
+    }
+    const studentMsg: ChatMessage = {
       id: '',
       sender: 'student',
       text,
       timestamp: serverTimestamp() as any
     };
-    this.chatService.sendMessage(outgoing).subscribe(
-      resp => {
-        this.messages.push(outgoing, resp);
-        if (this.uid && this.currentEssayId && this.currentVersionId) {
-          this.firestoreService
-            .addMessage(this.uid, this.currentEssayId, this.currentVersionId, resp as ChatMessage)
-            .catch(console.error);
-        }
-        this.showChat = true;
-        this.openMenuIfDesktop();
+    // persist student message
+    await this.firestoreService.addMessage(
+      this.uid,
+      this.currentEssayId,
+      this.currentVersionId,
+      studentMsg
+    );
+    // reload all messages (including this one)
+    await this.loadMessages();
+
+    // get and persist bot reply
+    this.chatService.sendMessage(studentMsg).subscribe(
+      async (resp) => {
+        const botMsg = resp as ChatMessage;
+        await this.firestoreService.addMessage(
+          this.uid,
+          this.currentEssayId!,
+          this.currentVersionId!,
+          botMsg
+        );
+        await this.loadMessages();
       },
       console.error
     );
@@ -320,7 +357,7 @@ export class ChatPage implements OnInit {
         await this.loadVersions();
         this.showChat = true;
       } catch (e) {
-        console.error('Error saving essay/version:', e);
+      console.error(e);
       }
     }  
 
