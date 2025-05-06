@@ -19,31 +19,32 @@ const app = initializeApp(firebaseConfig);
 // const analytics = getAnalytics(app);
 export const db = getFirestore(app);
 
-import { bootstrapApplication } from '@angular/platform-browser';
-import { RouteReuseStrategy, provideRouter, withPreloading, PreloadAllModules } from '@angular/router';
-import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular/standalone';
 import { provideHttpClient } from "@angular/common/http";
+import { bootstrapApplication } from '@angular/platform-browser';
+import { PreloadAllModules, RouteReuseStrategy, provideRouter, withPreloading } from '@angular/router';
+import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular/standalone';
 
 // Import icons and register them
 import { addIcons } from 'ionicons';
 import {
-  menuOutline,
-  closeOutline,
   addCircleOutline,
-  sendOutline,
-  eyeOutline,
-  eyeOffOutline,
+  alertCircleOutline,
   chatbubbleOutline,
-  logOutOutline,
-  micOutline,
-  createOutline,
   checkmarkCircleOutline,
   closeCircleOutline,
-  alertCircleOutline
+  closeOutline,
+  createOutline,
+  eyeOffOutline,
+  eyeOutline,
+  logOutOutline,
+  menuOutline,
+  micOutline,
+  sendOutline,
+  trashOutline
 } from 'ionicons/icons';
 
-import { routes } from './app/app.routes';
 import { AppComponent } from './app/app.component';
+import { routes } from './app/app.routes';
 
 addIcons({
   'menu-outline': menuOutline,
@@ -58,7 +59,8 @@ addIcons({
   'create-outline': createOutline,
   'checkmark-circle-outline': checkmarkCircleOutline,
   'alert-circle-outline': alertCircleOutline,
-  'close-circle-outline': closeCircleOutline
+  'close-circle-outline': closeCircleOutline,
+  'trash-outline': trashOutline
 });
 
 bootstrapApplication(AppComponent, {

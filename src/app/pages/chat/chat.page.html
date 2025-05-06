@@ -35,14 +35,14 @@
             <!-- Close menu button -->
             <ion-menu-toggle menu="main-menu" autoHide="false" *ngIf="!menuCollapsed">
               <ion-button (click)="toggleMenu()">
-                <ion-icon slot="icon-only" name="close-outline" color="dark"></ion-icon>
+                <ion-icon slot="icon-only" name="close-outline" color="light"></ion-icon>
               </ion-button>
             </ion-menu-toggle>
           </ion-buttons>
           <ion-buttons slot="end">
             <!-- New essay button, disabled until current essay is submitted -->
             <ion-button [disabled]="!currentEssayId" (click)="newChat()">
-              <ion-icon slot="icon-only" name="add-circle-outline" color="dark"></ion-icon>
+              <ion-icon slot="icon-only" name="add-circle-outline" color="light"></ion-icon>
             </ion-button>
           </ion-buttons>
         </ion-toolbar>
@@ -50,8 +50,22 @@
       <ion-content class="menu-content ion-padding">
         <!-- List of user essays -->
         <ion-list class="menu-list">
-          <ion-item *ngFor="let essay of userEssays" button class="menu-item" (click)="selectEssay(essay)">
+          <ion-item 
+          *ngFor="let essay of userEssays"
+          button
+          class="menu-item"
+          [class.selected]="essay.id === currentEssayId"
+          (click)="selectEssay(essay)">
             {{ essay.title }}
+
+            <!-- Trash icon: hidden by default, shown on hover -->
+            <ion-icon
+              name="trash-outline"
+              slot="end"
+              class="delete-icon"
+              color="dark"
+              (click)="onDeleteEssay(essay); $event.stopPropagation()">
+            </ion-icon>
           </ion-item>
         </ion-list>
       </ion-content>

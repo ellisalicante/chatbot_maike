@@ -2,7 +2,7 @@ import { CommonModule, Location } from '@angular/common';
 import { Component, HostListener, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { MenuController } from '@ionic/angular';
+import { AlertController, MenuController } from '@ionic/angular';
 import {
   IonApp,
   IonButton,
@@ -108,6 +108,7 @@ export class ChatPage implements OnInit {
 
   constructor(
     private menuController: MenuController,
+    private alertController: AlertController,
     private chatService: ChatService,
     private authService: AuthService,
     private firestoreService: FirestoreService,
@@ -376,6 +377,56 @@ export class ChatPage implements OnInit {
   /** Add a new version via editor component */
   async onAddVersion(content: string): Promise<void> {
     await this.onEssaySubmit(content);
+  }
+
+   /**
+   * Show an IonAlert to confirm deletion.  If the deleted essay
+   * was selected, pick the next one down (or the previous if
+   * it was the last), or clear the view.
+   */
+  async onDeleteEssay(essay: Essay) {
+    // 1) Create the alert
+    const alert = await this.alertController.create({
+      header: 'Delete essay',
+      message: `Are you sure you want to delete “${essay.title}”? This action cannot be undone.`,
+      buttons: [
+        { text: 'Cancel', role: 'cancel' },
+        {
+          text: 'Delete',
+          role: 'destructive',
+          handler: async () => {
+            // 2) Figure out which essay comes next
+            const idx = this.userEssays.findIndex(e => e.id === essay.id);
+            let nextEssay: Essay | undefined;
+            if (idx !== -1) {
+              if (idx < this.userEssays.length - 1) {
+                nextEssay = this.userEssays[idx + 1];
+              } else if (idx > 0) {
+                nextEssay = this.userEssays[idx - 1];
+              }
+            }
+
+            // 3) Perform deletion in Firestore
+            await this.firestoreService.deleteEssay(this.uid, essay.id);
+
+            // 4) Reload the list
+            await this.loadUserEssays();
+
+            // 5) If the deleted essay was active, switch
+            if (this.currentEssayId === essay.id) {
+              if (nextEssay) {
+                await this.selectEssay(nextEssay);
+              } else {
+                this.newChat();
+              }
+            }
+          }
+        }
+      ]
+    });
+
+    // 6) Present the dialog
+    await alert.present();
   }
 
   /** Reset state for a brand new chat session */

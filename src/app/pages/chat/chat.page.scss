@@ -77,22 +77,36 @@
 
     .menu-content {
       --background: var(--ion-color-custom-lavender);
-
+    
       .menu-list {
         background: transparent;
-
+    
         .menu-item {
+          --background: #fff;
           border-radius: 10px;
-          --background: white;
           margin-bottom: 20px;
           border: none;
-          text-overflow: ellipsis;
           white-space: nowrap;
           overflow: hidden;
-          --background-activated: transparent;
+          text-overflow: ellipsis;
+          position: relative;
+          transition: background-color 0.2s ease;
+    
+          &.selected {
+            border: 2px solid var(--ion-color-custom-purple);
+          }
+    
+          .delete-icon {
+            opacity: 0;
+            transition: opacity 0.2s ease-in-out;
+          }
+    
+          &:hover .delete-icon {
+            opacity: 1;
+          }
         }
       }
-    }
+    } 
   }
 
   @media (min-width: 769px) {
