@@ -35,3 +35,12 @@
 /* @import "@ionic/angular/css/palettes/dark.always.css"; */
 /* @import "@ionic/angular/css/palettes/dark.class.css"; */
 @import '@ionic/angular/css/palettes/dark.system.css';
+
+/* Global scrollbar styling for all ion-content */
+ion-content::part(scroll) {
+    scrollbar-color: grey transparent;
+}
+
+ion-content::part(scroll)::-webkit-scrollbar-track {
+    background: transparent;
+}
