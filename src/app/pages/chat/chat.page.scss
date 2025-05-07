@@ -94,11 +94,21 @@
     
           &.selected {
             border: 2px solid var(--ion-color-custom-purple);
+            color: var(--ion-color-custom-purple);
+            font-weight: bold;
+
+            &:hover {
+              --color: var(--ion-color-custom-purple);
+            }
           }
     
           .delete-icon {
             opacity: 0;
             transition: opacity 0.2s ease-in-out;
+
+            &:hover {
+              color: red;
+            }
           }
     
           &:hover .delete-icon {
