@@ -33,6 +33,7 @@ import {
   checkmarkCircleOutline,
   closeCircleOutline,
   closeOutline,
+  copyOutline,
   createOutline,
   eyeOffOutline,
   eyeOutline,
@@ -60,7 +61,8 @@ addIcons({
   'checkmark-circle-outline': checkmarkCircleOutline,
   'alert-circle-outline': alertCircleOutline,
   'close-circle-outline': closeCircleOutline,
-  'trash-outline': trashOutline
+  'trash-outline': trashOutline,
+  'copy-outline': copyOutline
 });
 
 bootstrapApplication(AppComponent, {

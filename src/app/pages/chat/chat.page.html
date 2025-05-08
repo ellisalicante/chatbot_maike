@@ -40,6 +40,10 @@
             </ion-menu-toggle>
           </ion-buttons>
           <ion-buttons slot="end">
+            <!-- View versions button -->
+            <ion-button [disabled]="!currentEssayId" (click)="openVersionHistory()">
+              <ion-icon slot="icon-only" name="eye-outline" color="light"></ion-icon>
+            </ion-button>
             <!-- New essay button, disabled until current essay is submitted -->
             <ion-button [disabled]="!currentEssayId" (click)="newChat()">
               <ion-icon slot="icon-only" name="add-circle-outline" color="light"></ion-icon>
@@ -63,7 +67,6 @@
               name="trash-outline"
               slot="end"
               class="delete-icon"
-              color="dark"
               (click)="onDeleteEssay(essay); $event.stopPropagation()">
             </ion-icon>
           </ion-item>
@@ -75,7 +78,7 @@
     <div class="main-container ion-page" id="main-content">
       <!-- Unified header: shows toggle when menuCollapsed, hides when open -->
       <ion-header *ngIf="!isLoading" class="main-header">
-        <ion-toolbar>
+        <ion-toolbar class="main-toolbar">
           <ion-buttons slot="start">
             <ion-menu-toggle menu="main-menu" autoHide="false" *ngIf="menuCollapsed">
               <ion-button (click)="toggleMenu()">

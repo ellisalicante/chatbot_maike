@@ -1,0 +1,63 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Version history</ion-title>
+    <ion-buttons slot="end">
+      <!-- Dismiss modal -->
+      <ion-button fill="clear" (click)="dismiss()">
+        <ion-icon slot="icon-only" name="close-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="version-modal-content">
+  <!-- List of versions or show fallback -->
+  <ion-list *ngIf="versions?.length; else noVersions">
+    <ion-item
+      *ngFor="let version of versions"
+      (click)="selectVersion(version)"
+      [class.selected]="version === selectedVersion"
+    >
+      <ion-label>
+        <h3>{{ version.createdAt.toDate() | date: 'short' }}</h3>
+        <p>
+          {{ version.content | slice:0:50 }}
+          <span *ngIf="version.content.length > 50">…</span>
+        </p>
+      </ion-label>
+      <!-- Indicate currently selected version -->
+      <ion-icon
+        *ngIf="version === selectedVersion"
+        name="checkmark-circle"
+        slot="end"
+        color="primary"
+      ></ion-icon>
+    </ion-item>
+  </ion-list>
+
+  <ng-template #noVersions>
+    <p class="no-versions">No versions available.</p>
+  </ng-template>
+
+  <!-- Detail panel for selected version -->
+  <div class="version-detail">
+    <!-- Copy button, disabled when no version is selected -->
+    <ion-icon
+      name="copy-outline"
+      class="copy-icon"
+      [class.disabled]="!selectedVersion"
+      (click)="copyToClipboard()"
+    ></ion-icon>
+
+    <div class="version-text">
+      <ng-container *ngIf="selectedVersion; else placeholder">
+        {{ selectedVersion.content }}
+      </ng-container>
+      <ng-template #placeholder>
+        <p class="placeholder">
+          Select a version to view its content here.
+        </p>
+      </ng-template>
+    </div>
+  </div>
+</ion-content>
