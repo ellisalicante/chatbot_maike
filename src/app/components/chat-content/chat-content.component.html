@@ -6,34 +6,61 @@
         <div
           *ngFor="let message of messages"
           class="message"
-          [ngClass]="{ sent: message.sender === 'student', received: message.sender !== 'student' }">
+          [ngClass]="{
+            sent: message.sender === 'student',
+            received: message.sender !== 'student'
+          }">
           <p>{{ message.text }}</p>
         </div>
       </div>
     </div>
 
-    <!-- Input area (voice button, text input, send button; send on Enter) -->
+    <!-- Input area (voice button, text input, send button) -->
     <div class="chat-input-container">
       <div class="extra-btns">
-        <ion-button class="voice-btn" shape="round" (click)="activateVoiceChat()">
+        <ion-button
+          class="voice-btn"
+          shape="round"
+          [disabled]="isVoiceModeActive"
+          (click)="toggleVoiceChat()">
           <ion-icon slot="icon-only" name="mic-outline"></ion-icon>
         </ion-button>
       </div>
       <ion-item class="chat-input-item">
-        <ion-textarea class="chat-input"
+        <ion-textarea
+          class="chat-input"
           [(ngModel)]="newMessage"
           placeholder="Type a message..."
           autoGrow="true"
+          [disabled]="isVoiceModeActive"
           (keydown.enter)="onSendMessage(); $event.preventDefault()">
         </ion-textarea>
         <ion-button
           class="send-btn"
-          [disabled]="!newMessage.trim()"
+          [disabled]="!newMessage.trim() || isVoiceModeActive"
           (click)="onSendMessage()"
           shape="round">
           <ion-icon slot="icon-only" name="send-outline"></ion-icon>
         </ion-button>
       </ion-item>
     </div>
+  </div>
+
+  <!-- Voice Chat Overlay -->
+  <div class="voice-overlay" *ngIf="isVoiceModeActive">
+    <ion-button
+      class="voice-btn-overlay"
+      [class.listening]="isListening"
+      shape="round"
+      (click)="toggleVoiceChat()">
+      <ion-icon slot="icon-only" name="mic-outline"></ion-icon>
+    </ion-button>
+    <ion-button
+      class="close-voice-btn"
+      shape="round"
+      fill="clear"
+      (click)="exitVoiceMode()">
+      <ion-icon slot="icon-only" name="close-outline"></ion-icon>
+    </ion-button>
   </div>
 </ion-content>

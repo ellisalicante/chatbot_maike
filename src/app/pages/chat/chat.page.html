@@ -172,6 +172,7 @@
                   <div class="chat-content-wrapper">
                     <app-chat-content
                       [messages]="messages"
+                      [selectedEssayId]="currentEssayId"
                       (sendMessageEvent)="onSendChatMessage($event)">
                     </app-chat-content>
                   </div>
@@ -186,6 +187,7 @@
                   <ng-container *ngSwitchCase="'chat'">
                     <app-chat-content
                       [messages]="messages"
+                      [selectedEssayId]="currentEssayId"
                       (sendMessageEvent)="onSendChatMessage($event)">
                     </app-chat-content>
                   </ng-container>

@@ -1,25 +1,13 @@
+import { Component, EventEmitter, Input, Output, ViewChild, ElementRef, NgZone } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import {
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  ViewChild,
-  ElementRef
-} from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import {
-  IonButton,
-  IonContent,
-  IonIcon,
-  IonItem,
-  IonTextarea
-} from '@ionic/angular/standalone';
+import { Platform } from '@ionic/angular';
+import { IonButton, IonContent, IonIcon, IonItem, IonTextarea } from '@ionic/angular/standalone';
+import { SpeechRecognition } from '@capacitor-community/speech-recognition';
+import { TextToSpeech }    from '@capacitor-community/text-to-speech';
 
 @Component({
   selector: 'app-chat-content',
-  templateUrl: './chat-content.component.html',
-  styleUrls: ['./chat-content.component.scss'],
   standalone: true,
   imports: [
     CommonModule,
@@ -29,74 +17,181 @@ import {
     IonTextarea,
     IonButton,
     IonIcon
-  ]
+  ],
+  templateUrl: './chat-content.component.html',
+  styleUrls: ['./chat-content.component.scss'],
 })
 export class ChatContentComponent {
-  /** Reference to the scrollable chat container element */
   @ViewChild('chatContainer', { static: false })
   private chatContainer!: ElementRef<HTMLDivElement>;
 
-  /** Internal storage for messages input */
-  private _messages: any[] = [];
+  private _messages: Array<{ text: string; sender: string }> = [];
 
-  /**
-   * Input property for chat messages.
-   * Uses a setter to detect changes and scroll to bottom whenever messages change.
-   */
   @Input()
-  set messages(msgs: any[]) {
+  set messages(msgs: Array<{ text: string; sender: string }>) {
     this._messages = msgs;
-    // Wait for Angular to finish rendering new messages, then scroll
-    setTimeout(() => this.scrollToBottom(), 0);
+    // Scroll and speak after messages update
+    setTimeout(() => {
+      this.scrollToBottom();
+      this.readLastBotMessage();
+    }, 0);
   }
-  get messages(): any[] {
-    return this._messages;
-  }
+  get messages() { return this._messages; }
 
-  /** Emits the new message text when the user sends a message */
   @Output() sendMessageEvent = new EventEmitter<string>();
-
-  /** Bound to the chat input field's ngModel */
   newMessage = '';
 
-  /**
-   * Determines if the message at the given index is the first of its type
-   * (sent vs. received) to allow grouped styling.
-   */
-  isFirstMessageOfType(index: number, sent: boolean): boolean {
-    return this.messages.findIndex(m => m.sent === sent) === index;
+  /** Essay selection from parent */
+  private _selectedEssayId: string | null = null;
+
+  @Input()
+  set selectedEssayId(id: string | null) {
+    // If the essay really changed while voice‐mode is active, exit voice‐mode
+    if (id !== this._selectedEssayId && this.isVoiceModeActive) {
+      this.exitVoiceMode();
+    }
+    this._selectedEssayId = id;
+  }
+  get selectedEssayId(): string | null {
+    return this._selectedEssayId;
+  } 
+
+  /** Indicates if voice-chat overlay is active */
+  isVoiceModeActive = false;
+
+  /** Indicates if microphone is currently listening */
+  isListening = false;
+
+  private webRecognition: any;
+
+  constructor(private ngZone: NgZone, private platform: Platform) {
+    // Initialize Web Speech API for browser fallback
+    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (SR) {
+      this.webRecognition = new SR();
+      this.webRecognition.lang = 'en-US';
+      this.webRecognition.interimResults = false;
+      this.webRecognition.maxAlternatives = 1;
+      this.webRecognition.onresult = (event: any) => {
+        const transcript = event.results[0][0].transcript.trim();
+        this.ngZone.run(() => this.emitUserMessage(transcript));
+      };
+      this.webRecognition.onend = () => {
+        // Stop listening state when recognition ends
+        this.isListening = false;
+      };
+      this.webRecognition.onerror = () => {
+        // Reset listening state on error
+        this.isListening = false;
+      };
+    }
   }
 
-  /**
-   * Handler for the send button or Enter key.
-   * Emits the trimmed message to the parent and clears the input field.
-   */
+  /** Activate voice-chat mode and start listening */
+  activateVoiceMode(): void {
+    this.isVoiceModeActive = true;
+    this.startListening();
+  }
+
+  /** Exit voice-chat mode and stop listening */
+  exitVoiceMode(): void {
+    this.isVoiceModeActive = false;
+    this.stopListening();
+  }
+
+  /** Toggle listening state in voice-chat mode */
+  async toggleVoiceChat(): Promise<void> {
+    if (!this.isVoiceModeActive) {
+      // First tap enters voice mode
+      this.activateVoiceMode();
+    } else {
+      // Toggle listening on subsequent taps
+      if (this.isListening) {
+        await this.stopListening();
+      } else {
+        await this.startListening();
+      }
+    }
+  }
+
+  /** Start speech recognition using native plugin or web API */
+  private async startListening(): Promise<void> {
+    this.isListening = true;
+
+    if (this.platform.is('hybrid')) {
+      // Ensure permissions on native platforms
+      const perm = await SpeechRecognition.checkPermissions();
+      if (perm.speechRecognition !== 'granted') {
+        await SpeechRecognition.requestPermissions();
+      }
+      try {
+        const { matches } = await SpeechRecognition.start({
+          language: 'en-US',
+          maxResults: 1,
+          partialResults: false,
+          popup: false
+        });
+        if (matches?.length) {
+          this.ngZone.run(() => this.emitUserMessage(matches[0]));
+        }
+      } catch (e) {
+        console.warn('SpeechRecognition error', e);
+      }
+      // End listening after native recognition completes
+      this.isListening = false;
+
+    } else if (this.webRecognition) {
+      // Fallback to browser recognition
+      this.webRecognition.start();
+    } else {
+      alert('Speech recognition not supported on this platform');
+      this.isListening = false;
+    }
+  }
+
+  /** Stop speech recognition without exiting voice mode */
+  private async stopListening(): Promise<void> {
+    if (this.platform.is('hybrid')) {
+      await SpeechRecognition.stop();
+    } else if (this.webRecognition) {
+      this.webRecognition.stop();
+    }
+    this.isListening = false;
+  }
+
+  /** Handle text message send from input */
   onSendMessage(): void {
-    const trimmedMessage = this.newMessage.trim();
-    if (trimmedMessage) {
-      this.sendMessageEvent.emit(trimmedMessage);
-      this.newMessage = '';
-    }
+    const txt = this.newMessage.trim();
+    if (!txt) return;
+    this.emitUserMessage(txt);
+    this.newMessage = '';
   }
 
-  /**
-   * Stub for activating voice chat functionality.
-   * Currently logs to console.
-   */
-  activateVoiceChat(): void {
-    console.log('Voice chat activated');
+  /** Emit user message to parent component */
+  private emitUserMessage(text: string): void {
+    this.sendMessageEvent.emit(text);
   }
 
-  /**
-   * Scrolls the chat container element to the bottom.
-   * Called whenever messages change or after view initialization.
-   */
+  /** Scroll chat container to bottom */
   private scrollToBottom(): void {
-    if (!this.chatContainer) {
-      return;
+    if (!this.chatContainer) return;
+    this.chatContainer.nativeElement.scrollTop = this.chatContainer.nativeElement.scrollHeight;
+  }
+
+  /** Read aloud the last message from bot */
+  private readLastBotMessage(): void {
+    const last = this._messages[this._messages.length - 1];
+    if (!last || last.sender === 'student') return;
+
+    if (this.platform.is('hybrid')) {
+      // Use native TTS on mobile
+      TextToSpeech.speak({ text: last.text, lang: 'en-US', rate: 1.0 })
+        .catch(err => console.warn('TTS error', err));
+    } else {
+      // Use Web Speech API for synthesis in browser
+      const u = new SpeechSynthesisUtterance(last.text);
+      u.lang = 'en-US';
+      window.speechSynthesis.speak(u);
     }
-    const el = this.chatContainer.nativeElement;
-    // Set scrollTop to scrollHeight to scroll to the bottom
-    el.scrollTop = el.scrollHeight;
   }
 }
