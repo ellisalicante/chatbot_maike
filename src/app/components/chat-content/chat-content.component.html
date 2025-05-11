@@ -9,7 +9,7 @@
           [ngClass]="{
             sent: message.sender === 'student',
             received: message.sender !== 'student'
-          }">
+          }"> <!--TODO: change to received: message.sender === 'bot'-->
           <p>{{ message.text }}</p>
         </div>
       </div>

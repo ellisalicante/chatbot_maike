@@ -25,15 +25,18 @@ export class ChatContentComponent {
   @ViewChild('chatContainer', { static: false })
   private chatContainer!: ElementRef<HTMLDivElement>;
 
+  // Internal storage of chat messages
   private _messages: Array<{ text: string; sender: string }> = [];
 
   @Input()
   set messages(msgs: Array<{ text: string; sender: string }>) {
     this._messages = msgs;
-    // Scroll and speak after messages update
+    // Scroll to bottom and potentially speak on messages update
     setTimeout(() => {
       this.scrollToBottom();
-      this.readLastBotMessage();
+      if (this.isVoiceModeActive) {
+        this.readLastBotMessage();
+      }
     }, 0);
   }
   get messages() { return this._messages; }
@@ -41,31 +44,29 @@ export class ChatContentComponent {
   @Output() sendMessageEvent = new EventEmitter<string>();
   newMessage = '';
 
-  /** Essay selection from parent */
+  /**
+   * Current essay ID; exit voice mode if changed
+   */
   private _selectedEssayId: string | null = null;
 
   @Input()
   set selectedEssayId(id: string | null) {
-    // If the essay really changed while voice‐mode is active, exit voice‐mode
     if (id !== this._selectedEssayId && this.isVoiceModeActive) {
       this.exitVoiceMode();
     }
     this._selectedEssayId = id;
   }
-  get selectedEssayId(): string | null {
-    return this._selectedEssayId;
-  } 
+  get selectedEssayId(): string | null { return this._selectedEssayId; }
 
-  /** Indicates if voice-chat overlay is active */
+  // Flag indicating if voice-chat overlay is open
   isVoiceModeActive = false;
-
-  /** Indicates if microphone is currently listening */
+  // Flag indicating if microphone is currently listening
   isListening = false;
 
   private webRecognition: any;
 
   constructor(private ngZone: NgZone, private platform: Platform) {
-    // Initialize Web Speech API for browser fallback
+    // Initialize Web Speech API fallback for browsers
     const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (SR) {
       this.webRecognition = new SR();
@@ -76,14 +77,8 @@ export class ChatContentComponent {
         const transcript = event.results[0][0].transcript.trim();
         this.ngZone.run(() => this.emitUserMessage(transcript));
       };
-      this.webRecognition.onend = () => {
-        // Stop listening state when recognition ends
-        this.isListening = false;
-      };
-      this.webRecognition.onerror = () => {
-        // Reset listening state on error
-        this.isListening = false;
-      };
+      this.webRecognition.onend = () => { this.isListening = false; };
+      this.webRecognition.onerror = () => { this.isListening = false; };
     }
   }
 
@@ -99,7 +94,7 @@ export class ChatContentComponent {
     this.stopListening();
   }
 
-  /** Toggle listening state in voice-chat mode */
+  /** Toggle listening state within voice-chat mode */
   async toggleVoiceChat(): Promise<void> {
     if (!this.isVoiceModeActive) {
       // First tap enters voice mode
@@ -119,7 +114,6 @@ export class ChatContentComponent {
     this.isListening = true;
 
     if (this.platform.is('hybrid')) {
-      // Ensure permissions on native platforms
       const perm = await SpeechRecognition.checkPermissions();
       if (perm.speechRecognition !== 'granted') {
         await SpeechRecognition.requestPermissions();
@@ -137,11 +131,9 @@ export class ChatContentComponent {
       } catch (e) {
         console.warn('SpeechRecognition error', e);
       }
-      // End listening after native recognition completes
       this.isListening = false;
 
     } else if (this.webRecognition) {
-      // Fallback to browser recognition
       this.webRecognition.start();
     } else {
       alert('Speech recognition not supported on this platform');
@@ -172,26 +164,44 @@ export class ChatContentComponent {
     this.sendMessageEvent.emit(text);
   }
 
-  /** Scroll chat container to bottom */
+  /** Scroll the chat container to the bottom */
   private scrollToBottom(): void {
     if (!this.chatContainer) return;
-    this.chatContainer.nativeElement.scrollTop = this.chatContainer.nativeElement.scrollHeight;
+    this.chatContainer.nativeElement.scrollTop =
+      this.chatContainer.nativeElement.scrollHeight;
   }
 
-  /** Read aloud the last message from bot */
-  private readLastBotMessage(): void {
+  /**
+   * Read aloud the last bot message only when voice-chat is active,
+   * then resume listening for the student after speaking.
+   */
+  private async readLastBotMessage(): Promise<void> {
     const last = this._messages[this._messages.length - 1];
     if (!last || last.sender === 'student') return;
 
     if (this.platform.is('hybrid')) {
-      // Use native TTS on mobile
-      TextToSpeech.speak({ text: last.text, lang: 'en-US', rate: 1.0 })
-        .catch(err => console.warn('TTS error', err));
+      try {
+        // Speak using native TTS plugin
+        await TextToSpeech.speak({ text: last.text, lang: 'en-US', rate: 1.0 });
+      } catch (err) {
+        console.warn('TTS error', err);
+      }
+      // After speaking, resume listening if still in voice mode
+      if (this.isVoiceModeActive) {
+        await this.startListening();
+      }
+
     } else {
       // Use Web Speech API for synthesis in browser
-      const u = new SpeechSynthesisUtterance(last.text);
-      u.lang = 'en-US';
-      window.speechSynthesis.speak(u);
+      const utterance = new SpeechSynthesisUtterance(last.text);
+      utterance.lang = 'en-US';
+      // When TTS ends, resume listening
+      utterance.onend = () => {
+        if (this.isVoiceModeActive) {
+          this.startListening();
+        }
+      };
+      window.speechSynthesis.speak(utterance);
     }
   }
 }

@@ -10,7 +10,7 @@ import {
   IonContent,
   IonIcon
 } from '@ionic/angular/standalone';
-import { getAuth, User } from 'firebase/auth';
+import { User } from 'firebase/auth';
 import { doc, setDoc, getDoc, serverTimestamp } from 'firebase/firestore';
 import { AuthService } from 'src/app/services/auth.service';
 import { db } from 'src/main'; // Import your Firestore instance

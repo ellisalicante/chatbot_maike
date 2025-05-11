@@ -144,16 +144,6 @@ export class ChatPage implements OnInit {
     this.openMenuIfDesktop();
     this.isLoading = false;
 
-    // Subscribe to global chat until a version is selected
-    const username = localStorage.getItem('username') || 'Anonymous';
-    this.chatService.getMessages(username).subscribe(msgs => {
-      if (!this.currentVersionId) {
-        this.messages = msgs.sort((a, b) => (a.timestamp as any).toMillis() - (b.timestamp as any).toMillis());
-        this.showChat = msgs.length > 0;
-        this.openMenuIfDesktop();
-      }
-    });
-
     this.route.paramMap.subscribe(params => {
       const essayId = params.get('id');
       essayId ? this.loadEssayById(essayId) : this.newChat();
@@ -174,26 +164,55 @@ export class ChatPage implements OnInit {
 
   /** Sends a new chat message and processes bot reply */
   async onSendChatMessage(text: string): Promise<void> {
+    // If the text is empty or we lack identifiers, do nothing
     if (!text.trim() || !this.uid || !this.currentEssayId || !this.currentVersionId) {
       return;
     }
 
+    // 1) Save the student's message with a server timestamp
     const studentMsg: ChatMessage = {
-      id: '', sender: 'student', text,
-      timestamp: serverTimestamp() as any
+      id: '',                             // Firestore will auto-generate an ID
+      sender: 'student',                  // Mark the sender as 'student'
+      text,                               // The text the user entered
+      timestamp: serverTimestamp() as any // Assign Firestore server timestamp
     };
-
-    await this.firestoreService.addMessage(this.uid, this.currentEssayId, this.currentVersionId, studentMsg);
-    await this.loadMessages();
-
-    this.chatService.sendMessage(studentMsg).subscribe(
-      async (resp) => {
-        const botMsg = resp as ChatMessage;
-        await this.firestoreService.addMessage(this.uid, this.currentEssayId!, this.currentVersionId!, botMsg);
-        await this.loadMessages();
-      },
-      console.error
+    await this.firestoreService.addMessage(
+      this.uid,
+      this.currentEssayId,
+      this.currentVersionId,
+      studentMsg
     );
+    await this.loadMessages();            // Refresh the chat view
+
+    // 2) Send only the identifiers and text to the backend API
+    this.chatService
+      .sendMessage(
+        this.uid,
+        this.currentEssayId!,
+        this.currentVersionId!,
+        text
+      )
+      .subscribe(
+        async (resp) => {
+          // 3) Construct the bot's ChatMessage using serverTimestamp()
+          const botMsg: ChatMessage = {
+            id: resp.id,                   // UUID returned by the API
+            sender: 'bot',                 // Mark the sender as 'bot'
+            text: resp.text,               // The bot's reply text
+            timestamp: serverTimestamp() as any // Assign Firestore server timestamp
+          };
+
+          // 4) Save the bot's message and refresh the chat
+          await this.firestoreService.addMessage(
+            this.uid!,
+            this.currentEssayId!,
+            this.currentVersionId!,
+            botMsg
+          );
+          await this.loadMessages();
+        },
+        console.error                 
+      );
   }
 
   /** Handles essay submission (new or new version) */
