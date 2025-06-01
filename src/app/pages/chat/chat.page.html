@@ -160,7 +160,7 @@
                         <!-- Editor component with essay content -->
                         <app-essay-editor
                           [essayContent]="submittedEssay"
-                          (essaySubmit)="onAddVersion($event)">
+                          (essaySubmit)="onEssaySubmit($event)">
                         </app-essay-editor>
                       </div>
                     </ng-container>
@@ -211,7 +211,7 @@
                         <div class="segment-content-wrapper">
                           <app-essay-editor
                             [essayContent]="submittedEssay"
-                            (essaySubmit)="onAddVersion($event)">
+                            (essaySubmit)="onEssaySubmit($event)">
                           </app-essay-editor>
                         </div>
                       </ng-container>

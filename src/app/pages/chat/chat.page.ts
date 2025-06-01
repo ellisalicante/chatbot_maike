@@ -274,11 +274,6 @@ export class ChatPage implements OnInit {
     this.selectedTab = 'editor';
   }
 
-  /** Adds a new version via editor component */
-  async onAddVersion(content: string): Promise<void> {
-    await this.onEssaySubmit(content);
-  }
-
   /** Selects an essay and loads its data */
   async selectEssay(essay: Essay): Promise<void> {
     if (!this.isDesktop) {
