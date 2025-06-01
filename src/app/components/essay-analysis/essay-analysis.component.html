@@ -2,42 +2,56 @@
   <div class="analysis-container">
     <div class="full-item">
       <div class="full-textarea">
-        <!-- Each span is an “argument pill” with its icon attached -->
-        <span
-        *ngFor="let arg of arguments"
-        class="arg"
-        [ngClass]="[arg.argumentType, arg.quality]">
-        {{ arg.content }}
-          <ion-icon
-            class="quality-icon top-right"
-            [ngClass]="arg.quality"
-            [name]="getIconName(arg.quality)">
-          </ion-icon>
-      </span>
+        <span *ngFor="let arg of arguments"
+          class="arg"
+          [ngClass]="getArgClasses(arg)"
+          [attr.aria-label]="'Argument ' + (arg.quality | titlecase) + ' of type ' + arg.argumentType"
+          role="status">
+          <span class="quality-badge {{ arg.quality }}">
+            {{ arg.quality.charAt(0).toUpperCase() }}
+          </span>
+          {{ arg.content }}
+        </span>
       </div>
     </div>
-    
-    <!-- Legend footer -->
+
     <div class="legend">
-      <div class="legend-section types"><strong>Types:</strong>
-        <span class="legend-item"><span class="legend-color lead"></span>Lead</span>
-        <span class="legend-item"><span class="legend-color position"></span>Position</span>
-        <span class="legend-item"><span class="legend-color claim"></span>Claim</span>
-        <span class="legend-item"><span class="legend-color counterclaim"></span>Counterclaim</span>
-        <span class="legend-item"><span class="legend-color rebuttal"></span>Rebuttal</span>
-        <span class="legend-item"><span class="legend-color evidence"></span>Evidence</span>
-        <span class="legend-item"><span class="legend-color concluding-statement"></span>Concluding</span>
-      </div>
-      <div class="legend-section quality"><strong>Quality:</strong>
-        <span class="legend-item">
-          <ion-icon class="quality-icon ineffective" name="close-circle-outline"></ion-icon>Ineffective
-        </span>
-        <span class="legend-item">
-          <ion-icon class="quality-icon adequate" name="alert-circle-outline"></ion-icon>Adequate
-        </span>
-        <span class="legend-item">
-          <ion-icon class="quality-icon effective" name="checkmark-circle-outline"></ion-icon>Effective
-        </span>
+      <!-- Clear filters icon -->
+      <ion-icon name="close-circle-outline"
+        class="clear-icon"
+        (click)="clearFilters()"
+        title="Clear Filters">
+      </ion-icon>
+
+      <div class="legend-filters">
+        <!-- Types Legend -->
+        <div class="legend-section types">
+          <strong>Types:</strong>
+          <span class="legend-item {{ type }}"
+            *ngFor="let type of ['lead','position','claim','counterclaim','rebuttal','evidence','concluding-statement']"
+            (click)="toggleTypeFilter(type)"
+            [class.active-filter]="isTypeSelected(type)">
+            <span class="legend-color {{ type }}"
+              [attr.aria-label]="type | titlecase">
+            </span>
+            {{ type | titlecase }}
+          </span>
+        </div>
+
+        <!-- Quality Legend -->
+        <div class="legend-section quality">
+          <strong>Quality:</strong>
+          <span class="legend-item {{ q }}"
+            *ngFor="let q of ['ineffective','adequate','effective']"
+            (click)="toggleQualityFilter(q)"
+            [class.active-filter]="isQualitySelected(q)">
+            <span class="quality-label {{ q }}"
+              [attr.aria-label]="q | titlecase">
+              {{ q.charAt(0).toUpperCase() }}
+            </span>
+            {{ q | titlecase }}
+          </span>
+        </div>
       </div>
     </div>
   </div>
