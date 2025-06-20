@@ -1,6 +1,6 @@
 :root {
-  --ion-color-custom-purple: #6A0DAD;
-  --ion-color-custom-lavender: #B19CD9;
+  --ion-color-custom-purple: #6a0dad;
+  --ion-color-custom-lavender: #b19cd9;
 }
 
 $colors: (
@@ -8,12 +8,12 @@ $colors: (
     base: var(--ion-color-custom-purple),
     contrast: #ffffff,
     shade: #5e0b88,
-    tint: #7a1fbf
+    tint: #7a1fbf,
   ),
   secondary: (
     base: var(--ion-color-custom-lavender),
     contrast: #ffffff,
     shade: #8b7da7,
-    tint: var(--ion-color-custom-new) // Usamos el nuevo color
+    tint: #cabce8,
   )
 );
