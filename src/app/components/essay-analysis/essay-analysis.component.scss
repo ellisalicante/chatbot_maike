@@ -43,28 +43,6 @@ ion-content::part(scroll) {
     line-height: 1.5;
   }
 
-  .arg.lead {
-    background: rgba(255, 235, 59, 0.3);
-  }
-  .arg.position {
-    background: rgba(129, 212, 250, 0.3);
-  }
-  .arg.claim {
-    background: rgba(156, 39, 176, 0.3);
-  }
-  .arg.counterclaim {
-    background: rgba(76, 175, 80, 0.3);
-  }
-  .arg.rebuttal {
-    background: rgba(255, 152, 0, 0.3);
-  }
-  .arg.evidence {
-    background: rgba(244, 67, 54, 0.3);
-  }
-  .arg.concluding-statement {
-    background: rgba(13, 71, 161, 0.3);
-  }
-
   .arg.no-type-bg {
     background: transparent !important;
   }
@@ -83,22 +61,6 @@ ion-content::part(scroll) {
     background: #ffffff;
   }
 
-  .quality-badge.ineffective {
-    border: 2px solid #e74c3c;
-    color: #e74c3c;
-    box-shadow: 0 0 4px rgba(231, 76, 60, 0.5);
-  }
-  .quality-badge.adequate {
-    border: 2px solid #f1c40f;
-    color: #f1c40f;
-    box-shadow: 0 0 4px rgba(241, 196, 15, 0.5);
-  }
-  .quality-badge.effective {
-    border: 2px solid #27ae60;
-    color: #27ae60;
-    box-shadow: 0 0 4px rgba(39, 174, 96, 0.5);
-  }
-
   .arg.no-quality-badge .quality-badge {
     visibility: hidden;
   }
@@ -115,7 +77,6 @@ ion-content::part(scroll) {
     background: #ffffff;
     border-top: 1px solid #cccccc;
     font-size: 0.75em;
-    font-family: Arial, sans-serif;
   }
 
   .legend-filters {
@@ -161,28 +122,6 @@ ion-content::part(scroll) {
     margin-right: 0.3em;
   }
 
-  .legend-color.lead {
-    background: rgba(255, 235, 59, 0.3);
-  }
-  .legend-color.position {
-    background: rgba(129, 212, 250, 0.3);
-  }
-  .legend-color.claim {
-    background: rgba(156, 39, 176, 0.3);
-  }
-  .legend-color.counterclaim {
-    background: rgba(76, 175, 80, 0.3);
-  }
-  .legend-color.rebuttal {
-    background: rgba(255, 152, 0, 0.3);
-  }
-  .legend-color.evidence {
-    background: rgba(244, 67, 54, 0.3);
-  }
-  .legend-color.concluding-statement {
-    background: rgba(13, 71, 161, 0.3);
-  }
-
   .quality-label {
     display: inline-block;
     vertical-align: middle;
@@ -196,19 +135,6 @@ ion-content::part(scroll) {
     border-radius: 2px;
     margin-right: 0.3em;
     background: transparent;
-  }
-
-  .quality-label.ineffective {
-    border: 2px solid #e74c3c;
-    color: #e74c3c;
-  }
-  .quality-label.adequate {
-    border: 2px solid #f1c40f;
-    color: #f1c40f;
-  }
-  .quality-label.effective {
-    border: 2px solid #27ae60;
-    color: #27ae60;
   }
 
   .clear-icon {

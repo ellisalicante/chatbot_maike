@@ -1,57 +1,86 @@
-<ion-content class="essay-analysis-content">
+<ion-content *ngIf="config" class="essay-analysis-content">
   <div class="analysis-container">
+
+    <!-- Full text display with argument highlights -->
     <div class="full-item">
       <div class="full-textarea">
-        <span *ngFor="let arg of arguments"
-          class="arg"
-          [ngClass]="getArgClasses(arg)"
-          [attr.aria-label]="'Argument ' + (arg.quality | titlecase) + ' of type ' + arg.argumentType"
-          role="status">
-          <span class="quality-badge {{ arg.quality }}">
-            {{ arg.quality.charAt(0).toUpperCase() }}
+        <ng-container *ngFor="let idx of indices">
+          <span
+            class="arg"
+            role="status"
+            [attr.aria-label]="'Argument ' + getQuality(idx) + ' of type ' + getType(idx)"
+            [ngStyle]="
+              selectedTypeFilters.includes(getType(idx))
+                ? { 'background-color': config.arg_type[getType(idx)].color }
+                : {}"><!-- Apply background if type is selected -->
+            <!-- Show quality badge only if quality is selected -->
+            <span
+              *ngIf="selectedQualityFilters.includes(getQuality(idx))"
+              class="quality-badge"
+              [ngStyle]="{
+                'border': '2px solid ' + config.arg_eff[getEffKey(idx)].color,
+                'color': config.arg_eff[getEffKey(idx)].color
+              }">
+              {{ getQuality(idx).charAt(0).toUpperCase() }}
+            </span>
+            {{ getContent(idx) }}<!-- Display argument text -->
           </span>
-          {{ arg.content }}
-        </span>
+        </ng-container>
       </div>
     </div>
 
+    <!-- Legend section with filters and clear button -->
     <div class="legend">
-      <!-- Clear filters icon -->
-      <ion-icon name="close-circle-outline"
+      <!-- Clear all filters action -->
+      <ion-icon
+        name="close-circle-outline"
         class="clear-icon"
         (click)="clearFilters()"
         title="Clear Filters">
       </ion-icon>
 
       <div class="legend-filters">
-        <!-- Types Legend -->
+
+        <!-- Type filters -->
         <div class="legend-section types">
-          <strong>Types:</strong>
-          <span class="legend-item {{ type }}"
-            *ngFor="let type of ['lead','position','claim','counterclaim','rebuttal','evidence','concluding-statement']"
-            (click)="toggleTypeFilter(type)"
-            [class.active-filter]="isTypeSelected(type)">
-            <span class="legend-color {{ type }}"
-              [attr.aria-label]="type | titlecase">
+          <strong (click)="selectAllTypes()" style="cursor: pointer;">Types:</strong>
+          <ng-container *ngFor="let typeKey of typeKeys">
+            <span
+              class="legend-item"
+              (click)="toggleTypeFilter(typeKey)"
+              [class.active-filter]="isTypeSelected(typeKey)">
+              <span
+                class="legend-color"
+                [ngStyle]="{ 'background-color': config.arg_type[typeKey].color }"
+                [attr.aria-label]="typeKey | titlecase">
+              </span>
+              {{ typeKey | titlecase }}
             </span>
-            {{ type | titlecase }}
-          </span>
+          </ng-container>
         </div>
 
-        <!-- Quality Legend -->
+        <!-- Quality filters -->
         <div class="legend-section quality">
-          <strong>Quality:</strong>
-          <span class="legend-item {{ q }}"
-            *ngFor="let q of ['ineffective','adequate','effective']"
-            (click)="toggleQualityFilter(q)"
-            [class.active-filter]="isQualitySelected(q)">
-            <span class="quality-label {{ q }}"
-              [attr.aria-label]="q | titlecase">
-              {{ q.charAt(0).toUpperCase() }}
+          <strong (click)="selectAllQualities()" style="cursor: pointer;">Quality:</strong>
+          <ng-container *ngFor="let effKey of effKeys">
+            <span
+              class="legend-item"
+              (click)="toggleQualityFilter(config.arg_eff[effKey].label.toLowerCase())"
+              [class.active-filter]="isQualitySelected(config.arg_eff[effKey].label.toLowerCase())">
+              <span
+                class="quality-label"
+                [ngStyle]="{
+                  'border': '2px solid ' + config.arg_eff[effKey].color,
+                  'color': config.arg_eff[effKey].color
+                }"
+                [attr.aria-label]="config.arg_eff[effKey].label">
+                {{ config.arg_eff[effKey].label.charAt(0).toUpperCase() }}
+              </span>
+              {{ config.arg_eff[effKey].label | titlecase }}
             </span>
-            {{ q | titlecase }}
-          </span>
+          </ng-container>
         </div>
+
       </div>
     </div>
   </div>

@@ -25,7 +25,7 @@
     "1": {
       "label": "Effective",
       "color": "#2E7D32",
-      "show": true
+      "show": false
     }
   }
 }
