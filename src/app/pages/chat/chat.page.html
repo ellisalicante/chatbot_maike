@@ -95,7 +95,7 @@
           <ion-buttons slot="end">
             <!-- Profile popover trigger -->
             <ion-button fill="clear" (click)="presentPopover($event)">
-              <ion-img [src]="userProfile?.photoUrl || 'assets/avatar.png'" class="header-image"></ion-img>
+              <ion-img [src]="userProfile?.photoUrl || 'assets/images/avatar.png'" class="header-image"></ion-img>
             </ion-button>
               <!-- Popover with profile info and logout -->
               <ion-popover [event]="popoverEvent" [isOpen]="isPopoverOpen" (didDismiss)="isPopoverOpen = false">
