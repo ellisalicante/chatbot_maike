@@ -1,0 +1,31 @@
+{
+  "arg_type": {
+    "MajorClaim": {
+      "label": "Major Claim",
+      "color": "#FFCC80",
+      "show": true
+    },
+    "Claim": {
+      "label": "Claim",
+      "color": "#C5E1A5",
+      "show": true
+    },
+    "Premise": {
+      "label": "Premise",
+      "color": "#90CAF9",
+      "show": true
+    }
+  },
+  "arg_eff": {
+    "0": {
+      "label": "Ineffective",
+      "color": "#E53935",
+      "show": true
+    },
+    "1": {
+      "label": "Effective",
+      "color": "#2E7D32",
+      "show": true
+    }
+  }
+}
