@@ -18,6 +18,11 @@ export class EssayInputComponent {
 
   // Emit essay data to parent component when the user submits
   submitEssay(): void {
-    this.essaySubmit.emit({ title: this.essayTitle, content: this.essayContent });
+    const title   = this.essayTitle.trim();
+    const content = this.essayContent.trim();
+    if (!title || !content) {
+      return;
+    }
+    this.essaySubmit.emit({ title, content });
   }
 }

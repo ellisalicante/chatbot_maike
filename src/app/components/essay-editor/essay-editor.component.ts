@@ -8,21 +8,29 @@ import { IonContent, IonItem, IonTextarea, IonButton, IonIcon } from '@ionic/ang
   templateUrl: './essay-editor.component.html',
   styleUrls: ['./essay-editor.component.scss'],
   standalone: true,
-  imports: [CommonModule, FormsModule, IonContent, IonItem, IonTextarea, IonButton, IonIcon]
+  imports: [
+    CommonModule,
+    FormsModule,
+    IonContent,
+    IonItem,
+    IonTextarea,
+    IonButton,
+    IonIcon
+  ]
 })
 export class EssayEditorComponent {
-  // Receive essay content from parent
+  // Essay text received from parent 
   @Input() essayContent: string = '';
 
-  // Emit essay content when submitted
+  // Emits raw essay text when the user submits
   @Output() essaySubmit = new EventEmitter<string>();
 
-  // Send the essay if not empty. Do not clear the content so it remains visible.
-  sendMessage(): void {
-    if (this.essayContent.trim()) {
-      this.essaySubmit.emit(this.essayContent);
-      // Optionally, you can clear the content here if needed.
-      // this.essayContent = '';
+  // Emit essay content to parent component when the user submits
+  submitEssay(): void {
+    const content = this.essayContent.trim();
+    if (!content) {
+      return;
     }
+    this.essaySubmit.emit(content);
   }
 }

@@ -142,7 +142,9 @@
                 <!-- Left pane: analysis / editor segment -->
                 <div class="left-pane">
                   <ion-segment [(ngModel)]="selectedEssaySegment">
-                    <ion-segment-button value="analysis">
+                    <ion-segment-button
+                    [disabled]="!analysisResult"
+                    value="analysis">
                       <ion-label>Analysis</ion-label>
                     </ion-segment-button>
                     <ion-segment-button value="editor">
@@ -152,7 +154,10 @@
                   <ng-container [ngSwitch]="selectedEssaySegment">
                     <ng-container *ngSwitchCase="'analysis'">
                       <div class="segment-content-wrapper">
-                        <app-essay-analysis [arguments]="mockedArguments"></app-essay-analysis>
+                        <app-essay-analysis
+                          *ngIf="analysisResult" 
+                          [modelOutput]="analysisResult">
+                        </app-essay-analysis>
                       </div>
                     </ng-container>
                     <ng-container *ngSwitchCase="'editor'">
@@ -194,7 +199,9 @@
                   <ng-container *ngSwitchCase="'editor'">
                     <!-- Nested segment for analysis/editor on mobile -->
                     <ion-segment [(ngModel)]="selectedEssaySegment">
-                      <ion-segment-button value="analysis">
+                      <ion-segment-button 
+                      [disabled]="analysisResult"
+                      value="analysis">
                         <ion-label>Analysis</ion-label>
                       </ion-segment-button>
                       <ion-segment-button value="editor">
@@ -204,7 +211,10 @@
                     <ng-container [ngSwitch]="selectedEssaySegment">
                       <ng-container *ngSwitchCase="'analysis'">
                         <div class="segment-content-wrapper">
-                          <app-essay-analysis [arguments]="mockedArguments"></app-essay-analysis>
+                          <app-essay-analysis
+                            *ngIf="analysisResult" 
+                            [modelOutput]="analysisResult">
+                          </app-essay-analysis>
                         </div>
                       </ng-container>
                       <ng-container *ngSwitchCase="'editor'">

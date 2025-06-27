@@ -1,16 +1,17 @@
 import { Injectable } from '@angular/core';
-import { db } from 'src/main';
 import {
-  collection,
-  getDocs,
   addDoc,
-  updateDoc,
+  collection,
   deleteDoc,
   doc,
   DocumentReference,
+  getDocs,
+  QueryDocumentSnapshot,
   QuerySnapshot,
-  QueryDocumentSnapshot
+  updateDoc
 } from 'firebase/firestore';
+import { AnalysisOutput } from 'src/app/services/analysis.service';
+import { db } from 'src/main';
 
 @Injectable({
   providedIn: 'root'
@@ -103,6 +104,7 @@ export class FirestoreService {
       versionNo: number;
       createdAt: any;
       content: string;
+      analysis?: AnalysisOutput;
     }
   ): Promise<DocumentReference> {
     const versionRef = await addDoc(
@@ -123,6 +125,7 @@ export class FirestoreService {
     data: Partial<{
       versionNo: number;
       content: string;
+      analysis: AnalysisOutput;
     }>
   ): Promise<void> {
     const versionRef = doc(

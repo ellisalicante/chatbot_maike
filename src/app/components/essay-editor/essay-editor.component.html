@@ -3,7 +3,6 @@
   <ion-item lines="none" class="full-item">
     <ion-textarea
       class="full-textarea"
-      name="essayMessage"
       [(ngModel)]="essayContent"
       placeholder="Write your essay..."
       autoGrow="true">
@@ -14,8 +13,8 @@
   <div class="send-btn-container">
     <ion-button
       class="send-btn"
-      [disabled]="!essayContent.trim()"
-      (click)="sendMessage()"
+      [disabled]="!essayContent"
+      (click)="submitEssay()"
       shape="round">
       <ion-icon slot="icon-only" name="send-outline"></ion-icon>
     </ion-button>

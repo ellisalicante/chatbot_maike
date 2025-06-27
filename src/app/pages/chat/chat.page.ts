@@ -32,7 +32,6 @@ import { getAuth } from 'firebase/auth';
 import { doc, getDoc, serverTimestamp, Timestamp } from 'firebase/firestore';
 
 import { ChatMessage } from 'src/app/interfaces/chat-message.interface';
-import { EssayArgument } from 'src/app/interfaces/essay-argument.interface';
 import { Essay } from 'src/app/interfaces/essay.interface';
 import { EssayVersion } from 'src/app/interfaces/essay-version.interface';
 import { UserProfile } from 'src/app/interfaces/user-profile.interface';
@@ -40,6 +39,7 @@ import { UserProfile } from 'src/app/interfaces/user-profile.interface';
 import { ChatService } from 'src/app/services/chat.service';
 import { FirestoreService } from 'src/app/services/firestore.service';
 import { AuthService } from 'src/app/services/auth.service';
+import { AnalysisService, AnalysisInput, AnalysisOutput } from 'src/app/services/analysis.service'; 
 import { db } from 'src/main';
 
 import { ChatContentComponent } from '../../components/chat-content/chat-content.component';
@@ -106,6 +106,7 @@ export class ChatPage implements OnInit {
   currentVersionId: string | null = null;
   essayTitle = '';
   submittedEssay = '';
+  analysisResult: AnalysisOutput | null = null;
   essayVersions: EssayVersion[] = [];
 
   // Chat messages
@@ -115,17 +116,6 @@ export class ChatPage implements OnInit {
   popoverEvent: any;
   isPopoverOpen = false;
 
-  // Mock arguments for analysis component
-  mockedArguments: EssayArgument[] = [
-    { id: '1a2b3c4d-0000-0000-0000-000000000001', essayId: 'essay-1234', content: 'In today’s digital age, a strong thesis statement is crucial to guide the reader.', argumentType: 'lead', quality: 'effective', order: 1 },
-    { id: '1a2b3c4d-0000-0000-0000-000000000002', essayId: 'essay-1234', content: 'The author takes the position that technology enhances human communication.', argumentType: 'position', quality: 'adequate', order: 2 },
-    { id: '1a2b3c4d-0000-0000-0000-000000000003', essayId: 'essay-1234', content: 'Research shows social media platforms foster global connections.', argumentType: 'claim', quality: 'ineffective', order: 3 },
-    { id: '1a2b3c4d-0000-0000-0000-000000000004', essayId: 'essay-1234', content: 'However, critics argue that online interactions are superficial.', argumentType: 'counterclaim', quality: 'effective', order: 4 },
-    { id: '1a2b3c4d-0000-0000-0000-000000000005', essayId: 'essay-1234', content: 'Yet this criticism overlooks meaningful communities formed around niche interests.', argumentType: 'rebuttal', quality: 'adequate', order: 5 },
-    { id: '1a2b3c4d-0000-0000-0000-000000000006', essayId: 'essay-1234', content: 'A 2021 survey found 82% of users report deeper engagement than before.', argumentType: 'evidence', quality: 'effective', order: 6 },
-    { id: '1a2b3c4d-0000-0000-0000-000000000007', essayId: 'essay-1234', content: 'In conclusion, digital platforms significantly strengthen human bonds.', argumentType: 'concluding-statement', quality: 'adequate', order: 7 }
-  ];
-
   constructor(
     private menuController: MenuController,
     private alertController: AlertController,
@@ -133,6 +123,7 @@ export class ChatPage implements OnInit {
     private chatService: ChatService,
     private authService: AuthService,
     private firestoreService: FirestoreService,
+    private analysisService: AnalysisService,
     private route: ActivatedRoute,
     private router: Router,
     private location: Location
@@ -215,52 +206,106 @@ export class ChatPage implements OnInit {
       );
   }
 
-  /** Handles essay submission (new or new version) */
-  async onEssaySubmit(content: string): Promise<void> {
-    this.submittedEssay = content;
-    const ts = serverTimestamp();
-    if (!this.uid) return;
+ /** Handles essay submission (new or new version), then calls the analysis service */
+async onEssaySubmit(content: string): Promise<void> {
+  this.submittedEssay = content;
+  const ts = serverTimestamp();
+  if (!this.uid) return;
 
-    try {
-      if (!this.currentEssayId) {
-        // Create new essay and first version
-        const ref = await this.firestoreService.addEssay(this.uid, {
-          title: this.essayTitle,
-          versionsCount: 1,
-          lastModified: ts as Timestamp
-        });
-        this.currentEssayId = ref.id;
-        const vref = await this.firestoreService.addVersion(this.uid, this.currentEssayId, {
-          versionNo: 0,
-          createdAt: ts as any,
-          content
-        });
-        this.currentVersionId = vref.id;
-        await this.loadUserEssays();
-        await this.selectEssay({ id: ref.id, title: this.essayTitle, versionsCount: 1, lastModified: ts } as Essay);
-      } else {
-        // Add a new version
-        const next = this.essayVersions.length;
-        const vref = await this.firestoreService.addVersion(this.uid, this.currentEssayId, {
-          versionNo: next,
-          createdAt: ts as any,
-          content
-        });
-        this.currentVersionId = vref.id;
-        await this.firestoreService.updateEssay(this.uid, this.currentEssayId, {
-          versionsCount: next + 1,
-          lastModified: ts as Timestamp
-        });
-        await this.loadUserEssays();
-        await this.selectEssay({ id: this.currentEssayId, title: this.essayTitle, versionsCount: next + 1, lastModified: ts } as Essay);
-      }
+  try {
+    if (!this.currentEssayId) {
+      // Create new essay and first version
+      const ref = await this.firestoreService.addEssay(this.uid, {
+        title: this.essayTitle,
+        versionsCount: 1,
+        lastModified: ts as Timestamp
+      });
+      this.currentEssayId = ref.id;
 
-      await this.loadVersions();
-      this.showChat = true;
-    } catch (e) {
-      console.error(e);
+      const vref = await this.firestoreService.addVersion(this.uid, this.currentEssayId, {
+        versionNo: 0,
+        createdAt: ts as any,
+        content
+      });
+      this.currentVersionId = vref.id;
+
+      await this.loadUserEssays();
+      await this.selectEssay({
+        id: ref.id,
+        title: this.essayTitle,
+        versionsCount: 1,
+        lastModified: ts
+      } as Essay);
+    } else {
+      // Add a new version
+      const next = this.essayVersions.length;
+      const vref = await this.firestoreService.addVersion(this.uid, this.currentEssayId, {
+        versionNo: next,
+        createdAt: ts as any,
+        content
+      });
+      this.currentVersionId = vref.id;
+
+      await this.firestoreService.updateEssay(this.uid, this.currentEssayId, {
+        versionsCount: next + 1,
+        lastModified: ts as Timestamp
+      });
+      await this.loadUserEssays();
+      await this.selectEssay({
+        id: this.currentEssayId,
+        title: this.essayTitle,
+        versionsCount: next + 1,
+        lastModified: ts
+      } as Essay);
     }
+
+    await this.loadVersions();
+    this.showChat = true;
+
+    // Invoke analysis service
+    const payload: AnalysisInput = {
+      question_essay: this.essayTitle,
+      essay: this.submittedEssay,
+      chat_history: {},
+      essay_versions: {},
+      perf_AM: true,
+      memory: {}
+    };
+    this.analysisService.analyze(payload).subscribe(
+      async (out: AnalysisOutput) => {
+        console.log('🔍 Analysis result:', out);
+        this.analysisResult = out;
+
+        const cleanAnalysis = {
+          arg_id: out.arg_id,
+          arg_text: out.arg_text,
+          arg_type: out.arg_type,
+          arg_eff: out.arg_eff,
+          final_output: out.final_output,
+          memory: JSON.stringify(out.memory)  
+        };
+
+        try {
+          await this.firestoreService.updateVersion(
+            this.uid!,
+            this.currentEssayId!,
+            this.currentVersionId!,
+            { analysis: cleanAnalysis }  
+          );
+          console.log('✅ Analysis saved to Firestore');
+        } catch (err) {
+          console.error('❌ Error saving analysis:', err);
+        }
+      },
+      err => {
+        console.error('❌ AnalysisService error:', err);
+      }
+    );
+
+  } catch (e) {
+    console.error(e);
   }
+}
 
   /** Creates or selects an essay after form submission */
   async onCreateEssay(data: { title: string; content: string }): Promise<void> {
@@ -329,6 +374,7 @@ export class ChatPage implements OnInit {
     this.currentVersionId = version.id;
     this.submittedEssay = version.content;
     await this.loadMessages();
+    await this.loadVersions();
   }
 
   /** Resets state for a new chat session */
@@ -429,6 +475,7 @@ export class ChatPage implements OnInit {
       this.currentVersionId = last?.id || null;
       this.showChat = true;
       await this.loadMessages();
+      await this.loadVersions();
     } finally {
       this.loadingEssay = false;
     }
@@ -436,9 +483,35 @@ export class ChatPage implements OnInit {
 
   /** Fetches all versions for the current essay */
   private async loadVersions(): Promise<void> {
-    if (!this.uid || !this.currentEssayId) return;
-    this.essayVersions = await this.firestoreService.getEssayVersions(this.uid, this.currentEssayId);
+  const versions = await this.firestoreService.getEssayVersions(
+    this.uid!, this.currentEssayId!
+  );
+  this.essayVersions = versions;
+
+  const current = versions.find(v => v.id === this.currentVersionId);
+  if (current && current.analysis) {
+    // parse memory back into an object
+    const raw = current.analysis as any;
+    let parsedMemory: any;
+    try {
+      parsedMemory = JSON.parse(raw.memory);
+    } catch {
+      parsedMemory = raw.memory;
+    }
+
+    // rebuild a full AnalysisOutput
+    this.analysisResult = {
+      arg_id:       raw.arg_id,
+      arg_text:     raw.arg_text,
+      arg_type:     raw.arg_type,
+      arg_eff:      raw.arg_eff,
+      final_output: raw.final_output,
+      memory:       parsedMemory
+    };
+  } else {
+    this.analysisResult = null;
   }
+}
 
   /** Loads chat messages for the current version */
   private async loadMessages(): Promise<void> {
