@@ -1,0 +1,56 @@
+{
+  "perf_AM": true,
+  "essay": "<para-body>Over the past decade, social media platforms such as Instagram, TikTok, and Snapchat have woven themselves into the fabric of adolescent life, offering unprecedented opportunities for self-expression, community building, and rapid information sharing. Yet this constant connectivity also carries significant risks. Adolescents scrolling through curated feeds are routinely exposed to idealized portrayals of their peers\u2014sun-drenched vacations, flawless selfies, and highlight-reel lifestyles\u2014that can amplify feelings of inadequacy. A landmark study from the University of Pennsylvania found that teenagers who spent more than three hours per day on social media reported higher levels of loneliness and depressive symptoms than those with more moderate usage. This phenomenon of \u201cupward social comparison\u201d\u2014measuring one\u2019s own life against the edited snapshots of others\u2014fuels anxiety and erodes self-esteem, leaving many young users feeling that they can never live up to the standard set online.\n\nBeyond comparison, the permanence and reach of digital communication magnify the impact of cyberbullying. Hurtful comments, public shaming, and exclusion can spread in seconds and remain accessible indefinitely. According to the World Health Organization, roughly one in five adolescents experiences online harassment, a statistic that correlates strongly with increased risk of suicidal ideation and anxiety disorders. Unlike face-to-face bullying, cyberbullying grants no respite: a single negative message can be revisited repeatedly, deepening the emotional wounds and leaving victims feeling trapped within a virtual torment.\n\nYet social media is not inherently harmful. For many teenagers, these platforms serve as vital spaces for connection and support. Online communities dedicated to mental health, chronic illness, or minority identities provide a sense of belonging that adolescents might struggle to find in their offline environments. A Pew Research Center survey reported that 45% of teens felt social media helped them connect with peers who understood their challenges, offering emotional support and practical advice. These positive interactions can foster resilience, encouraging young people to seek help and share their experiences in a safe, understanding network.\n\n<para-body>Effective mitigation of social media\u2019s negative impacts hinges on education and open communication. Restrictive measures\u2014such as limiting screen time\u2014alone are insufficient. Instead, cultivating media literacy empowers adolescents to navigate digital spaces critically: recognizing manipulated images, evaluating source credibility, and establishing mindful consumption habits. Programs that teach students to pause and reflect\u2014sometimes called \u201cdigital detox\u201d initiatives\u2014promote healthier relationships with technology and reduce compulsive scrolling. Equally important is parental involvement; when caregivers engage in conversations about online experiences and model balanced device use, teenagers develop stronger self-regulation skills. Research indicates that families who set mutually agreed-upon guidelines and carve out tech-free times\u2014during meals or outings\u2014experience lower levels of conflict and adolescents exhibit fewer symptoms of depression.\n\nIndividual differences also play a crucial role in determining how social media affects mental health. Teenagers with preexisting vulnerabilities\u2014such as low self-esteem, perfectionistic tendencies, or minimal offline support\u2014are more susceptible to negative outcomes. Conversely, those with strong emotional intelligence, robust peer networks, and effective coping strategies are better equipped to withstand digital pressures. These protective factors suggest that the problem lies less with the technology itself and more with the context in which young people engage with it. Personalized interventions that account for an adolescent\u2019s unique psychological profile can therefore be more effective than blanket policies.\n\nUltimately, social media\u2019s influence on adolescent mental health is neither wholly detrimental nor uniformly beneficial. It operates in a complex interplay of social comparison, cyberbullying, and community support, all moderated by individual resilience and external guidance. To tip the balance toward positive outcomes, stakeholders\u2014educators, parents, policymakers, and platform designers\u2014must collaborate. Schools should integrate comprehensive media literacy into their curricula, families should foster open dialogue and model healthy digital habits, and platforms must prioritize user well-being by promoting transparent algorithms and easy-to-access safety tools. Only through these combined efforts can we ensure that social media remains a force for connection and growth, rather than a catalyst for anxiety and despair, guiding adolescents toward mindful and empowering engagement with the digital world.</para-body>",
+  "chat_history": {},
+  "essay_versions": {},
+  "memory": {},
+  "question_essay": "To what extent do social media platforms affect adolescents\u2019 mental health?",
+  "show_bool": true,
+  "spe_setting_name": [
+    "test"
+  ],
+  "preproc_data_bool": false,
+  "set_df_FT_bool": false,
+  "run_bool": true,
+  "analysis_bool": false,
+  "nb_repetition": 1,
+  "nb_select_data": 1,
+  "task_id": "T__Q__G",
+  "segm_given": false,
+  "model_P": "qwen2.5",
+  "model_S": "llama3.1:8b",
+  "model_T": "llama3.1:8b",
+  "output_format": {
+    "T": "text_labels",
+    "Q": "text_labels",
+    "S": "text_labels",
+    "L": "link",
+    "P": "text_alone",
+    "G": "text_alone"
+  },
+  "name_list": [
+    "20250714162248_qwen3_R1_aaec80_Ttest"
+  ],
+  "set_list_eg_prompt_bool": false,
+  "dataset_kind": "_test",
+  "nb_sample": 1,
+  "overall_analysis_bool": false,
+  "name_dataset": "own",
+  "lvl_para_bool": true,
+  "stance_bool": false,
+  "topic_bool": false,
+  "eg_bool": false,
+  "run_type_list": [
+    "no"
+  ],
+  "cor_text_bool": false,
+  "double_labels_bool": false,
+  "nb_shot": 0,
+  "model_Q": "llama3.1:8b",
+  "model_T_Q": "llama3.1:8b",
+  "model_L": "llama3.1:8b",
+  "model_G": "llama3.1:8b",
+  "model_C": "llama3.1:8b",
+  "model_F": "llama3.1:8b",
+  "nb_questions": 1
+}

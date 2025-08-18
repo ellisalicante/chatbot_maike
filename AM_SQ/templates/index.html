@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Essay Chatbot</title>
+  <style>
+    body { font-family: Arial; padding: 20px; }
+    #chatbox { border: 1px solid #ccc; padding: 10px; height: 400px; overflow-y: scroll; }
+    .msg { margin-bottom: 10px; }
+    .user { color: blue; }
+    .ai { color: green; }
+  </style>
+</head>
+<body>
+  <h1>Essay Chatbot</h1>
+
+  <div>
+    <label>Question:</label>
+    <input type="text" id="question" size="50"><br><br>
+    <label>Essay:</label><br>
+    <textarea id="essay" rows="6" cols="80"></textarea><br>
+    <button onclick="startSession()">Start Chat</button>
+  </div>
+
+  <div id="chatbox"></div>
+
+  <div>
+    <input type="text" id="user_input" size="70">
+    <button onclick="sendMessage()">Send</button>
+  </div>
+
+  <script>
+    function addMessage(sender, text) {
+      const div = document.createElement("div");
+      div.className = "msg " + sender;
+      div.innerText = sender + ": " + text;
+      document.getElementById("chatbox").appendChild(div);
+    }
+
+    async function startSession() {
+      const question = document.getElementById("question").value;
+      const essay = document.getElementById("essay").value;
+      document.getElementById("chatbox").innerHTML = "";
+      await fetch("/start", {
+        method: "POST",
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question, essay })
+      });
+      addMessage("user", "help me");
+      const response = await fetch("/message", {
+        method: "POST",
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: "help me" })
+      });
+      const data = await response.json();
+      addMessage("ai", data.response);
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById("user_input");
+      const message = input.value;
+      input.value = "";
+      addMessage("user", message);
+
+      const response = await fetch("/message", {
+        method: "POST",
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message })
+      });
+
+      const data = await response.json();
+      addMessage("ai", data.response);
+    }
+  </script>
+</body>
+</html>

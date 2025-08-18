@@ -1,0 +1,56 @@
+{
+  "perf_AM": true,
+  "essay": "<para-body>Critical thinking is essential for navigating today's information-rich world. While many believe that consuming more information leads to greater knowledge, the key is to engage in active questioning and evaluation of sources. This is because critical thinking allows us to distinguish between valid claims and misinformation, ultimately fostering informed decision-making.</para-body>",
+  "chat_history": {},
+  "essay_versions": {},
+  "memory": {},
+  "question_essay": "What are the key benefits of critical thinking in today's information-rich world?",
+  "show_bool": true,
+  "spe_setting_name": [
+    "test"
+  ],
+  "preproc_data_bool": false,
+  "set_df_FT_bool": false,
+  "run_bool": true,
+  "analysis_bool": false,
+  "nb_repetition": 1,
+  "nb_select_data": 1,
+  "task_id": "T__Q__G",
+  "segm_given": false,
+  "model_P": "qwen2.5",
+  "model_S": "llama3.1:8b",
+  "model_T": "llama3.1:8b",
+  "output_format": {
+    "T": "text_labels",
+    "Q": "text_labels",
+    "S": "text_labels",
+    "L": "link",
+    "P": "text_alone",
+    "G": "text_alone"
+  },
+  "name_list": [
+    "20250714162248_qwen3_R1_aaec80_Ttest"
+  ],
+  "set_list_eg_prompt_bool": false,
+  "dataset_kind": "_test",
+  "nb_sample": 1,
+  "overall_analysis_bool": false,
+  "name_dataset": "own",
+  "lvl_para_bool": true,
+  "stance_bool": false,
+  "topic_bool": false,
+  "eg_bool": false,
+  "run_type_list": [
+    "no"
+  ],
+  "cor_text_bool": false,
+  "double_labels_bool": false,
+  "nb_shot": 0,
+  "model_Q": "llama3.1:8b",
+  "model_T_Q": "llama3.1:8b",
+  "model_L": "llama3.1:8b",
+  "model_G": "llama3.1:8b",
+  "model_C": "llama3.1:8b",
+  "model_F": "llama3.1:8b",
+  "nb_questions": 1
+}
