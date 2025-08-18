@@ -373,7 +373,6 @@ async onEssaySubmit(content: string): Promise<void> {
   private async onVersionSelected(version: EssayVersion): Promise<void> {
     this.currentVersionId = version.id;
     this.submittedEssay = version.content;
-    await this.loadMessages();
     await this.loadVersions();
   }
 
@@ -459,23 +458,52 @@ async onEssaySubmit(content: string): Promise<void> {
     this.openMenuIfDesktop();
   }
 
-  /** Loads essay and its latest version by ID */
+ /** Loads essay and its latest version by ID */
   private async loadEssayById(id: string): Promise<void> {
     this.loadingEssay = true;
     try {
       await this.initUser();
       this.currentEssayId = id;
+
       const essay = this.userEssays.find(e => e.id === id);
       if (!essay) return;
+
       this.essayTitle = essay.title;
+
+      // 1) Load versions from Firestor
       await this.loadVersions();
-      this.essayVersions.sort((a, b) => a.versionNo - b.versionNo);
-      const last = this.essayVersions.slice(-1)[0];
-      this.submittedEssay = last?.content || '';
-      this.currentVersionId = last?.id || null;
+
+      // 2) Select the latest version (first element in DESC sorted array)
+      const latest = this.essayVersions[0];
+      this.currentVersionId = latest?.id || null;
+      this.submittedEssay = latest?.content || '';
       this.showChat = true;
+
+      // 3) Hydrate analysisResult directly from the latest version
+      if (latest?.analysis) {
+        const raw: any = latest.analysis;
+        let parsedMemory: any;
+        try {
+          parsedMemory = JSON.parse(raw.memory);
+        } catch {
+          parsedMemory = raw.memory;
+        }
+
+        this.analysisResult = {
+          arg_id:       raw.arg_id,
+          arg_text:     raw.arg_text,
+          arg_type:     raw.arg_type,
+          arg_eff:      raw.arg_eff,
+          final_output: raw.final_output,
+          memory:       parsedMemory
+        };
+      } else {
+        this.analysisResult = null;
+      }
+
+      // 4) Load all chat messages for this selected version
       await this.loadMessages();
-      await this.loadVersions();
+
     } finally {
       this.loadingEssay = false;
     }
@@ -483,35 +511,35 @@ async onEssaySubmit(content: string): Promise<void> {
 
   /** Fetches all versions for the current essay */
   private async loadVersions(): Promise<void> {
-  const versions = await this.firestoreService.getEssayVersions(
-    this.uid!, this.currentEssayId!
-  );
-  this.essayVersions = versions;
+    const versions = await this.firestoreService.getEssayVersions(
+      this.uid!, this.currentEssayId!
+    );
 
-  const current = versions.find(v => v.id === this.currentVersionId);
-  if (current && current.analysis) {
-    // parse memory back into an object
-    const raw = current.analysis as any;
-    let parsedMemory: any;
-    try {
-      parsedMemory = JSON.parse(raw.memory);
-    } catch {
-      parsedMemory = raw.memory;
+    // Sort by versionNo DESC so newest version appears first
+    this.essayVersions = versions.sort((a, b) => b.versionNo - a.versionNo);
+
+    const current = versions.find(v => v.id === this.currentVersionId);
+    if (current && current.analysis) {
+      const raw = current.analysis as any;
+      let parsedMemory: any;
+      try {
+        parsedMemory = JSON.parse(raw.memory);
+      } catch {
+        parsedMemory = raw.memory;
+      }
+
+      this.analysisResult = {
+        arg_id:       raw.arg_id,
+        arg_text:     raw.arg_text,
+        arg_type:     raw.arg_type,
+        arg_eff:      raw.arg_eff,
+        final_output: raw.final_output,
+        memory:       parsedMemory
+      };
+    } else {
+      this.analysisResult = null;
     }
-
-    // rebuild a full AnalysisOutput
-    this.analysisResult = {
-      arg_id:       raw.arg_id,
-      arg_text:     raw.arg_text,
-      arg_type:     raw.arg_type,
-      arg_eff:      raw.arg_eff,
-      final_output: raw.final_output,
-      memory:       parsedMemory
-    };
-  } else {
-    this.analysisResult = null;
   }
-}
 
   /** Loads chat messages for the current version */
   private async loadMessages(): Promise<void> {

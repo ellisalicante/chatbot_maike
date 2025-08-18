@@ -3,7 +3,6 @@ import { initializeApp } from "firebase/app";
 // import { getAnalytics } from "firebase/analytics";
 import { getFirestore } from 'firebase/firestore';
 
-// Your Firebase configuration
 const firebaseConfig = {
   apiKey: "AIzaSyDhHoKW-eqaId1fwHFKHJNyaM3InW1BgLE",
   authDomain: "chatbotmaikeapp.firebaseapp.com",
@@ -24,7 +23,14 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import { PreloadAllModules, RouteReuseStrategy, provideRouter, withPreloading } from '@angular/router';
 import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular/standalone';
 
-// Import icons and register them
+// Import Angular i18n utilities
+import { LOCALE_ID } from '@angular/core';
+import { registerLocaleData } from '@angular/common';
+import localeEs from '@angular/common/locales/es';
+
+// Register Spanish locale so Angular pipes (date, number, currency) use it globally
+registerLocaleData(localeEs);
+
 import { addIcons } from 'ionicons';
 import {
   addCircleOutline,
@@ -47,6 +53,7 @@ import {
 import { AppComponent } from './app/app.component';
 import { routes } from './app/app.routes';
 
+// Register custom icons for Ionicons
 addIcons({
   'menu-outline': menuOutline,
   'close-outline': closeOutline,
@@ -65,11 +72,15 @@ addIcons({
   'copy-outline': copyOutline
 });
 
+// Bootstrap the Angular/Ionic application
 bootstrapApplication(AppComponent, {
   providers: [
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
     provideIonicAngular(),
     provideRouter(routes, withPreloading(PreloadAllModules)),
-    provideHttpClient()
+    provideHttpClient(),
+
+    // Set the default locale for the entire app (affects date/number formatting)
+    { provide: LOCALE_ID, useValue: 'es-ES' }
   ],
 });
