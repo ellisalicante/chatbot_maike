@@ -17,13 +17,13 @@
     }
   },
   "arg_eff": {
-    "0": {
-      "label": "Ineffective",
+    "weak": {
+      "label": "Weak",
       "color": "#E53935",
       "show": true
     },
-    "1": {
-      "label": "Effective",
+    "strong": {
+      "label": "Strong",
       "color": "#2E7D32",
       "show": false
     }
