@@ -70,3 +70,6 @@ testem.log
 Thumbs.db
 
 .vercel
+
+/AM_SQ/__pycache__
+/AM_SQ/RESULT
