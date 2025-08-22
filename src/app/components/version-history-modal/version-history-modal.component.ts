@@ -14,7 +14,7 @@ import {
   ToastController,
   ModalController
 } from '@ionic/angular/standalone';
-import { EssayVersion } from '../../interfaces/essay-version.interface';
+import { EssayVersion } from '../../interfaces/essay-version.model';
 
 @Component({
   selector: 'app-version-history-modal',

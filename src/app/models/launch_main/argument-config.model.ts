@@ -1,6 +1,6 @@
 export interface ArgumentConfig {
   /**
-   * Mapping from an argument type key (e.g. "MajorClaim", "Claim", "Premise")
+   * Mapping from an argument type key (e.g. "Claim", "Premise")
    * to its label and color.
    */
   arg_type: Record<string, {
@@ -8,7 +8,6 @@ export interface ArgumentConfig {
     color: string;
     show: boolean;
   }>;
-
   /**
    * Mapping from an effectiveness key (e.g. "0", "1") to its
    * label, color and a flag indicating whether to show it.

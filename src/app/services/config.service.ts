@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { ArgumentConfig } from '../models/launch_main/argument-config.interface';
+import { ArgumentConfig } from '../models/launch_main/argument-config.model';
 
 @Injectable({ providedIn: 'root' })
 export class ConfigService {

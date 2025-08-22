@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { ChatMessage } from '../interfaces/chat-message.interface';
+import { ChatMessage } from '../interfaces/chat-message.model';
 
 @Injectable({ providedIn: 'root' })
 export class ChatService {

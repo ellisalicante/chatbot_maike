@@ -9,8 +9,8 @@ import {
 import { FormsModule } from '@angular/forms';
 import { IonContent, IonIcon } from '@ionic/angular/standalone';
 import { ConfigService } from 'src/app/services/config.service';
-import { ArgumentConfig } from 'src/app/models/launch_main';
-import { AnalysisOutput } from 'src/app/services/analysis.service';
+import { ArgumentConfig } from 'src/app/models/launch_main/argument-config.model';
+import { ModelOutput } from 'src/app/models/launch_main/model-output.model';
 
 @Component({
   selector: 'app-essay-analysis',
@@ -20,7 +20,7 @@ import { AnalysisOutput } from 'src/app/services/analysis.service';
   imports: [CommonModule, FormsModule, IonContent, IonIcon],
 })
 export class EssayAnalysisComponent implements OnInit, OnChanges {
-  @Input() modelOutput!: AnalysisOutput; // Input data containing argument IDs, texts, types, and effectiveness scores
+  @Input() modelOutput!: ModelOutput; // Input data containing argument IDs, texts, types, and effectiveness scores
 
   indices: number[] = []; // Array of argument indices for iteration
   selectedTypeFilters: string[] = []; // Active argument type filters

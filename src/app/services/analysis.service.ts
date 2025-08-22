@@ -1,34 +1,23 @@
 import { Injectable } from '@angular/core';
-import { HttpClient }   from '@angular/common/http';
-import { Observable }   from 'rxjs';
-import { environment }  from '../../environments/environment';
-
-export interface AnalysisInput {
-  question_essay: string; 
-  essay: string;
-  chat_history: Record<number, { role: string; content: string }[]>;
-  essay_versions: Record<number, string>;
-  perf_AM: boolean;
-  memory: any;
-}
-
-export interface AnalysisOutput {
-  arg_id: string[];
-  arg_text: string[];
-  arg_type: string[];
-  arg_eff: number[];
-  final_output: string;
-  memory: any;
-}
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
+import { ModelInput } from 'src/app/models/launch_main/model-input.model';
+import { ModelOutput } from 'src/app/models/launch_main/model-output.model';
 
 @Injectable({ providedIn: 'root' })
 export class AnalysisService {
   constructor(private http: HttpClient) {}
 
-  analyze(input: AnalysisInput): Observable<AnalysisOutput> {
-    return this.http.post<AnalysisOutput>(
+  /**
+   * POST /analyze with the payload as-is.
+   * input.essay must be pre-wrapped with <para-body>…</para-body>.
+   */
+  analyze(input: ModelInput): Observable<ModelOutput> {
+    return this.http.post<ModelOutput>(
       `${environment.apiUrl}/analyze`,
-      input
+      input,
+      { headers: new HttpHeaders({ 'Content-Type': 'application/json' }) }
     );
   }
 }

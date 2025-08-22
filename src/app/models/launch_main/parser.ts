@@ -1,6 +1,6 @@
-import { ModelOutput } from './model-output';
-import { ArgumentConfig } from './argument-config.interface';
-import { ParsedArgument } from 'src/app/interfaces/parsed-argument';
+import { ModelOutput } from './model-output.model';
+import { ArgumentConfig } from './argument-config.model';
+import { ParsedArgument } from './parsed-argument.model';
 
 /**
  * Converts raw model output into an array of ParsedArgument objects,
