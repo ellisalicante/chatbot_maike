@@ -1,10 +1,5 @@
 {
   "arg_type": {
-    "MajorClaim": {
-      "label": "Major Claim",
-      "color": "#FFCC80",
-      "show": true
-    },
     "Claim": {
       "label": "Claim",
       "color": "#C5E1A5",
