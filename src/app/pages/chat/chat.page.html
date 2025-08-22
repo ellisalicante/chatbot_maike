@@ -1,4 +1,10 @@
 <ion-app class="chat-app">
+  <ion-loading
+    [isOpen]="analysisLoading"
+    message="Analyzing essay..."
+    backdropDismiss="false">
+  </ion-loading>
+  
   <!-- Desktop view: split-pane layout for wide screens -->
   <ng-container *ngIf="isDesktop; else mobileTemplate">
     <ion-split-pane when="(min-width: 769px)" [disabled]="menuCollapsed" contentId="main-content" class="desktop-split-pane">

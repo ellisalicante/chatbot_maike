@@ -8,29 +8,26 @@ import {
   getDocs,
   QueryDocumentSnapshot,
   QuerySnapshot,
-  updateDoc
+  updateDoc,
 } from 'firebase/firestore';
-import { AnalysisOutput } from 'src/app/services/analysis.service';
+import { ModelOutput } from 'src/app/models/launch_main/model-output.model';
+import { ChatMessage } from '../interfaces/chat-message.model';
 import { db } from 'src/main';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class FirestoreService {
+  //#region Essays
 
   /**
-   * Get all essays for a specific user, ordered by lastModified descending.
+   * List all essays for a user, sorted by lastModified (desc).
    * Path: /users/{uid}/essays
    */
   async getUserEssays(uid: string): Promise<any[]> {
-    const snap: QuerySnapshot = await getDocs(
-      collection(db, 'users', uid, 'essays')
-    );
+    const snap: QuerySnapshot = await getDocs(collection(db, 'users', uid, 'essays'));
     const essays: any[] = [];
     snap.forEach((docSnap: QueryDocumentSnapshot) => {
       essays.push({ id: docSnap.id, ...docSnap.data() });
     });
-    // sort by lastModified (newest first)
     essays.sort((a, b) => {
       const aTs = a.lastModified?.toMillis?.() ?? a.lastModified;
       const bTs = b.lastModified?.toMillis?.() ?? b.lastModified;
@@ -40,23 +37,18 @@ export class FirestoreService {
   }
 
   /**
-   * Add a new essay under the user's essays subcollection.
-   * Returns the created DocumentReference so you can read .id
+   * Create a new essay.
    * Path: /users/{uid}/essays
    */
   async addEssay(
     uid: string,
     essayData: { title: string; versionsCount: number; lastModified: any }
   ): Promise<DocumentReference> {
-    const essayRef = await addDoc(
-      collection(db, 'users', uid, 'essays'),
-      essayData
-    );
-    return essayRef;
+    return await addDoc(collection(db, 'users', uid, 'essays'), essayData);
   }
 
   /**
-   * Update an existing essay document, including lastModified.
+   * Update an existing essay.
    * Path: /users/{uid}/essays/{essayId}
    */
   async updateEssay(
@@ -69,7 +61,7 @@ export class FirestoreService {
   }
 
   /**
-   * Delete an essay document.
+   * Delete an essay (does not delete subcollections).
    * Path: /users/{uid}/essays/{essayId}
    */
   async deleteEssay(uid: string, essayId: string): Promise<void> {
@@ -77,24 +69,23 @@ export class FirestoreService {
     await deleteDoc(essayRef);
   }
 
+  //#endregion
+
+  //#region Versions
+
   /**
-   * Get all versions for a specific essay.
+   * List all versions for an essay.
    * Path: /users/{uid}/essays/{essayId}/versions
    */
   async getEssayVersions(uid: string, essayId: string): Promise<any[]> {
-    const querySnapshot = await getDocs(
-      collection(db, 'users', uid, 'essays', essayId, 'versions')
-    );
+    const snap = await getDocs(collection(db, 'users', uid, 'essays', essayId, 'versions'));
     const versions: any[] = [];
-    querySnapshot.forEach(docSnap => {
-      versions.push({ id: docSnap.id, ...docSnap.data() });
-    });
+    snap.forEach(d => versions.push({ id: d.id, ...d.data() }));
     return versions;
   }
 
   /**
-   * Add a new version under the essay's versions subcollection.
-   * Returns the created DocumentReference so you can read .id
+   * Create a new version for an essay.
    * Path: /users/{uid}/essays/{essayId}/versions
    */
   async addVersion(
@@ -104,162 +95,84 @@ export class FirestoreService {
       versionNo: number;
       createdAt: any;
       content: string;
-      analysis?: AnalysisOutput;
+      analysis?: ModelOutput;
     }
   ): Promise<DocumentReference> {
-    const versionRef = await addDoc(
-      collection(db, 'users', uid, 'essays', essayId, 'versions'),
-      versionData
-    );
-    return versionRef;
+    return await addDoc(collection(db, 'users', uid, 'essays', essayId, 'versions'), versionData);
   }
 
   /**
-   * Update an existing version document.
+   * Update a version document.
    * Path: /users/{uid}/essays/{essayId}/versions/{versionId}
    */
   async updateVersion(
     uid: string,
     essayId: string,
     versionId: string,
-    data: Partial<{
-      versionNo: number;
-      content: string;
-      analysis: AnalysisOutput;
-    }>
+    data: Partial<{ versionNo: number; content: string; analysis: ModelOutput }>
   ): Promise<void> {
-    const versionRef = doc(
-      db,
-      'users',
-      uid,
-      'essays',
-      essayId,
-      'versions',
-      versionId
-    );
+    const versionRef = doc(db, 'users', uid, 'essays', essayId, 'versions', versionId);
     await updateDoc(versionRef, data);
   }
 
   /**
-   * Delete a version document.
+   * Delete a version.
    * Path: /users/{uid}/essays/{essayId}/versions/{versionId}
    */
-  async deleteVersion(
-    uid: string,
-    essayId: string,
-    versionId: string
-  ): Promise<void> {
-    const versionRef = doc(
-      db,
-      'users',
-      uid,
-      'essays',
-      essayId,
-      'versions',
-      versionId
-    );
+  async deleteVersion(uid: string, essayId: string, versionId: string): Promise<void> {
+    const versionRef = doc(db, 'users', uid, 'essays', essayId, 'versions', versionId);
     await deleteDoc(versionRef);
   }
 
+  //#endregion
+
+  //#region Messages (essay-level)
+
   /**
-   * Get all messages for a specific version.
-   * Path: /users/{uid}/essays/{essayId}/versions/{versionId}/messages
+   * List all chat messages for an essay.
+   * Path: /users/{uid}/essays/{essayId}/messages
    */
-  async getVersionMessages(
-    uid: string,
-    essayId: string,
-    versionId: string
-  ): Promise<any[]> {
-    const querySnapshot = await getDocs(
-      collection(
-        db,
-        'users',
-        uid,
-        'essays',
-        essayId,
-        'versions',
-        versionId,
-        'messages'
-      )
-    );
+  async getChatMessages(uid: string, essayId: string): Promise<any[]> {
+    const snap = await getDocs(collection(db, 'users', uid, 'essays', essayId, 'messages'));
     const messages: any[] = [];
-    querySnapshot.forEach(docSnap => {
-      messages.push({ id: docSnap.id, ...docSnap.data() });
-    });
+    snap.forEach(d => messages.push({ id: d.id, ...d.data() }));
     return messages;
   }
 
   /**
-   * Add a new message under the version's messages subcollection.
-   * Path: /users/{uid}/essays/{essayId}/versions/{versionId}/messages
+   * Create a chat message at essay level.
+   * Path: /users/{uid}/essays/{essayId}/messages
    */
-  async addMessage(
+  async addChatMessage(
     uid: string,
     essayId: string,
-    versionId: string,
-    messageData: { sender: string; text: string; timestamp: any }
-  ): Promise<void> {
-    await addDoc(
-      collection(
-        db,
-        'users',
-        uid,
-        'essays',
-        essayId,
-        'versions',
-        versionId,
-        'messages'
-      ),
-      messageData
-    );
+    messageData: ChatMessage
+  ): Promise<DocumentReference> {
+    return await addDoc(collection(db, 'users', uid, 'essays', essayId, 'messages'), messageData);
   }
 
   /**
-   * Update an existing message document.
-   * Path: /users/{uid}/essays/{essayId}/versions/{versionId}/messages/{messageId}
+   * Update a chat message at essay level.
+   * Path: /users/{uid}/essays/{essayId}/messages/{messageId}
    */
-  async updateMessage(
+  async updateChatMessage(
     uid: string,
     essayId: string,
-    versionId: string,
     messageId: string,
-    data: Partial<{ sender: string; text: string }>
+    data: Partial<ChatMessage>
   ): Promise<void> {
-    const msgRef = doc(
-      db,
-      'users',
-      uid,
-      'essays',
-      essayId,
-      'versions',
-      versionId,
-      'messages',
-      messageId
-    );
+    const msgRef = doc(db, 'users', uid, 'essays', essayId, 'messages', messageId);
     await updateDoc(msgRef, data);
   }
 
   /**
-   * Delete a message document.
-   * Path: /users/{uid}/essays/{essayId}/versions/{versionId}/messages/{messageId}
+   * Delete a chat message at essay level.
+   * Path: /users/{uid}/essays/{essayId}/messages/{messageId}
    */
-  async deleteMessage(
-    uid: string,
-    essayId: string,
-    versionId: string,
-    messageId: string
-  ): Promise<void> {
-    const msgRef = doc(
-      db,
-      'users',
-      uid,
-      'essays',
-      essayId,
-      'versions',
-      versionId,
-      'messages',
-      messageId
-    );
+  async deleteChatMessage(uid: string, essayId: string, messageId: string): Promise<void> {
+    const msgRef = doc(db, 'users', uid, 'essays', essayId, 'messages', messageId);
     await deleteDoc(msgRef);
   }
+
+  //#endregion
 }
