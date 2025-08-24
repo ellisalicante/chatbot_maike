@@ -15,38 +15,51 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Define the input data model for analysis
-class AnalysisInput(BaseModel):
-    question_essay: str                 # The essay prompt or question
-    essay: str                          # The essay text to analyze
-    chat_history: Dict[int, List[Dict[str, str]]]  # Conversation history
-    essay_versions: Dict[int, str]      # Different versions of the essay
-    perf_AM: bool                       # Flag to perform argument mining
-    memory: Dict[str, Any]              # Memory or context storage
-
-# Define the output data model for analysis
-class AnalysisOutput(BaseModel):
-    arg_id: List[str]             # List of argument identifiers (as strings)
-    arg_text: List[str]           # List of argument texts
-    arg_type: List[str]           # List of argument types
-    arg_eff: List[Union[str,int]] # Effectiveness can be "strong","weak","1","0"
-    final_output: str             # Final generated output summary
-    memory: Dict[str, Any]        # Updated memory/context
-
-
-def run_argument_mining(input_data: AnalysisInput, timeout: int = 600) -> Dict[str, Any]:
+class BaseInput(BaseModel):
     """
-    Executes the local `launch_main.py` script with the provided arguments
-    and extracts JSON output between defined markers.
+    Shared request payload for both endpoints.
+
+    - `essay` MUST already be wrapped with <para-body>…</para-body>.
+    - `chat_history`: {"0":[{role,content},…], "1":[…], ...}.
+    - `essay_versions`: {"0":"<para-body>…</para-body>", ...}.
+    - `memory`: latest model state previously returned.
+    """
+    question_essay: str
+    essay: str
+    chat_history: Dict[str, List[Dict[str, str]]]
+    essay_versions: Dict[str, str]
+    memory: Dict[str, Any]
+
+
+class AnalysisOutput(BaseModel):
+    """
+    Normalized response.
+
+    - Arrays are co-indexed (same length/order).
+    - `arg_eff` is a list of strings (e.g., "strong", "weak", "1", "0").
+    - `final_output` is the assistant-style message for the student.
+    - `memory` is the updated state to persist client-side.
+    """
+    arg_id: List[str]
+    arg_text: List[str]
+    arg_type: List[str]
+    arg_eff: List[str]
+    final_output: str
+    memory: Dict[str, Any]
+
+
+def run_argument_mining_with_mode(body: BaseInput, perf_am: bool, timeout: int = 600) -> Dict[str, Any]:
+    """
+    Run local `launch_main.py` with the given mode and extract JSON between markers.
     """
     cmd = [
         sys.executable, "launch_main.py",
-        "--question_essay", input_data.question_essay,
-        "--essay", input_data.essay,
-        "--chat_history", json.dumps(input_data.chat_history),
-        "--essay_versions", json.dumps(input_data.essay_versions),
-        "--perf_AM", str(input_data.perf_AM),
-        "--memory", json.dumps(input_data.memory),
+        "--question_essay", body.question_essay,
+        "--essay", body.essay,
+        "--chat_history", json.dumps(body.chat_history),
+        "--essay_versions", json.dumps(body.essay_versions),
+        "--perf_AM", str(perf_am),
+        "--memory", json.dumps(body.memory),
     ]
 
     proc = subprocess.run(
@@ -56,57 +69,66 @@ def run_argument_mining(input_data: AnalysisInput, timeout: int = 600) -> Dict[s
         env={**os.environ},
         timeout=timeout,
     )
-
     if proc.returncode != 0:
         raise RuntimeError(
             f"Error running launch_main.py:\nSTDERR:\n{proc.stderr}\n\nSTDOUT:\n{proc.stdout}"
         )
 
     out = proc.stdout
-
     start_marker = "===JSON_OUTPUT_START==="
-    end_marker   = "===JSON_OUTPUT_END==="
+    end_marker = "===JSON_OUTPUT_END==="
 
     start = out.find(start_marker)
-    end   = out.find(end_marker)
+    end = out.find(end_marker)
     if start == -1 or end == -1:
-        raise HTTPException(
-            500,
-            f"JSON markers not found in output. Full output:\n{out}"
-        )
+        raise HTTPException(500, f"JSON markers not found in output. Full output:\n{out}")
 
     chunk = out[start + len(start_marker):end].strip()
-
     try:
-        result = json.loads(chunk)
+        res = json.loads(chunk)
     except json.JSONDecodeError as e:
         raise HTTPException(500, f"Invalid JSON: {e.msg}")
 
-    # Normalize: always ensure strings para arg_id y arg_eff
-    result["arg_id"]  = [str(x) for x in result.get("arg_id", [])]
-    result["arg_eff"] = [str(x) for x in result.get("arg_eff", [])]
+    # Normalize: keep IDs and effectiveness as strings
+    res["arg_id"] = [str(x) for x in res.get("arg_id", [])]
+    res["arg_eff"] = [str(x) for x in res.get("arg_eff", [])]
 
-    return result
+    return res
 
 
 @app.post("/analyze", response_model=AnalysisOutput)
-async def analyze(args: AnalysisInput):
-    if not args.perf_AM:
-        return AnalysisOutput(
-            arg_id=[],
-            arg_text=[],
-            arg_type=[],
-            arg_eff=[],
-            final_output="",
-            memory=args.memory
-        )
-
+async def analyze(body: BaseInput):
+    """
+    Argument mining for essays/versions (server forces perf_AM=True).
+    Returns argument arrays, a natural-language `final_output`, and updated `memory`.
+    """
     try:
-        res = run_argument_mining(args)
+        res = run_argument_mining_with_mode(body, perf_am=True)
         required = {"arg_id", "arg_text", "arg_type", "arg_eff", "final_output", "memory"}
         missing = required - set(res.keys())
         if missing:
             raise KeyError(f"Missing keys in result: {missing}")
         return AnalysisOutput(**res)
+    except Exception as e:
+        raise HTTPException(500, str(e))
+
+
+@app.post("/message", response_model=AnalysisOutput)
+async def message(body: BaseInput):
+    """
+    Chat message handling (server forces perf_AM=False).
+    Returns a stable schema where argument arrays are empty; the useful payload is
+    `final_output` (assistant reply) plus updated `memory`.
+    """
+    try:
+        res = run_argument_mining_with_mode(body, perf_am=False)
+        return AnalysisOutput(
+            arg_id=[],
+            arg_text=[],
+            arg_type=[],
+            arg_eff=[],
+            final_output=res.get("final_output", ""),
+            memory=res.get("memory", body.memory),
+        )
     except Exception as e:
         raise HTTPException(500, str(e))

@@ -1,7 +1,7 @@
 <ion-app class="chat-app">
   <ion-loading
-    [isOpen]="analysisLoading"
-    message="Analyzing essay..."
+    [isOpen]="showLoader"
+    [message]="loaderMessage"
     backdropDismiss="false">
   </ion-loading>
   
@@ -206,7 +206,7 @@
                     <!-- Nested segment for analysis/editor on mobile -->
                     <ion-segment [(ngModel)]="selectedEssaySegment">
                       <ion-segment-button 
-                      [disabled]="analysisResult"
+                      [disabled]="!analysisResult"
                       value="analysis">
                         <ion-label>Analysis</ion-label>
                       </ion-segment-button>

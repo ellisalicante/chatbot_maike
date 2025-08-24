@@ -366,14 +366,33 @@ def post_proc_dataclass(args):
 
 
 def convert_into_dataclass(data_dict):
+    # Copy so we can pop keys safely
+    agent_dict = data_dict["agent"].copy()
+
+    # Get nested configs (they come as dicts in JSON)
+    model_cfg = agent_dict.pop("model")
+    prompt_cfg = agent_dict.pop("prompt_config")
 
     args = Args(
         data=Data(**data_dict["data"]),
-        agent=Agent(model=Model(**data_dict["agent"]["model"]), **{k: v for k, v in data_dict["agent"].items() if k != "model"}),
-        run=Run(id=Id(**data_dict["run"]["id"]), **{k: v for k, v in data_dict["run"].items() if k != "id"}),
+        agent=Agent(
+            # Convert dicts -> dataclasses (this fixes the 'dict has no attribute nb_shot' error)
+            model=Model(**model_cfg),
+            prompt_config=Prompt_config(**prompt_cfg),
+            # The rest of Agent fields
+            **agent_dict
+        ),
+        # 'run.id' is also a nested dataclass
+        run=Run(
+            id=Id(**data_dict["run"]["id"]),
+            **{k: v for k, v in data_dict["run"].items() if k != "id"}
+        ),
         input=Input(**data_dict["input"]),
         output=Output(**data_dict["output"]),
-        stat=Stat(**data_dict["stat"]))
+        stat=Stat(**data_dict["stat"]),
+    )
+
+    # Apply post-processing
     return post_proc_dataclass(args)
 
 

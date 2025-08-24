@@ -7,6 +7,8 @@ export interface Essay {
   title: string;
   /** How many versions exist for this essay */
   versionsCount: number;
-  /** When the essay was last modified (i.e. when its latest version was added) */
+  /** Last activity timestamp */
   lastModified: Timestamp;
+  /** Latest memory snapshot for this essay */
+  lastMemory?: any;
 }
