@@ -9,8 +9,7 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "lint": "ng lint",
-    "start": "node api/messages.js",
-    "vercel": "vercel dev"
+    "start": "node api/messages.js"
   },
   "private": true,
   "dependencies": {
