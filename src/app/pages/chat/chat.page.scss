@@ -85,12 +85,18 @@
           border-radius: 10px;
           margin-bottom: 20px;
           border: none;
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
           position: relative;
           transition: background-color 0.2s ease;
-    
+
+          .menu-title {
+            display: block;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 100%;
+            flex: 1 1 auto;
+          }
+
           &.selected {
             border: 2px solid var(--ion-color-custom-purple);
             color: var(--ion-color-custom-purple);
@@ -100,18 +106,19 @@
               --color: var(--ion-color-custom-purple);
             }
           }
-    
+
           .delete-icon {
             opacity: 0;
             transition: opacity 0.2s ease-in-out;
+            min-width: 20px;
 
-            &:hover {
-              color: red;
+            &:hover { 
+              color: red; 
             }
           }
-    
-          &:hover .delete-icon {
-            opacity: 1;
+
+          &:hover .delete-icon { 
+            opacity: 1; 
           }
         }
       }

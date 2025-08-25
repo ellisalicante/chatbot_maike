@@ -66,12 +66,12 @@
           class="menu-item"
           [class.selected]="essay.id === currentEssayId"
           (click)="selectEssay(essay)">
-            {{ essay.title }}
-
+            <ion-label class="menu-title">
+              {{ essay.title }}
+            </ion-label>
             <!-- Trash icon: hidden by default, shown on hover -->
             <ion-icon
               name="trash-outline"
-              slot="end"
               class="delete-icon"
               (click)="onDeleteEssay(essay); $event.stopPropagation()">
             </ion-icon>
