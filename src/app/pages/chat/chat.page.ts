@@ -250,6 +250,18 @@ export class ChatPage implements OnInit {
   }
   // #endregion
 
+  // #region Error helper
+  /** Show an alert to the user when an error occurs. */
+  private async showError(message: string) {
+    const alert = await this.alertController.create({
+      header: 'Error',
+      message,
+      buttons: ['OK'],
+    });
+    await alert.present();
+  }
+  // #endregion
+
   // #region Chat flow
   /**
    * Persist a user message, request AI reply, update analysis and memory.
@@ -258,23 +270,28 @@ export class ChatPage implements OnInit {
   async onSendChatMessage(text: string): Promise<void> {
     if (!text.trim() || !this.uid || !this.currentEssayId) return;
 
-    await this.withLoader('Thinking...', async () => {
-      await this.addMessage({ sender: 'user', text });
-      await this.loadMessages();
+    try {
+      await this.withLoader('Thinking...', async () => {
+        await this.addMessage({ sender: 'user', text });
+        await this.loadMessages();
 
-      const input = toModelInputForMessage({
-        question: this.essayTitle,
-        essayRaw: this.submittedEssay,
-        messages: this.messages,
-        versions: this.essayVersions,
-        memory: this.getLastMemory(),
+        const input = toModelInputForMessage({
+          question: this.essayTitle,
+          essayRaw: this.submittedEssay,
+          messages: this.messages,
+          versions: this.essayVersions,
+          memory: this.getLastMemory(),
+        });
+
+        const out = await firstValueFrom(this.analysisService.sendMessage(input));
+        await this.postAIMessage(out.final_output ?? '');
+        this.analysisResult = mergeModelOutput(this.analysisResult, out);
+        await this.persistLastMemory(out.memory);
       });
-
-      const out = await firstValueFrom(this.analysisService.sendMessage(input));
-      await this.postAIMessage(out.final_output ?? '');
-      this.analysisResult = mergeModelOutput(this.analysisResult, out);
-      await this.persistLastMemory(out.memory);
-    });
+    } catch (err) {
+      console.error('Chat API error:', err);
+      await this.showError('An error occurred while processing your message.');
+    }
   }
   // #endregion
 
@@ -284,42 +301,46 @@ export class ChatPage implements OnInit {
    * The first analysis sends empty versions payload; subsequent runs reuse it.
    */
   async onEssaySubmit(content: string): Promise<void> {
-    // Consolidate submitted content and keep the live draft in sync
     this.submittedEssay = content;
     this.draftEssayContent = content;
-
     if (!this.uid) return;
 
-    await this.withLoader('Analyzing essay...', async () => {
-      const ts = serverTimestamp();
-      const isFirstSubmission = !this.currentEssayId;
+    try {
+      await this.withLoader('Analyzing essay...', async () => {
+        const ts = serverTimestamp();
+        const isFirstSubmission = !this.currentEssayId;
 
-      await this.upsertVersion(isFirstSubmission, content, ts as Timestamp);
+        await this.upsertVersion(isFirstSubmission, content, ts as Timestamp);
 
-      await this.loadVersions();
-      this.showChat = true;
+        await this.loadVersions();
+        this.showChat = true;
 
-      const versionsForPayload: EssayVersion[] = isFirstSubmission ? [] : this.essayVersions;
+        const versionsForPayload: EssayVersion[] = isFirstSubmission ? [] : this.essayVersions;
 
-      const out = await firstValueFrom(
-        this.analysisService.analyze(
-          toModelInputForAnalyze({
-            question: this.essayTitle,
-            essayRaw: this.submittedEssay,
-            messages: this.messages,
-            versions: versionsForPayload,
-            memory: this.getLastMemory(),
-          })
-        )
-      );
-
-      await this.postAIMessage(out.final_output ?? 'No final output');
-      this.analysisResult = mergeModelOutput(this.analysisResult, out);
-      await this.saveAnalysisSnapshot(out);
-      await this.persistLastMemory(out.memory);
-      this.selectedEssaySegment = 'analysis';
-    });
+        const out = await firstValueFrom(
+          this.analysisService.analyze(
+            toModelInputForAnalyze({
+              question: this.essayTitle,
+              essayRaw: this.submittedEssay,
+              messages: this.messages,
+              versions: versionsForPayload,
+              memory: this.getLastMemory(),
+            })
+          )
+        );
+        
+        await this.postAIMessage(out.final_output ?? 'No final output');
+        this.analysisResult = mergeModelOutput(this.analysisResult, out);
+        await this.saveAnalysisSnapshot(out);
+        await this.persistLastMemory(out.memory);
+        this.selectedEssaySegment = 'analysis';
+      });
+    } catch (err) {
+      console.error('Analysis error:', err);
+      await this.showError('An error occurred while analyzing the essay.');
+    }
   }
+  // #endregion
 
   /**
    * Create initial version (and essay doc) or append the next version.
