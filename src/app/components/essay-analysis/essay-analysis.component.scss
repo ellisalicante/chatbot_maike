@@ -50,10 +50,8 @@ ion-content::part(scroll) {
   .quality-badge {
     display: inline-block;
     vertical-align: middle;
-    width: 1.6em;
     line-height: 1.6em;
     text-align: center;
-    font-size: 1em;
     font-weight: bold;
     border-radius: 3px;
     margin-right: 0.3em;
@@ -76,20 +74,22 @@ ion-content::part(scroll) {
     padding: 0.5em;
     background: #ffffff;
     border-top: 1px solid #cccccc;
-    font-size: 0.75em;
+    font-size: 0.8em;
   }
 
   .legend-filters {
     display: flex;
-    flex-direction: column;
-    gap: 0.3em;
+    flex-direction: row;   
+    gap: 1.5em; 
+    flex-wrap: wrap; 
+    align-items: center;
   }
 
   .legend-section {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    margin-bottom: 0.3em;
+    margin-bottom: 0;
   }
 
   .legend-section.types {
@@ -125,8 +125,8 @@ ion-content::part(scroll) {
   .quality-label {
     display: inline-block;
     vertical-align: middle;
-    width: 1.2em;
-    height: 1.2em;
+    width: 1.3em;
+    height: 1.3em;
     line-height: 1.1em;
     padding-bottom: 0.1em;
     text-align: center;
