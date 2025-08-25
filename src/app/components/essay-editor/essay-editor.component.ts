@@ -22,6 +22,9 @@ export class EssayEditorComponent {
   // Essay text received from parent 
   @Input() essayContent: string = '';
 
+  // Emits essay content changes for two-way binding
+  @Output() essayContentChange = new EventEmitter<string>();
+
   // Emits raw essay text when the user submits
   @Output() essaySubmit = new EventEmitter<string>();
 

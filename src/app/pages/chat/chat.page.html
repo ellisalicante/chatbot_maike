@@ -170,7 +170,7 @@
                       <div class="segment-content-wrapper">
                         <!-- Editor component with essay content -->
                         <app-essay-editor
-                          [essayContent]="submittedEssay"
+                          [(essayContent)]="draftEssayContent"
                           (essaySubmit)="onEssaySubmit($event)">
                         </app-essay-editor>
                       </div>
@@ -226,7 +226,7 @@
                       <ng-container *ngSwitchCase="'editor'">
                         <div class="segment-content-wrapper">
                           <app-essay-editor
-                            [essayContent]="submittedEssay"
+                            [(essayContent)]="draftEssayContent"
                             (essaySubmit)="onEssaySubmit($event)">
                           </app-essay-editor>
                         </div>

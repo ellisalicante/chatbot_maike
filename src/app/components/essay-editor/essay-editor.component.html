@@ -4,6 +4,7 @@
     <ion-textarea
       class="full-textarea"
       [(ngModel)]="essayContent"
+      (ngModelChange)="essayContentChange.emit($event)"
       placeholder="Write your essay..."
       autoGrow="true">
     </ion-textarea>

@@ -144,8 +144,10 @@ export class ChatPage implements OnInit {
   currentVersionId: string | null = null;
   /** Essay title shown in header and sent to the model. */
   essayTitle = '';
-  /** Editor content without <para-body> wrapper. */
-  submittedEssay = ''; // Unwrapped editor text
+ /** Live draft bound to editor (prevents losing edits when switching tabs) */
+  draftEssayContent = '';
+  /** Last submitted essay (used for analysis, versions, etc.) */
+  submittedEssay = '';
   /** All versions for the current essay (newest first). */
   essayVersions: EssayVersion[] = []; // Wrapped Firestore versions
   /** Chat messages for the current essay. */
@@ -282,7 +284,10 @@ export class ChatPage implements OnInit {
    * The first analysis sends empty versions payload; subsequent runs reuse it.
    */
   async onEssaySubmit(content: string): Promise<void> {
+    // Consolidate submitted content and keep the live draft in sync
     this.submittedEssay = content;
+    this.draftEssayContent = content;
+
     if (!this.uid) return;
 
     await this.withLoader('Analyzing essay...', async () => {
@@ -401,9 +406,10 @@ export class ChatPage implements OnInit {
       await this.menuController.close('main-menu');
     }
 
+    // Start in the editor and mirror both draft and submitted states
     this.selectedEssaySegment = 'editor';
     this.selectedTab = 'editor';
-
+    this.draftEssayContent = data.content;
     await this.onEssaySubmit(data.content);
   }
 
@@ -489,6 +495,7 @@ export class ChatPage implements OnInit {
     this.messages = [];
     this.essayVersions = [];
     this.submittedEssay = '';
+    this.draftEssayContent = '';
     this.currentEssayId = null;
     this.currentVersionId = null;
     this.essayTitle = '';
@@ -597,7 +604,10 @@ export class ChatPage implements OnInit {
         this.essayVersions[0] ??
         null;
       this.currentVersionId = selected?.id ?? this.currentVersionId;
+
+      // Unwrap text for editor and keep both draft and submitted in sync
       this.submittedEssay = unwrapParaBody(selected?.content || '');
+      this.draftEssayContent = this.submittedEssay;
       this.showChat = true;
 
       // Messages
