@@ -109,7 +109,6 @@ export class LoginPage {
       .then(async cred => {
         const user = cred.user!;
         await this.ensureUserDoc(user);
-        localStorage.setItem('username', user.email || '');
         this.router.navigate(['/chat']);
       })
       .catch(err => this.logMessage = `Login error: ${err.message}`);
@@ -124,7 +123,6 @@ export class LoginPage {
       .then(async cred => {
         const user = cred.user!;
         await this.ensureUserDoc(user);
-        localStorage.setItem('username', user.email || '');
         this.router.navigate(['/chat']);
       })
       .catch(err => this.logMessage = `Google login error: ${err.message}`);
@@ -148,7 +146,6 @@ export class LoginPage {
       .then(async cred => {
         const user = cred.user!;
         await this.ensureUserDoc(user);
-        localStorage.setItem('username', user.email || '');
         this.router.navigate(['/chat']);
       })
       .catch(err => this.logMessage = `Signup error: ${err.message}`);

@@ -540,7 +540,6 @@ export class ChatPage implements OnInit {
     this.authService
       .signOut()
       .then(() => {
-        localStorage.clear();
         this.router.navigate(['/login']);
       })
       .catch(console.error);
