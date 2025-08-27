@@ -1,20 +1,18 @@
-/* Prevent internal ion-content scroll container from scrolling */
 ion-content::part(scroll) {
   overflow: hidden !important;
 }
 
-/* Essay editor content container */
 .essay-editor-content {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
   --padding-top: 5px;
   --padding-bottom: 5px;
   --padding-start: 5px;
   --padding-end: 5px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
 
-  /* Container for the textarea */
   .full-item {
+    --inner-border-width: 0;
     position: relative;
     flex: 1; 
     width: 100%;
@@ -24,9 +22,7 @@ ion-content::part(scroll) {
     padding: 0 !important;
     border: 1px solid lightgray;
     border-radius: 10px;
-    --inner-border-width: 0;
 
-    /* Textarea styling */
     .full-textarea {
       height: 100%;
       font-size: 14px;
@@ -37,7 +33,6 @@ ion-content::part(scroll) {
     }
   }
 
-  /* Ensure the native textarea fills its container and scrolls if needed */
   ion-textarea::part(native) {
     height: 100% !important;
     min-height: 100% !important;
@@ -46,7 +41,6 @@ ion-content::part(scroll) {
     overflow-y: auto;
   }
 
-  /* Send button container: sticky at the bottom and right-aligned */
   .send-btn-container {
     position: sticky;
     bottom: 8px;
@@ -57,8 +51,8 @@ ion-content::part(scroll) {
     padding-right: 17px;
     height: 48px;
 
-    /* Send button styling */
     .send-btn {
+      --background: var(--ion-color-custom-purple);
       width: 40px !important;
       height: 40px !important;
       border-radius: 50% !important;
@@ -66,7 +60,6 @@ ion-content::part(scroll) {
       align-items: center;
       justify-content: center;
       font-size: 11px;
-      --background: var(--ion-color-custom-purple);
     }
   }
 }

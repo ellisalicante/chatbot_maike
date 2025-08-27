@@ -177,7 +177,7 @@ export class ChatContentComponent {
    */
   private async readLastBotMessage(): Promise<void> {
     const last = this._messages[this._messages.length - 1];
-    if (!last || last.sender === 'student') return;
+    if (!last || last.sender === 'user') return;
 
     if (this.platform.is('hybrid')) {
       try {

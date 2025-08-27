@@ -1,67 +1,124 @@
-<ion-content class="chat-content">
-  <!-- Chat messages -->
+<ion-content class="chat-content" role="main" aria-label="Chat area" [scrollY]="false">
+  <!-- Chat wrapper with messages -->
   <div class="chat-wrapper">
     <div class="chat-container" #chatContainer>
-      <div class="chat-messages">
+      <!-- Chat messages live region -->
+      <div
+        class="chat-messages"
+        role="log"
+        aria-live="polite"
+        aria-atomic="false"
+        aria-relevant="additions text"
+        aria-label="Chat history">
+
+        <!-- Loop through messages -->
         <div
           *ngFor="let message of messages"
           class="message"
           [ngClass]="{
             sent: message.sender === 'user',
             received: message.sender === 'AI'
-          }">
+          }"
+          role="article"
+          tabindex="0"
+          [attr.aria-roledescription]="'message'"
+          [attr.aria-label]="(message.sender === 'user' ? 'You said' : 'Assistant said') + ' ' + message.text">
           <p>{{ message.text }}</p>
         </div>
       </div>
     </div>
 
-    <!-- Input area (voice button, text input, send button) -->
-    <div class="chat-input-container">
+    <!-- Input area -->
+    <div class="chat-input-container" role="form" aria-label="Send a message">
       <div class="extra-btns">
+        <!-- Voice chat toggle -->
         <ion-button
           class="voice-btn"
           shape="round"
           [disabled]="isVoiceModeActive"
-          (click)="toggleVoiceChat()">
-          <ion-icon slot="icon-only" name="mic-outline"></ion-icon>
+          [attr.aria-disabled]="isVoiceModeActive ? 'true' : 'false'"
+          [attr.aria-pressed]="isVoiceModeActive ? 'true' : 'false'"
+          [attr.aria-label]="isVoiceModeActive ? 'Voice chat active' : 'Start voice chat'"
+          (click)="toggleVoiceChat()"
+          title="Start voice chat">
+          <ion-icon slot="icon-only" name="mic-outline" aria-hidden="true"></ion-icon>
         </ion-button>
       </div>
+
       <ion-item class="chat-input-item">
+        <!-- Textarea for typing messages -->
         <ion-textarea
           class="chat-input"
           [(ngModel)]="newMessage"
           placeholder="Type a message..."
           autoGrow="true"
+          inputmode="text"
+          enterkeyhint="send"
+          autocomplete="off"
           [disabled]="isVoiceModeActive"
+          [attr.aria-disabled]="isVoiceModeActive ? 'true' : 'false'"
+          aria-label="Message input field"
           (keydown.enter)="onSendMessage(); $event.preventDefault()">
         </ion-textarea>
+
+        <!-- Send button -->
         <ion-button
           class="send-btn"
           [disabled]="!newMessage.trim() || isVoiceModeActive"
+          [attr.aria-disabled]="(!newMessage.trim() || isVoiceModeActive) ? 'true' : 'false'"
+          aria-label="Send message"
           (click)="onSendMessage()"
-          shape="round">
-          <ion-icon slot="icon-only" name="send-outline"></ion-icon>
+          shape="round"
+          title="Send message">
+          <ion-icon slot="icon-only" name="send-outline" aria-hidden="true"></ion-icon>
         </ion-button>
       </ion-item>
     </div>
   </div>
 
-  <!-- Voice Chat Overlay -->
-  <div class="voice-overlay" *ngIf="isVoiceModeActive">
+  <!-- Voice chat overlay (accessible modal dialog) -->
+  <div
+    class="voice-overlay"
+    *ngIf="isVoiceModeActive"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="voiceOverlayTitle"
+    aria-describedby="voiceOverlayDesc">
+
+    <h2 id="voiceOverlayTitle" class="visually-hidden">Voice chat mode</h2>
+    <p id="voiceOverlayDesc" class="visually-hidden">
+      Use the microphone button to turn voice input on or off. Use the close button to exit voice mode.
+    </p>
+
+    <!-- Live status for screen readers -->
+    <p id="voiceStatus" class="visually-hidden" role="status" aria-live="polite">
+      {{ isListening ? 'Microphone on. Listening for your voice.' : 'Microphone off.' }}
+    </p>
+
     <img src="assets/images/amica.png" class="amica-avatar" alt="Amica avatar">
+
+    <!-- Mic toggle: action-focused labels -->
     <ion-button
       class="voice-btn-overlay"
       [class.listening]="isListening"
       shape="round"
-      (click)="toggleVoiceChat()">
-      <ion-icon slot="icon-only" name="mic-outline"></ion-icon>
+      (click)="toggleVoiceChat()"
+      [attr.aria-pressed]="isListening ? 'true' : 'false'"
+      aria-controls="voiceStatus"
+      [attr.aria-label]="isListening ? 'Turn microphone off' : 'Turn microphone on'"
+      [title]="isListening ? 'Turn microphone off' : 'Turn microphone on'">
+      <ion-icon slot="icon-only" name="mic-outline" aria-hidden="true"></ion-icon>
     </ion-button>
+
+    <!-- Exit voice mode -->
     <ion-button
       class="close-voice-btn"
       shape="round"
       fill="clear"
-      (click)="exitVoiceMode()">
-      <ion-icon slot="icon-only" name="close-outline"></ion-icon>
+      (click)="exitVoiceMode()"
+      aria-label="Exit voice mode"
+      title="Exit voice mode">
+      <ion-icon slot="icon-only" name="close-outline" aria-hidden="true"></ion-icon>
     </ion-button>
   </div>
 </ion-content>

@@ -2,22 +2,22 @@ import { CommonModule } from '@angular/common';
 import {
   Component,
   Input,
-  OnInit,
   OnChanges,
+  OnInit,
   SimpleChanges,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { IonContent, IonIcon } from '@ionic/angular/standalone';
-import { ConfigService } from 'src/app/services/config.service';
+import { IonButton, IonContent, IonIcon } from '@ionic/angular/standalone';
 import { ArgumentConfig } from 'src/app/models/launch_main/argument-config.model';
 import { ModelOutput } from 'src/app/models/launch_main/model-output.model';
+import { ConfigService } from 'src/app/services/config.service';
 
 @Component({
   selector: 'app-essay-analysis',
   templateUrl: './essay-analysis.component.html',
   styleUrls: ['./essay-analysis.component.scss'],
   standalone: true,
-  imports: [CommonModule, FormsModule, IonContent, IonIcon],
+  imports: [CommonModule, FormsModule, IonContent, IonIcon, IonButton],
 })
 export class EssayAnalysisComponent implements OnInit, OnChanges {
   @Input() modelOutput!: ModelOutput; // Input data containing argument IDs, texts, types, and effectiveness scores

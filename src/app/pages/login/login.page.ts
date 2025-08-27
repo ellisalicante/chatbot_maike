@@ -68,9 +68,7 @@ export class LoginPage {
    */
   checkPassword(password: string): void {
     const regex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/;
-    this.passwordError = regex.test(password)
-      ? ''
-      : 'Password must be at least 8 characters, include uppercase, lowercase, number, and special character.';
+    this.passwordError = regex.test(password) ? '' : 'Your password must be at least 8 characters long and include an uppercase letter, a lowercase letter, a number, and a special character.';
   }
 
   /**

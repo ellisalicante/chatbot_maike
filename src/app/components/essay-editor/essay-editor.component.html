@@ -1,4 +1,4 @@
-<ion-content class="essay-editor-content">
+<ion-content class="essay-editor-content" role="main" aria-label="Essay editor">
   <!-- Full-height textarea displaying the essay content -->
   <ion-item lines="none" class="full-item">
     <ion-textarea
@@ -6,7 +6,10 @@
       [(ngModel)]="essayContent"
       (ngModelChange)="essayContentChange.emit($event)"
       placeholder="Write your essay..."
-      autoGrow="true">
+      aria-label="Essay text input"
+      autoGrow="true"
+      inputmode="text"
+      enterkeyhint="send">
     </ion-textarea>
   </ion-item>
 
@@ -15,9 +18,12 @@
     <ion-button
       class="send-btn"
       [disabled]="!essayContent"
+      [attr.aria-disabled]="!essayContent ? 'true' : 'false'"
+      aria-label="Submit essay"
       (click)="submitEssay()"
-      shape="round">
-      <ion-icon slot="icon-only" name="send-outline"></ion-icon>
+      shape="round"
+      [title]="!essayContent ? 'Enter text to enable submit' : 'Submit essay'">
+      <ion-icon slot="icon-only" name="send-outline" aria-hidden="true"></ion-icon>
     </ion-button>
   </div>
 </ion-content>

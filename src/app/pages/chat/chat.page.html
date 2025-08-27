@@ -1,29 +1,53 @@
 <ion-app class="chat-app">
+  <!-- Skip link for keyboard users -->
+  <a href="#main-content" class="visually-hidden-focusable" title="Skip to main content">
+    Skip to main content
+  </a>
+
   <ion-loading
     [isOpen]="showLoader"
     [message]="loaderMessage"
-    backdropDismiss="false">
+    backdropDismiss="false"
+    [attr.aria-live]="'assertive'"
+    [attr.aria-label]="'Loading content'">
   </ion-loading>
   
   <!-- Desktop view: split-pane layout for wide screens -->
   <ng-container *ngIf="isDesktop; else mobileTemplate">
-    <ion-split-pane when="(min-width: 769px)" [disabled]="menuCollapsed" contentId="main-content" class="desktop-split-pane">
+    <ion-split-pane
+      when="(min-width: 769px)"
+      [disabled]="menuCollapsed"
+      contentId="main-content"
+      class="desktop-split-pane"
+      role="region"
+      [attr.aria-label]="'Desktop split view'">
       <ng-container *ngTemplateOutlet="commonContent"></ng-container>
     </ion-split-pane>
   </ng-container>
 
   <!-- Mobile view: tab-based navigation for narrow screens -->
   <ng-template #mobileTemplate>
-    <ion-tabs class="chat-tabs">
+    <ion-tabs class="chat-tabs" role="tablist" [attr.aria-label]="'Primary navigation'">
       <ion-tab-bar slot="bottom" class="tabs-bar">
         <!-- Chat tab -->
-        <ion-tab-button [selected]="selectedTab === 'chat'" (click)="selectedTab = 'chat'">
-          <ion-icon name="chatbubble-outline"></ion-icon>
+        <ion-tab-button
+          [selected]="selectedTab === 'chat'"
+          (click)="selectedTab = 'chat'"
+          [attr.aria-label]="'Open chat'"
+          [attr.aria-selected]="selectedTab === 'chat' ? 'true' : 'false'"
+          title="Open chat">
+          <ion-icon name="chatbubble-outline" [attr.aria-hidden]="'true'"></ion-icon>
           <ion-label>Chat</ion-label>
         </ion-tab-button>
         <!-- Essay tab, only enabled after submitting an essay -->
-        <ion-tab-button [disabled]="!showChat" [selected]="selectedTab === 'editor'" (click)="selectedTab = 'editor'">
-          <ion-icon name="create-outline"></ion-icon>
+        <ion-tab-button
+          [disabled]="!showChat"
+          [selected]="selectedTab === 'editor'"
+          (click)="selectedTab = 'editor'"
+          [attr.aria-label]="'Open essay editor'"
+          [attr.aria-selected]="selectedTab === 'editor' ? 'true' : 'false'"
+          [attr.title]="showChat ? 'Open essay editor' : 'Essay editor disabled until an essay is created'">
+          <ion-icon name="create-outline" [attr.aria-hidden]="'true'"></ion-icon>
           <ion-label>Essay</ion-label>
         </ion-tab-button>
       </ion-tab-bar>
@@ -34,47 +58,72 @@
   <!-- Common content template: shared between desktop and mobile -->
   <ng-template #commonContent>
     <!-- Side menu with essay list -->
-    <ion-menu contentId="main-content" menuId="main-menu" side="start" [disabled]="menuCollapsed" class="side-menu">
+    <ion-menu
+      contentId="main-content"
+      menuId="main-menu"
+      side="start"
+      [disabled]="menuCollapsed"
+      class="side-menu"
+      role="navigation"
+      [attr.aria-label]="'Essay list menu'">
       <ion-header class="menu-header">
         <ion-toolbar>
           <ion-buttons slot="start">
             <!-- Close menu button -->
             <ion-menu-toggle menu="main-menu" autoHide="false" *ngIf="!menuCollapsed">
-              <ion-button (click)="toggleMenu()">
-                <ion-icon slot="icon-only" name="close-outline" color="light"></ion-icon>
+              <ion-button
+                (click)="toggleMenu()"
+                [attr.aria-label]="'Close menu'"
+                [attr.title]="'Close menu'">
+                <ion-icon slot="icon-only" name="close-outline" color="light" [attr.aria-hidden]="'true'"></ion-icon>
               </ion-button>
             </ion-menu-toggle>
           </ion-buttons>
           <ion-buttons slot="end">
             <!-- View versions button -->
-            <ion-button [disabled]="!currentEssayId" (click)="openVersionHistory()">
-              <ion-icon slot="icon-only" name="eye-outline" color="light"></ion-icon>
+            <ion-button
+              [disabled]="!currentEssayId"
+              (click)="openVersionHistory()"
+              [attr.aria-label]="'View version history'"
+              [attr.title]="currentEssayId ? 'View version history' : 'Version history unavailable'">
+              <ion-icon slot="icon-only" name="eye-outline" color="light" [attr.aria-hidden]="'true'"></ion-icon>
             </ion-button>
             <!-- New essay button, disabled until current essay is submitted -->
-            <ion-button [disabled]="!currentEssayId" (click)="newChat()">
-              <ion-icon slot="icon-only" name="add-circle-outline" color="light"></ion-icon>
+            <ion-button
+              [disabled]="!currentEssayId"
+              (click)="newChat()"
+              [attr.aria-label]="'Create new essay'"
+              [attr.title]="currentEssayId ? 'Create new essay' : 'Create disabled until the current essay is submitted'">
+              <ion-icon slot="icon-only" name="add-circle-outline" color="light" [attr.aria-hidden]="'true'"></ion-icon>
             </ion-button>
           </ion-buttons>
         </ion-toolbar>
       </ion-header>
       <ion-content class="menu-content ion-padding">
         <!-- List of user essays -->
-        <ion-list class="menu-list">
+        <ion-list class="menu-list" role="list" [attr.aria-label]="'Your essays'">
           <ion-item 
-          *ngFor="let essay of userEssays"
-          button
-          class="menu-item"
-          [class.selected]="essay.id === currentEssayId"
-          (click)="selectEssay(essay)">
+            *ngFor="let essay of userEssays"
+            button
+            class="menu-item"
+            [class.selected]="essay.id === currentEssayId"
+            (click)="selectEssay(essay)"
+            role="listitem"
+            [attr.aria-selected]="essay.id === currentEssayId ? 'true' : 'false'"
+            [attr.title]="'Open ' + (essay.title || 'untitled essay')">
             <ion-label class="menu-title">
               {{ essay.title }}
             </ion-label>
-            <!-- Trash icon: hidden by default, shown on hover -->
-            <ion-icon
-              name="trash-outline"
-              class="delete-icon"
-              (click)="onDeleteEssay(essay); $event.stopPropagation()">
-            </ion-icon>
+            <!-- Delete as accessible button (was an icon only) -->
+            <ion-button
+              fill="clear"
+              class="delete-button"
+              [class.always-visible]="!isDesktop"
+              (click)="onDeleteEssay(essay); $event.stopPropagation()"
+              [attr.aria-label]="'Delete essay ' + (essay.title || '')"
+              [attr.title]="'Delete ' + (essay.title || 'this essay')">
+              <ion-icon name="trash-outline" [attr.aria-hidden]="'true'"></ion-icon>
+            </ion-button>
           </ion-item>
         </ion-list>
       </ion-content>
@@ -83,12 +132,15 @@
     <!-- Main container for header + content -->
     <div class="main-container ion-page" id="main-content">
       <!-- Unified header: shows toggle when menuCollapsed, hides when open -->
-      <ion-header *ngIf="!isLoading" class="main-header">
+      <ion-header *ngIf="!isLoading" class="main-header" role="banner">
         <ion-toolbar class="main-toolbar">
           <ion-buttons slot="start">
             <ion-menu-toggle menu="main-menu" autoHide="false" *ngIf="menuCollapsed">
-              <ion-button (click)="toggleMenu()">
-                <ion-icon slot="icon-only" name="menu-outline" color="dark"></ion-icon>
+              <ion-button
+                (click)="toggleMenu()"
+                [attr.aria-label]="'Open menu'"
+                [attr.title]="'Open menu'">
+                <ion-icon slot="icon-only" name="menu-outline" color="dark" [attr.aria-hidden]="'true'"></ion-icon>
               </ion-button>
             </ion-menu-toggle>
           </ion-buttons>
@@ -100,21 +152,41 @@
 
           <ion-buttons slot="end">
             <!-- Profile popover trigger -->
-            <ion-button fill="clear" (click)="presentPopover($event)">
-              <ion-img [src]="userProfile?.photoUrl || 'assets/images/avatar.png'" class="header-image"></ion-img>
+            <ion-button
+              fill="clear"
+              (click)="presentPopover($event)"
+              [attr.aria-haspopup]="'menu'"
+              [attr.aria-controls]="'profile-popover'"
+              [attr.aria-label]="'Open profile menu'"
+              [attr.title]="'Open profile menu'">
+              <ion-img
+                [src]="userProfile?.photoUrl || 'assets/images/avatar.png'"
+                class="header-image"
+                [attr.alt]="'User profile picture'">
+              </ion-img>
             </ion-button>
               <!-- Popover with profile info and logout -->
-              <ion-popover [event]="popoverEvent" [isOpen]="isPopoverOpen" (didDismiss)="isPopoverOpen = false">
+              <ion-popover
+                [event]="popoverEvent"
+                [isOpen]="isPopoverOpen"
+                (didDismiss)="isPopoverOpen = false"
+                id="profile-popover"
+                role="dialog"
+                [attr.aria-label]="'Profile options'">
                 <ng-template>
-                  <ion-list>
+                  <ion-list [attr.aria-label]="'Profile actions'">
                     <ion-item lines="none">
                       <ion-label>
                         <h2 *ngIf="userProfile?.displayName">{{ userProfile?.displayName }}</h2>
                         <p>{{ userProfile?.email }}</p>
                       </ion-label>
                     </ion-item>
-                    <ion-item button (click)="logout(); isPopoverOpen = false">
-                      <ion-icon slot="start" name="log-out-outline"></ion-icon>
+                    <ion-item
+                      button
+                      (click)="logout(); isPopoverOpen = false"
+                      [attr.aria-label]="'Log out'"
+                      title="Log out">
+                      <ion-icon slot="start" name="log-out-outline" [attr.aria-hidden]="'true'"></ion-icon>
                       Log Out
                     </ion-item>
                   </ion-list>
@@ -125,11 +197,15 @@
       </ion-header>
 
       <!-- Main content area -->
-      <ion-content class="main-content ion-padding">
+      <ion-content
+        class="main-content ion-padding"
+        role="main"
+        [attr.aria-label]="'Main content'"
+        [attr.aria-busy]="isLoading ? 'true' : null">
         <!-- Global loading spinner -->
         <ng-container *ngIf="isLoading; else contentLoaded">
-          <div class="loading-container">
-            <ion-spinner></ion-spinner>
+          <div class="loading-container" role="status" [attr.aria-live]="'polite'" [attr.aria-label]="'Loading'">
+            <ion-spinner [attr.aria-hidden]="'true'"></ion-spinner>
           </div>
         </ng-container>
 
@@ -137,41 +213,60 @@
         <ng-template #contentLoaded>
           <!-- Show essay input when no essay is selected -->
           <ng-container *ngIf="!currentEssayId && !loadingEssay; else chatLayout">
-            <app-essay-input (essaySubmit)="onCreateEssay($event)"></app-essay-input>
+            <app-essay-input
+              (essaySubmit)="onCreateEssay($event)"
+              aria-label="Essay input form">
+            </app-essay-input>
           </ng-container>
 
           <!-- Layout when an essay is selected -->
           <ng-template #chatLayout>
             <!-- Desktop split view: analysis/editor on left, chat on right -->
             <ng-container *ngIf="isDesktop; else mobileContent">
-              <div class="desktop-split">
+              <div class="desktop-split" role="region" [attr.aria-label]="'Desktop split content'">
                 <!-- Left pane: analysis / editor segment -->
-                <div class="left-pane">
-                  <ion-segment [(ngModel)]="selectedEssaySegment">
+                <div class="left-pane" role="region" [attr.aria-label]="'Analysis and editor'">
+                  <ion-segment
+                    [(ngModel)]="selectedEssaySegment"
+                    [attr.aria-label]="'Select view'"
+                    role="tablist">
                     <ion-segment-button
-                    [disabled]="!analysisResult"
-                    value="analysis">
+                      [disabled]="!analysisResult"
+                      value="analysis"
+                      role="tab"
+                      id="tab-analysis"
+                      [attr.aria-controls]="'panel-analysis'"
+                      [attr.aria-selected]="selectedEssaySegment === 'analysis' ? 'true' : 'false'"
+                      [attr.title]="analysisResult ? 'Show analysis' : 'Analysis unavailable'">
                       <ion-label>Analysis</ion-label>
                     </ion-segment-button>
-                    <ion-segment-button value="editor">
+                    <ion-segment-button
+                      value="editor"
+                      role="tab"
+                      id="tab-editor"
+                      [attr.aria-controls]="'panel-editor'"
+                      [attr.aria-selected]="selectedEssaySegment === 'editor' ? 'true' : 'false'"
+                      title="Show editor">
                       <ion-label>Editor</ion-label>
                     </ion-segment-button>
                   </ion-segment>
                   <ng-container [ngSwitch]="selectedEssaySegment">
                     <ng-container *ngSwitchCase="'analysis'">
-                      <div class="segment-content-wrapper">
+                      <div class="segment-content-wrapper" id="panel-analysis" role="tabpanel" aria-labelledby="tab-analysis">
                         <app-essay-analysis
                           *ngIf="analysisResult" 
-                          [modelOutput]="analysisResult">
+                          [modelOutput]="analysisResult"
+                          aria-label="Essay analysis">
                         </app-essay-analysis>
                       </div>
                     </ng-container>
                     <ng-container *ngSwitchCase="'editor'">
-                      <div class="segment-content-wrapper">
+                      <div class="segment-content-wrapper" id="panel-editor" role="tabpanel" aria-labelledby="tab-editor">
                         <!-- Editor component with essay content -->
                         <app-essay-editor
                           [(essayContent)]="draftEssayContent"
-                          (essaySubmit)="onEssaySubmit($event)">
+                          (essaySubmit)="onEssaySubmit($event)"
+                          aria-label="Essay editor">
                         </app-essay-editor>
                       </div>
                     </ng-container>
@@ -179,12 +274,13 @@
                 </div>
 
                 <!-- Right pane: chat content -->
-                <div class="right-pane">
+                <div class="right-pane" role="region" [attr.aria-label]="'Chat content'">
                   <div class="chat-content-wrapper">
                     <app-chat-content
                       [messages]="messages"
                       [selectedEssayId]="currentEssayId"
-                      (sendMessageEvent)="onSendChatMessage($event)">
+                      (sendMessageEvent)="onSendChatMessage($event)"
+                      aria-label="Chat thread">
                     </app-chat-content>
                   </div>
                 </div>
@@ -193,41 +289,58 @@
 
             <!-- Mobile content: switch between chat and editor segments -->
             <ng-template #mobileContent>
-              <div class="mobile-content">
+              <div class="mobile-content" role="region" [attr.aria-label]="'Mobile content'">
                 <ng-container [ngSwitch]="selectedTab">
                   <ng-container *ngSwitchCase="'chat'">
                     <app-chat-content
                       [messages]="messages"
                       [selectedEssayId]="currentEssayId"
-                      (sendMessageEvent)="onSendChatMessage($event)">
+                      (sendMessageEvent)="onSendChatMessage($event)"
+                      aria-label="Chat thread">
                     </app-chat-content>
                   </ng-container>
                   <ng-container *ngSwitchCase="'editor'">
                     <!-- Nested segment for analysis/editor on mobile -->
-                    <ion-segment [(ngModel)]="selectedEssaySegment">
+                    <ion-segment
+                      [(ngModel)]="selectedEssaySegment"
+                      [attr.aria-label]="'Select view'"
+                      role="tablist">
                       <ion-segment-button 
-                      [disabled]="!analysisResult"
-                      value="analysis">
+                        [disabled]="!analysisResult"
+                        value="analysis"
+                        role="tab"
+                        id="m-tab-analysis"
+                        [attr.aria-controls]="'m-panel-analysis'"
+                        [attr.aria-selected]="selectedEssaySegment === 'analysis' ? 'true' : 'false'"
+                        [attr.title]="analysisResult ? 'Show analysis' : 'Analysis unavailable'">
                         <ion-label>Analysis</ion-label>
                       </ion-segment-button>
-                      <ion-segment-button value="editor">
+                      <ion-segment-button
+                        value="editor"
+                        role="tab"
+                        id="m-tab-editor"
+                        [attr.aria-controls]="'m-panel-editor'"
+                        [attr.aria-selected]="selectedEssaySegment === 'editor' ? 'true' : 'false'"
+                        title="Show editor">
                         <ion-label>Editor</ion-label>
                       </ion-segment-button>
                     </ion-segment>
                     <ng-container [ngSwitch]="selectedEssaySegment">
                       <ng-container *ngSwitchCase="'analysis'">
-                        <div class="segment-content-wrapper">
+                        <div class="segment-content-wrapper" id="m-panel-analysis" role="tabpanel" aria-labelledby="m-tab-analysis">
                           <app-essay-analysis
                             *ngIf="analysisResult" 
-                            [modelOutput]="analysisResult">
+                            [modelOutput]="analysisResult"
+                            aria-label="Essay analysis">
                           </app-essay-analysis>
                         </div>
                       </ng-container>
                       <ng-container *ngSwitchCase="'editor'">
-                        <div class="segment-content-wrapper">
+                        <div class="segment-content-wrapper" id="m-panel-editor" role="tabpanel" aria-labelledby="m-tab-editor">
                           <app-essay-editor
                             [(essayContent)]="draftEssayContent"
-                            (essaySubmit)="onEssaySubmit($event)">
+                            (essaySubmit)="onEssaySubmit($event)"
+                            aria-label="Essay editor">
                           </app-essay-editor>
                         </div>
                       </ng-container>

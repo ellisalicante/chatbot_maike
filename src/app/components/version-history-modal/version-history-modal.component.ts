@@ -1,4 +1,4 @@
-import { Component, Input, inject } from '@angular/core';
+import { Component, Input, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   IonButtons,
@@ -36,12 +36,19 @@ import { EssayVersion } from '../../interfaces/essay-version.model';
   templateUrl: './version-history-modal.component.html',
   styleUrls: ['./version-history-modal.component.scss']
 })
-export class VersionHistoryModalComponent {
+export class VersionHistoryModalComponent implements OnInit {
   @Input() versions: EssayVersion[] = [];    // Input list of essay versions
   selectedVersion: EssayVersion | null = null;
 
   private modalCtrl = inject(ModalController);
   private toastCtrl = inject(ToastController);
+
+  ngOnInit(): void {
+    // Select first version by default if available
+    if (this.versions && this.versions.length > 0) {
+      this.selectedVersion = this.versions[0];
+    }
+  }
 
   // Dismiss the modal dialog
   dismiss(): void {

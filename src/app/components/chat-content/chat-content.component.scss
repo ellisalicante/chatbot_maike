@@ -8,11 +8,11 @@
 }
 
 .chat-content {
+  --keyboard-offset: 0 !important;
   display: flex;
   flex-direction: column;
   height: 100%;
   width: 100%;
-  --keyboard-offset: 0 !important;
 
   ion-content::part(scroll) {
     padding: 0 !important;
@@ -63,10 +63,10 @@
 
             &.collapsed {
               display: -webkit-box;
-              -webkit-box-orient: vertical;
-              -webkit-line-clamp: 5;
               line-clamp: 5;
               overflow: hidden;
+              -webkit-box-orient: vertical;
+              -webkit-line-clamp: 5;
             }
           }
 

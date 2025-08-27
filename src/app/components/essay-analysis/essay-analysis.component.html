@@ -1,9 +1,14 @@
-<ion-content *ngIf="config" class="essay-analysis-content">
+<ion-content *ngIf="config" class="essay-analysis-content" role="main" aria-labelledby="analysisHeading">
   <div class="analysis-container">
+
+    <!-- Hidden heading for SR -->
+    <h2 id="analysisHeading" class="visually-hidden">Essay analysis</h2>
 
     <!-- Full text display with argument highlights -->
     <div class="full-item">
-      <div class="full-textarea">
+      <!-- Live region so SR announce highlights as they appear -->
+      <div class="full-textarea" role="region" aria-live="polite" aria-atomic="false" aria-relevant="additions text"
+           aria-label="Essay text with highlighted arguments">
         <ng-container *ngFor="let idx of indices">
           <span
             class="arg"
@@ -12,7 +17,7 @@
             [ngStyle]="
               selectedTypeFilters.includes(getType(idx))
                 ? { 'background-color': config.arg_type[getType(idx)].color }
-                : {}"><!-- Apply background if type is selected -->
+                : {}">
             <!-- Show quality badge only if quality is selected -->
             <span
               *ngIf="selectedQualityFilters.includes(getQuality(idx))"
@@ -20,7 +25,8 @@
               [ngStyle]="{
                 'border': '2px solid ' + config.arg_eff[getEffKey(idx)].color,
                 'color': config.arg_eff[getEffKey(idx)].color
-              }">
+              }"
+              [attr.aria-label]="'Quality ' + config.arg_eff[getEffKey(idx)].label">
               {{ getQuality(idx).charAt(0).toUpperCase() }}
             </span>
             {{ getContent(idx) }}<!-- Display argument text -->
@@ -30,29 +36,51 @@
     </div>
 
     <!-- Legend section with filters and clear button -->
-    <div class="legend">
+    <div class="legend" role="region" aria-labelledby="legendHeading">
+      <h3 id="legendHeading" class="visually-hidden">Filters legend</h3>
+
       <!-- Clear all filters action -->
-      <ion-icon
-        name="close-circle-outline"
-        class="clear-icon"
-        (click)="clearFilters()"
-        title="Clear Filters">
-      </ion-icon>
+      <ion-button
+        fill="clear"
+        class="clear-btn"
+        (click)="clearFilters()
+        "
+        aria-label="Clear all filters"
+        title="Clear all filters">
+        <ion-icon name="close-circle-outline" aria-hidden="true"></ion-icon>
+      </ion-button>
 
       <div class="legend-filters">
 
         <!-- Type filters -->
-        <div class="legend-section types">
-          <strong (click)="selectAllTypes()" style="cursor: pointer;">Types:</strong>
+        <div class="legend-section types" role="group" aria-labelledby="typesHeading">
+          <strong
+            id="typesHeading"
+            role="button"
+            tabindex="0"
+            (click)="selectAllTypes()"
+            (keydown.enter)="selectAllTypes()"
+            (keydown.space)="selectAllTypes()"
+            aria-label="Types — select all"
+            title="Select all types">
+            Type:
+          </strong>
           <ng-container *ngFor="let typeKey of typeKeys">
             <span
               class="legend-item"
+              role="button"
+              tabindex="0"
               (click)="toggleTypeFilter(typeKey)"
-              [class.active-filter]="isTypeSelected(typeKey)">
+              (keydown.enter)="toggleTypeFilter(typeKey)"
+              (keydown.space)="toggleTypeFilter(typeKey)"
+              [class.active-filter]="isTypeSelected(typeKey)"
+              [attr.aria-pressed]="isTypeSelected(typeKey) ? 'true' : 'false'"
+              [attr.aria-label]="'Filter by type ' + (typeKey | titlecase)"
+              [title]="(isTypeSelected(typeKey) ? 'Remove type: ' : 'Add type: ') + (typeKey | titlecase)">
               <span
                 class="legend-color"
                 [ngStyle]="{ 'background-color': config.arg_type[typeKey].color }"
-                [attr.aria-label]="typeKey | titlecase">
+                aria-hidden="true">
               </span>
               {{ typeKey | titlecase }}
             </span>
@@ -60,27 +88,43 @@
         </div>
 
         <!-- Quality filters -->
-        <div class="legend-section quality">
-          <strong (click)="selectAllQualities()" style="cursor: pointer;">Quality:</strong>
+        <div class="legend-section quality" role="group" aria-labelledby="qualityHeading">
+          <strong
+            id="qualityHeading"
+            role="button"
+            tabindex="0"
+            (click)="selectAllQualities()"
+            (keydown.enter)="selectAllQualities()"
+            (keydown.space)="selectAllQualities()"
+            aria-label="Quality — select all"
+            title="Select all qualities">
+            Quality:
+          </strong>
           <ng-container *ngFor="let effKey of effKeys">
             <span
               class="legend-item"
+              role="button"
+              tabindex="0"
               (click)="toggleQualityFilter(config.arg_eff[effKey].label.toLowerCase())"
-              [class.active-filter]="isQualitySelected(config.arg_eff[effKey].label.toLowerCase())">
+              (keydown.enter)="toggleQualityFilter(config.arg_eff[effKey].label.toLowerCase())"
+              (keydown.space)="toggleQualityFilter(config.arg_eff[effKey].label.toLowerCase())"
+              [class.active-filter]="isQualitySelected(config.arg_eff[effKey].label.toLowerCase())"
+              [attr.aria-pressed]="isQualitySelected(config.arg_eff[effKey].label.toLowerCase()) ? 'true' : 'false'"
+              [attr.aria-label]="'Filter by quality ' + (config.arg_eff[effKey].label | titlecase)"
+              [title]="(isQualitySelected(config.arg_eff[effKey].label.toLowerCase()) ? 'Remove quality: ' : 'Add quality: ') + (config.arg_eff[effKey].label | titlecase)">
               <span
                 class="quality-label"
                 [ngStyle]="{
                   'border': '2px solid ' + config.arg_eff[effKey].color,
                   'color': config.arg_eff[effKey].color
                 }"
-                [attr.aria-label]="config.arg_eff[effKey].label">
+                aria-hidden="true">
                 {{ config.arg_eff[effKey].label.charAt(0).toUpperCase() }}
               </span>
               {{ config.arg_eff[effKey].label | titlecase }}
             </span>
           </ng-container>
         </div>
-
       </div>
     </div>
   </div>

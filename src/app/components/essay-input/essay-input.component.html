@@ -1,37 +1,64 @@
-<ion-content class="essay-content">
+<ion-content class="essay-content" role="main" aria-labelledby="essayFormHeading">
   <div class="center-wrapper">
     <div class="essay-container">
       <!-- Header section -->
       <div class="essay-header">
-        <h3>Please enter your essay details</h3>
+        <h3 id="essayFormHeading">Please enter your essay details</h3>
       </div>
+
       <!-- Form section -->
-      <ion-item class="essay-item">
+      <ion-item class="essay-item" role="form" aria-describedby="essayFormHelp">
+        <span id="essayFormHelp" class="visually-hidden">
+          Provide a title and the essay content. The submit button activates when both fields have text.
+        </span>
+
         <div class="essay-input-wrapper">
-          <!-- Essay title textarea with floating label behavior -->
-          <ion-textarea 
+          <!-- Accessible label for essay title -->
+          <span id="essayTitleLabel" class="visually-hidden">Essay title</span>
+          <ion-textarea
+            id="essayTitle"
             class="essay-title"
             placeholder="Enter your essay title..."
             [(ngModel)]="essayTitle"
-            autoGrow="true">
+            autoGrow="true"
+            inputmode="text"
+            enterkeyhint="next"
+            autocomplete="off"
+            aria-labelledby="essayTitleLabel"
+            [attr.aria-required]="'true'"
+            [attr.aria-invalid]="!essayTitle ? 'true' : 'false'">
           </ion-textarea>
+
           <!-- Divider between title and content -->
-          <hr class="divider">
-          <!-- Essay content textarea -->
-          <ion-textarea 
+          <hr class="divider" aria-hidden="true">
+
+          <!-- Accessible label for essay content -->
+          <span id="essayContentLabel" class="visually-hidden">Essay content</span>
+          <ion-textarea
+            id="essayContent"
             class="essay-textarea"
             placeholder="Start writing your essay..."
             [(ngModel)]="essayContent"
-            autoGrow="true">
+            autoGrow="true"
+            inputmode="text"
+            enterkeyhint="send"
+            autocomplete="off"
+            aria-labelledby="essayContentLabel"
+            [attr.aria-required]="'true'"
+            [attr.aria-invalid]="!essayContent ? 'true' : 'false'">
           </ion-textarea>
         </div>
-        <!-- Send button -->
-        <ion-button 
+
+        <!-- Submit button with accessible state and tooltip -->
+        <ion-button
           class="send-btn"
           [disabled]="!essayTitle || !essayContent"
+          [attr.aria-disabled]="(!essayTitle || !essayContent) ? 'true' : 'false'"
+          aria-label="Submit essay"
+          [title]="(!essayTitle || !essayContent) ? 'Enter title and content to enable submit' : 'Submit essay'"
           (click)="submitEssay()"
           shape="round">
-          <ion-icon slot="icon-only" name="send-outline"></ion-icon>
+          <ion-icon slot="icon-only" name="send-outline" aria-hidden="true"></ion-icon>
         </ion-button>
       </ion-item>
     </div>

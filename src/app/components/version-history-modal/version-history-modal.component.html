@@ -1,23 +1,41 @@
-<ion-header>
+<ion-header role="banner">
   <ion-toolbar>
-    <ion-title>Version history</ion-title>
+    <ion-title id="versionHistoryTitle">Version history</ion-title>
     <ion-buttons slot="end">
       <!-- Dismiss modal -->
-      <ion-button fill="clear" (click)="dismiss()">
-        <ion-icon slot="icon-only" name="close-outline"></ion-icon>
+      <ion-button
+        fill="clear"
+        (click)="dismiss()"
+        aria-label="Close dialog"
+        title="Close">
+        <ion-icon slot="icon-only" name="close-outline" aria-hidden="true"></ion-icon>
       </ion-button>
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="version-modal-content">
-  <!-- List of versions or show fallback -->
-  <ion-list *ngIf="versions?.length; else noVersions">
+<ion-content
+  class="version-modal-content"
+  role="region"
+  aria-labelledby="versionHistoryTitle"
+  aria-describedby="versionHistoryDesc">
+  <!-- Hidden helper text for SR -->
+  <p id="versionHistoryDesc" class="visually-hidden">
+    Select a version from the list to view its content. Use the copy button to copy the selected version.
+  </p>
+
+  <!-- Versions list -->
+  <ion-list
+    role="listbox"
+    aria-label="Available versions">
     <ion-item
       *ngFor="let version of versions"
+      button
+      role="option"
       (click)="selectVersion(version)"
+      [attr.aria-selected]="version === selectedVersion ? 'true' : 'false'"
       [class.selected]="version === selectedVersion"
-    >
+      [attr.aria-label]="(version.createdAt.toDate() | date: 'medium') + ': ' + ((version.content || '') | slice:0:50) + ((version?.content?.length || 0) > 50 ? '…' : '')">
       <ion-label>
         <h3>{{ version.createdAt.toDate() | date: 'short' }}</h3>
         <p>
@@ -28,29 +46,24 @@
     </ion-item>
   </ion-list>
 
-  <ng-template #noVersions>
-    <p class="no-versions">No versions available.</p>
-  </ng-template>
-
-  <!-- Detail panel for selected version -->
-  <div class="version-detail">
-    <!-- Copy button, disabled when no version is selected -->
-    <ion-icon
-      name="copy-outline"
-      class="copy-icon"
-      [class.disabled]="!selectedVersion"
+  <!-- Detail panel -->
+  <div
+    class="version-detail"
+    role="region"
+    aria-live="polite"
+    aria-label="Selected version content">
+    <!-- Copy button -->
+    <ion-button
+      fill="clear"
+      class="copy-btn"
       (click)="copyToClipboard()"
-    ></ion-icon>
+      title="Copy version content"
+      aria-label="Copy version content">
+      <ion-icon name="copy-outline" aria-hidden="true"></ion-icon>
+    </ion-button>
 
     <div class="version-text">
-      <ng-container *ngIf="selectedVersion; else placeholder">
-        {{ selectedVersion.content }}
-      </ng-container>
-      <ng-template #placeholder>
-        <p class="placeholder">
-          Select a version to view its content here.
-        </p>
-      </ng-template>
+      {{ selectedVersion?.content }}
     </div>
   </div>
 </ion-content>

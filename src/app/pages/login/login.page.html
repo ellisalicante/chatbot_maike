@@ -1,26 +1,48 @@
-<ion-content class="login-content ion-padding">
-  <div class="container">
-    <!-- Logo -->
+<ion-content class="login-content ion-padding" role="main" [attr.aria-labelledby]="'login-title'">
+  <div class="container" role="form" [attr.aria-describedby]="'login-instructions'">
+    <!-- App logo -->
     <img src="assets/images/maike_letters.png" alt="Maike Letters" class="logo">
+
+    <!-- Page title -->
+    <h1 id="login-title" class="visually-hidden">Log in to your account</h1>
+
+    <!-- Brief instructions (associated to the form via aria-describedby) -->
+    <p id="login-instructions" class="visually-hidden">
+      Enter your email and password to log in. Required fields are marked.
+    </p>
+
     <!-- Login form -->
     <div class="form">
-      <ion-list class="login-list">
-        <!-- Email Input -->
+      <ion-list class="login-list" [attr.aria-label]="'Login fields'">
+        <!-- Email input -->
         <ion-item class="login-item">
           <ion-input
             class="login-input"
             [(ngModel)]="email"
             type="email"
+            inputmode="email"
             fill="solid"
             label="Email"
             labelPlacement="floating"
+            [attr.autocomplete]="'email'"
+            [attr.aria-required]="'true'"
+            [attr.aria-invalid]="emailError ? 'true' : 'false'"
+            [attr.aria-describedby]="emailError ? 'email-error' : null"
             (ngModelChange)="checkEmail($event)"
             (keydown.enter)="loginWithEmail()">
           </ion-input>
         </ion-item>
-        <!-- Display email validation error -->
-        <div *ngIf="emailError" class="error-message">{{ emailError }}</div>
-        <!-- Password Input with toggle button -->
+
+        <!-- Email validation error -->
+        <p *ngIf="emailError"
+           id="email-error"
+           class="error-message"
+           role="alert"
+           [attr.aria-live]="'polite'">
+          {{ emailError }}
+        </p>
+
+        <!-- Password input + accessible toggle -->
         <ion-item class="login-item">
           <ion-input
             class="login-input"
@@ -29,41 +51,93 @@
             fill="solid"
             label="Password"
             labelPlacement="floating"
+            [attr.autocomplete]="'current-password'"
+            [attr.aria-required]="'true'"
+            [attr.aria-invalid]="passwordError ? 'true' : 'false'"
+            [attr.aria-describedby]="passwordError ? 'password-error' : null"
             (ngModelChange)="checkPassword($event)"
             (keydown.enter)="loginWithEmail()">
           </ion-input>
-          <!-- Toggle password visibility icon -->
-          <ion-icon
-            slot="end"
-            [name]="showPassword ? 'eye-off-outline' : 'eye-outline'"
-            (click)="toggleShowPassword()">
-          </ion-icon>
+
+          <!-- Password visibility toggle button -->
+          <ion-button
+            class="toggle-password-btn"
+            fill="clear"
+            size="small"
+            (click)="toggleShowPassword()"
+            [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+            [attr.title]="showPassword ? 'Hide password' : 'Show password'"
+            [attr.aria-pressed]="showPassword ? 'true' : 'false'">
+            <ion-icon
+              [name]="showPassword ? 'eye-off-outline' : 'eye-outline'"
+              [attr.aria-hidden]="'true'">
+            </ion-icon>
+          </ion-button>
         </ion-item>
-        <!-- Display password validation error -->
-        <div *ngIf="passwordError" class="error-message">{{ passwordError }}</div>
+
+        <!-- Password validation error -->
+        <p *ngIf="passwordError"
+           id="password-error"
+           class="error-message"
+           role="alert"
+           [attr.aria-live]="'polite'">
+          {{ passwordError }}
+        </p>
       </ion-list>
-      <!-- Forgot Password Button below the form in small text -->
+
+      <!-- Forgot password -->
       <div class="forgot-password-wrapper">
-        <ion-button fill="clear" class="forgot-password-button" (click)="forgotPassword()">
+        <ion-button
+          fill="clear"
+          class="forgot-password-button"
+          (click)="forgotPassword()"
+          [attr.aria-label]="'Recover your password'"
+          [attr.title]="'Recover your password'">
           Forgot your password?
         </ion-button>
       </div>
-      <!-- Email/Password Login Button -->
-      <ion-button class="login-button" (click)="loginWithEmail()">
+
+      <!-- Primary login button -->
+      <ion-button
+        class="login-button"
+        (click)="loginWithEmail()"
+        [disabled]="!email || !password || !!emailError || !!passwordError"
+        [attr.aria-disabled]="(!email || !password || !!emailError || !!passwordError) ? 'true' : 'false'"
+        [attr.aria-label]="'Log in with email and password'"
+        [attr.title]="'Log in with email and password'">
         Log in
       </ion-button>
-      <!-- Sign Up Button placed below Log in -->
-      <ion-button class="signup-button" (click)="signup()">
+
+      <!-- Sign up -->
+      <ion-button
+        class="signup-button"
+        (click)="signup()"
+        [attr.aria-label]="'Create a new account'"
+        [attr.title]="'Create a new account'">
         Sign Up
       </ion-button>
+
       <!-- Divider -->
       <div class="divider">or</div>
-      <!-- Google Login Button -->
-      <ion-button class="google-button" fill="outline" (click)="loginWithGoogle()">
+      <p class="visually-hidden">Or continue with a third-party provider</p>
+
+      <!-- Google login -->
+      <ion-button
+        class="google-button"
+        fill="outline"
+        (click)="loginWithGoogle()"
+        [attr.aria-label]="'Sign in with Google'"
+        [attr.title]="'Sign in with Google'">
         Sign in with Google
       </ion-button>
     </div>
-    <!-- Display log messages on screen -->
-    <div *ngIf="logMessage" class="log-message">{{ logMessage }}</div>
+
+    <!-- Log message area -->
+    <div *ngIf="logMessage"
+         class="log-message"
+         role="status"
+         [attr.aria-live]="'polite'">
+      {{ logMessage }}
+    </div>
   </div>
 </ion-content>
