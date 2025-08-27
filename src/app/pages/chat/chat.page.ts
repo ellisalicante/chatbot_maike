@@ -208,8 +208,7 @@ export class ChatPage implements OnInit {
 
       if (this.userEssays.length) {
         const latest = [...this.userEssays].sort(
-          (a, b) => toMillis(b.lastModified) - toMillis(a.lastModified)
-        )[0];
+          (a, b) => toMillis(b.lastModified) - toMillis(a.lastModified))[0];
         await this.selectEssay(latest);
       } else {
         this.newChat();
@@ -511,6 +510,7 @@ export class ChatPage implements OnInit {
       this.menuCollapsed = true;
       this.menuController.close('main-menu');
     }
+
     this.loadingEssay = false;
     this.showChat = false;
     this.messages = [];
@@ -522,6 +522,8 @@ export class ChatPage implements OnInit {
     this.essayTitle = '';
     this.analysisResult = null;
     this.lastMemory = {};
+
+    this.location.replaceState('/chat');
   }
 
   /** Toggle the side menu open/closed. */
@@ -529,6 +531,7 @@ export class ChatPage implements OnInit {
     this.menuCollapsed = !this.menuCollapsed;
     this.menuController.toggle('main-menu');
   }
+
   /** Show the profile popover anchored to the provided event. */
   presentPopover(event: any): void {
     this.popoverEvent = event;
@@ -537,8 +540,7 @@ export class ChatPage implements OnInit {
 
   /** Sign out of Firebase, clear local storage and route to login. */
   logout(): void {
-    this.authService
-      .signOut()
+    this.authService.signOut()
       .then(() => {
         this.router.navigate(['/login']);
       })
@@ -619,10 +621,7 @@ export class ChatPage implements OnInit {
       await this.loadVersions();
 
       // Sync editor content with the selected (or latest) version
-      const selected =
-        this.essayVersions.find(v => v.id === this.currentVersionId) ??
-        this.essayVersions[0] ??
-        null;
+      const selected = this.essayVersions.find(v => v.id === this.currentVersionId) ?? this.essayVersions[0] ?? null;
       this.currentVersionId = selected?.id ?? this.currentVersionId;
 
       // Unwrap text for editor and keep both draft and submitted in sync
@@ -636,13 +635,7 @@ export class ChatPage implements OnInit {
       // Essay-level memory (preferred)
       let docLastMemory: any = undefined;
       if (this.uid && this.currentEssayId) {
-        const essayRef = doc(
-          db,
-          'users',
-          this.uid,
-          'essays',
-          this.currentEssayId
-        );
+        const essayRef = doc(db, 'users', this.uid, 'essays', this.currentEssayId);
         const essaySnap = await getDoc(essayRef);
         if (essaySnap.exists()) {
           const data: any = essaySnap.data();
@@ -667,10 +660,7 @@ export class ChatPage implements OnInit {
    * If no currentVersionId, fallback to latest automatically.
    */
   private async loadVersions(): Promise<void> {
-    const versions = await this.firestoreService.getEssayVersions(
-      this.uid!,
-      this.currentEssayId!
-    );
+    const versions = await this.firestoreService.getEssayVersions(this.uid!, this.currentEssayId!);
 
     // Keep newest first
     this.essayVersions = sortVersionsDesc(versions);

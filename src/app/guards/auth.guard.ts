@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { CanActivate, Router, UrlTree } from '@angular/router';
+import { CanActivate, Router, UrlTree, ActivatedRouteSnapshot } from '@angular/router';
 import { getAuth, User } from 'firebase/auth';
 
 @Injectable({
@@ -8,39 +8,55 @@ import { getAuth, User } from 'firebase/auth';
 export class AuthGuard implements CanActivate {
   constructor(private router: Router) {}
 
-  async canActivate(): Promise<boolean | UrlTree> {
+  async canActivate(route: ActivatedRouteSnapshot): Promise<boolean | UrlTree> {
     const auth = getAuth();
     const user: User | null = auth.currentUser;
 
-    // If we already have a user, try to get their token
+    // Case 1: Auth state already resolved (user object available immediately)
     if (user) {
-      try {
-        const token = await user.getIdToken();
-        // Allow if token exists, otherwise send to login
-        return token ? true : this.router.createUrlTree(['/login']);
-      } catch {
-        // On any error, send to login
-        return this.router.createUrlTree(['/login']);
-      }
+      return this.checkTokenAndRedirect(user, route.routeConfig?.path);
     }
 
-    // No user yet: wait for Firebase to tell us
+    // Case 2: Auth state still loading → wait for Firebase to resolve
     return new Promise(resolve => {
       const unsubscribe = auth.onAuthStateChanged(async (u) => {
         unsubscribe();
         if (u) {
-          try {
-            const token = await u.getIdToken();
-            // Allow if token exists, otherwise send to login
-            resolve(token ? true : this.router.createUrlTree(['/login']));
-          } catch {
-            resolve(this.router.createUrlTree(['/login']));
-          }
+          // User signed in after auth state resolved
+          resolve(await this.checkTokenAndRedirect(u, route.routeConfig?.path));
         } else {
           // No user signed in
-          resolve(this.router.createUrlTree(['/login']));
+          if (route.routeConfig?.path?.startsWith('chat')) {
+            // Trying to access chat without a user → redirect to login
+            resolve(this.router.createUrlTree(['/login']));
+          } else {
+            // Already on login route → allow access
+            resolve(true);
+          }
         }
       });
     });
+  }
+
+  private async checkTokenAndRedirect(user: User, currentPath?: string): Promise<boolean | UrlTree> {
+    try {
+      const token = await user.getIdToken();
+
+      if (token) {
+        if (currentPath === 'login') {
+          // Authenticated user trying to access login → redirect to chat
+          return this.router.createUrlTree(['/chat']);
+        } else {
+          // Authenticated user accessing a protected route (chat) → allow
+          return true;
+        }
+      }
+
+      // User object exists but token could not be retrieved → redirect to login
+      return this.router.createUrlTree(['/login']);
+    } catch {
+      // Any error while retrieving token → redirect to login
+      return this.router.createUrlTree(['/login']);
+    }
   }
 }
