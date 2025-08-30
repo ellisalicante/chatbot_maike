@@ -7,6 +7,7 @@
   --padding-top: 0;
   --padding-bottom: 0;
   height: 100%;
+  background: var(--ion-background-color);
 
   .center-wrapper {
     display: flex;
@@ -20,21 +21,27 @@
       width: 90%;
       max-width: 600px;
       text-align: center;
+      color: var(--ion-text-color);
 
       .essay-header {
         margin-bottom: 30px;
+        color: var(--ion-text-color);
       }
 
       .essay-item {
         --inner-border-width: 0;
+        --background: var(--ion-card-background);
         --background-focused: transparent;
+        --color: var(--ion-text-color);
         width: 100%;
         margin: 0;
-        border: 1px solid lightgray;
+        border: 1px solid var(--ion-border-color);
         border-radius: 10px;
         display: flex;
         flex-direction: column;
         padding: 10px;
+        background: var(--ion-card-background);
+        color: var(--ion-text-color);
 
         .essay-input-wrapper {
           display: flex;
@@ -44,6 +51,8 @@
           ion-textarea {
             --padding-top: 5px;
             --padding-bottom: 0;
+            --color: var(--ion-text-color);
+            --placeholder-color: color-mix(in srgb, var(--ion-text-color) 55%, transparent);
 
             &:active,
             &:focus-within {
@@ -60,12 +69,12 @@
 
           .divider {
             border: none;
-            border-bottom: 1px solid lightgray;
+            border-bottom: 1px solid var(--ion-border-color);
             margin: 5px 0;
           }
 
           .essay-textarea {
-            min-height: 112px; 
+            min-height: 112px;
             max-height: 200px;
             overflow-y: auto;
             width: 100%;
@@ -75,6 +84,7 @@
 
         .send-btn {
           --background: var(--ion-color-custom-purple);
+          --color: var(--ion-color-primary-contrast);
           align-self: flex-end;
           margin-top: 10px;
           width: 40px !important;

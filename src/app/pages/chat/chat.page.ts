@@ -18,6 +18,7 @@ import {
   IonLoading,
   IonMenu,
   IonMenuToggle,
+  IonNote,
   IonPopover,
   IonSegment,
   IonSegmentButton,
@@ -28,6 +29,7 @@ import {
   IonTabs,
   IonTitle,
   IonToolbar,
+  SegmentChangeEventDetail
 } from '@ionic/angular/standalone';
 
 import { getAuth } from 'firebase/auth';
@@ -43,6 +45,7 @@ import { ModelOutput } from 'src/app/models/launch_main/model-output.model';
 import { AuthService } from 'src/app/services/auth.service';
 import { FirestoreService } from 'src/app/services/firestore.service';
 import { ModelApiService } from 'src/app/services/model-api.service';
+import { ThemeMode, ThemeService } from 'src/app/services/theme.service';
 
 import { ChatContentComponent } from '../../components/chat-content/chat-content.component';
 import { EssayAnalysisComponent } from '../../components/essay-analysis/essay-analysis.component';
@@ -98,6 +101,7 @@ import {
     IonSegment,
     IonSegmentButton,
     IonLoading,
+    IonNote,
     ChatContentComponent,
     EssayInputComponent,
     EssayEditorComponent,
@@ -116,8 +120,6 @@ export class ChatPage implements OnInit {
   isLoading = true;
   /** Spinner for essay-level loading states (e.g., switching essay). */
   loadingEssay = false;
-  /** Whether the chat panel is visible. */
-  showChat = false;
   /** Selected tab at the bottom (mobile). */
   selectedTab: 'chat' | 'editor' = 'chat';
   /** Selected segment inside the essay panel. */
@@ -144,7 +146,7 @@ export class ChatPage implements OnInit {
   currentVersionId: string | null = null;
   /** Essay title shown in header and sent to the model. */
   essayTitle = '';
- /** Live draft bound to editor (prevents losing edits when switching tabs) */
+  /** Live draft bound to editor (prevents losing edits when switching tabs) */
   draftEssayContent = '';
   /** Last submitted essay (used for analysis, versions, etc.) */
   submittedEssay = '';
@@ -173,6 +175,11 @@ export class ChatPage implements OnInit {
   private readonly BOT_SENDER: ChatMessage['sender'] = 'AI';
   // #endregion
 
+  // #region Theme state
+  /** Current theme selection shown in the UI. */
+  themeMode: ThemeMode = 'system';
+  // #endregion
+
   constructor(
     private menuController: MenuController,
     private alertController: AlertController,
@@ -182,12 +189,16 @@ export class ChatPage implements OnInit {
     private analysisService: ModelApiService,
     private route: ActivatedRoute,
     private router: Router,
-    private location: Location
+    private location: Location,
+    private theme: ThemeService
   ) {}
 
   // #region Lifecycle
   /** Initialize user/profile/essays and subscribe to route changes. */
   async ngOnInit(): Promise<void> {
+    // Read effective theme (light/dark)
+    this.themeMode = this.theme.getEffective();
+
     await this.initUser();
     this.openMenuIfDesktop();
     this.isLoading = false;
@@ -312,7 +323,6 @@ export class ChatPage implements OnInit {
         await this.upsertVersion(isFirstSubmission, content, ts as Timestamp);
 
         await this.loadVersions();
-        this.showChat = true;
 
         const versionsForPayload: EssayVersion[] = isFirstSubmission ? [] : this.essayVersions;
 
@@ -512,7 +522,6 @@ export class ChatPage implements OnInit {
     }
 
     this.loadingEssay = false;
-    this.showChat = false;
     this.messages = [];
     this.essayVersions = [];
     this.submittedEssay = '';
@@ -545,6 +554,19 @@ export class ChatPage implements OnInit {
         this.router.navigate(['/login']);
       })
       .catch(console.error);
+  }
+
+  /** Handle theme segment change, defaulting to "system". */
+  onThemeSegmentChange(ev: CustomEvent<SegmentChangeEventDetail>) {
+  const value = ev.detail.value as ThemeMode | undefined;
+  const mode: ThemeMode = value ?? 'system';
+  this.setThemeMode(mode);
+}
+
+  /** Apply theme mode via ThemeService and update local state. */
+  setThemeMode(mode: ThemeMode): void {
+    this.theme.setMode(mode);
+    this.themeMode = mode;
   }
   // #endregion
 
@@ -627,7 +649,6 @@ export class ChatPage implements OnInit {
       // Unwrap text for editor and keep both draft and submitted in sync
       this.submittedEssay = unwrapParaBody(selected?.content || '');
       this.draftEssayContent = this.submittedEssay;
-      this.showChat = true;
 
       // Messages
       await this.loadMessages();

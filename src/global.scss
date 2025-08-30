@@ -49,10 +49,6 @@ ion-toolbar {
     --min-height: 48px;
 }
 
-ion-header {
-    box-shadow: none;
-}
-
 @media only screen and (min-width: 768px) {
     ion-modal.version-history-modal::part(content) {
       border-radius: 10px; 

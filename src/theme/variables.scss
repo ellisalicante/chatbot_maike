@@ -1,18 +1,79 @@
 :root {
+  /* Brand colors */
   --ion-color-custom-purple: #6a0dad;
   --ion-color-custom-lavender: #b19cd9;
+
+  /* Light mode base */
+  --ion-background-color: #ffffff;
+  --ion-text-color: #1a1a1a;
+  --ion-border-color: rgba(0, 0, 0, 0.08);
+
+  /* Light mode surfaces */
+  --ion-surface-1: #ffffff;
+  --ion-surface-2: #f7f7f9;
+  --ion-surface-3: #efeff3;
+
+  /* Component backgrounds */
+  --ion-card-background: var(--ion-surface-1);
+  --ion-toolbar-background: var(--ion-surface-1);
+  --ion-item-background: var(--ion-surface-1);
+  --ion-tab-bar-background: var(--ion-surface-1);
+
+  /* Component text/icon colors */
+  --ion-toolbar-color: var(--ion-text-color);
+  --ion-tab-bar-color: var(--ion-text-color);
+  --ion-segment-color: var(--ion-text-color);
+  --ion-segment-color-muted: #6b7280; /* grey for unselected segment */
+
+  /* Brand palette (light mode) */
+  --ion-color-primary: var(--ion-color-custom-purple);
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-secondary: var(--ion-color-custom-lavender);
+  --ion-color-secondary-contrast: #1a1a1a;
 }
 
+/* Dark mode */
+html.dark,
+body.dark {
+  --ion-background-color: #121212;
+  --ion-text-color: #f2f2f2;
+  --ion-border-color: rgba(255, 255, 255, 0.08);
+
+  /* Surfaces */
+  --ion-surface-1: #1a1a1a;
+  --ion-surface-2: #202020;
+  --ion-surface-3: #242424;
+
+  /* Component backgrounds */
+  --ion-card-background: var(--ion-surface-2);
+  --ion-toolbar-background: var(--ion-surface-1);
+  --ion-item-background: var(--ion-surface-1);
+  --ion-tab-bar-background: var(--ion-surface-1);
+
+  /* Component text/icon colors */
+  --ion-toolbar-color: var(--ion-text-color);
+  --ion-tab-bar-color: var(--ion-text-color);
+  --ion-segment-color: var(--ion-text-color);
+  --ion-segment-color-muted: #c7c7c7;
+
+  /* Adjusted brand colors for dark mode */
+  --ion-color-primary: #7a36c9;   /* lighter purple */
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-secondary: #bfb2e6; /* softer lavender */
+  --ion-color-secondary-contrast: #101010;
+}
+
+/* Ionic SCSS color map */
 $colors: (
   primary: (
-    base: var(--ion-color-custom-purple),
-    contrast: #ffffff,
+    base: var(--ion-color-primary),
+    contrast: var(--ion-color-primary-contrast),
     shade: #5e0b88,
     tint: #7a1fbf,
   ),
   secondary: (
-    base: var(--ion-color-custom-lavender),
-    contrast: #ffffff,
+    base: var(--ion-color-secondary),
+    contrast: var(--ion-color-secondary-contrast),
     shade: #8b7da7,
     tint: #cabce8,
   )

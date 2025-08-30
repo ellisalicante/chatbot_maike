@@ -1,6 +1,6 @@
 .chat-app {
   .main-toolbar {
-    box-shadow: 0px 8px 6px 2px #fff;
+    box-shadow: 0px 8px 6px 2px var(--ion-surface-1);
   }
 
   .main-container {
@@ -26,7 +26,7 @@
       .header-image {
         width: 40px;
         height: 40px;
-        border: 1px solid var(--ion-color-custom-lavender);
+        border: 1px solid var(--ion-color-secondary);
         border-radius: 50%;
         object-fit: cover;
 
@@ -43,7 +43,7 @@
       .left-pane {
         width: 50%;
         overflow: hidden;
-        border-right: 1px solid #ccc;
+        border-right: 1px solid var(--ion-border-color);
       }
 
       .right-pane {
@@ -82,12 +82,14 @@
         background: transparent;
 
         .menu-item {
-          --background: #fff;
+          --background: var(--ion-card-background);
+          --color: var(--ion-text-color);
           border-radius: 10px;
           margin-bottom: 20px;
-          border: none;
+          border: 1px solid var(--ion-border-color);
           position: relative;
-          transition: background-color 0.2s ease-in-out;
+          transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out, border-color 0.2s ease-in-out;
+          background: var(--ion-card-background);
 
           .menu-title {
             display: block;
@@ -96,16 +98,19 @@
             white-space: nowrap;
             max-width: 100%;
             flex: 1 1 auto;
+            color: inherit;
+          }
+
+          &:hover {
+            background: var(--ion-surface-3);
           }
 
           &.selected {
-            border: 2px solid var(--ion-color-custom-purple);
-            color: var(--ion-color-custom-purple);
+            --color: var(--ion-color-primary);
+            border: 2px solid var(--ion-color-primary);
+            background: color-mix(in srgb, var(--ion-color-primary) 10%, var(--ion-card-background));
+            color: var(--ion-color-primary);
             font-weight: bold;
-
-            &:hover {
-              --color: var(--ion-color-custom-purple);
-            }
           }
 
           .delete-button {
@@ -113,8 +118,8 @@
             --padding-end: 0;
             --background: transparent;
             --box-shadow: none;
+            --color: var(--ion-segment-color-muted);
             min-width: 20px;
-            color: grey;
             opacity: 0;
             transition: opacity 0.2s ease-in-out, color 0.2s ease-in-out;
 
@@ -128,13 +133,13 @@
 
             &:hover {
               opacity: 1;
-              color: red;
+              --color: var(--ion-color-danger);
             }
 
             &::part(native):focus-visible {
-              outline: 1px solid var(--ion-color-custom-purple);
+              outline: 1px solid var(--ion-color-primary);
               opacity: 1;
-              color: red;
+              --color: var(--ion-color-danger);
             }
           }
         }
@@ -158,8 +163,13 @@
   ion-tabs {
     --tabs-height: 50px;
 
+    .tabs-bar {
+      color: var(--ion-text-color);
+    }
+
     ion-tab-button {
-      --color-selected: var(--ion-color-custom-purple);
+      --color: var(--ion-text-color);
+      --color-selected: var(--ion-color-primary);
     }
   }
 
@@ -194,33 +204,47 @@ ion-popover {
   ion-item {
     --inner-border-width: 0 !important;
     --min-height: 30px;
+    --color: var(--ion-text-color);
   }
-}
 
-::ng-deep ion-segment {
-  --background: transparent !important;
-  --color: var(--ion-color-custom-purple) !important;
-  --color-checked: var(--ion-color-custom-lavender);
-  --indicator-color: var(--ion-color-custom-purple) !important;
-  --indicator-height: 2px !important;
-  border-radius: 10px;
-  padding-inline: 5px;
+  ion-item .log-out-icon {
+    margin-left: 10px;
+  }
 
-  &::part(indicator) {
-    background: var(--ion-color-custom-purple) !important;
-    height: 2px !important;
+  .theme-row {
+    width: 100%;
+    --padding-start: 0px;
+    --inner-padding-end: 0px;
+  }
+
+  .theme-row .theme-segment {
+    width: 100%;
+    display: flex;
+    --indicator-color: var(--ion-color-primary);
+    --color-checked: var(--ion-color-primary);
+  }
+
+  .theme-row .theme-segment ion-segment-button {
+    flex: 1 1 0;
+    justify-content: center;
+    border-radius: 0 !important;
+    --color: var(--ion-text-color);
+    --background-checked: color-mix(in srgb, var(--ion-color-primary) 12%, var(--ion-surface-1));
+  }
+
+  .theme-row .theme-segment ion-icon {
+    font-size: 20px;
+    margin: 0 auto;
   }
 }
 
 ::ng-deep ion-segment-button {
-  --color-checked: var(--ion-color-custom-purple) !important;
+  --color: var(--ion-segment-color-muted) !important;
+  --color-checked: var(--ion-color-primary) !important;
+  opacity: 1 !important;
   height: 40px !important;
   min-height: 40px !important;
   line-height: 40px !important;
-
-  &::part(text) {
-    font-size: 12px !important;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

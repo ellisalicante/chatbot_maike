@@ -7,17 +7,27 @@
     <!-- Full text display with argument highlights -->
     <div class="full-item">
       <!-- Live region so SR announce highlights as they appear -->
-      <div class="full-textarea" role="region" aria-live="polite" aria-atomic="false" aria-relevant="additions text"
-           aria-label="Essay text with highlighted arguments">
+      <div
+        class="full-textarea"
+        role="region"
+        aria-live="polite"
+        aria-atomic="false"
+        aria-relevant="additions text"
+        aria-label="Essay text with highlighted arguments">
+
         <ng-container *ngFor="let idx of indices">
           <span
             class="arg"
             role="status"
+            [class.has-type]="selectedTypeFilters.includes(getType(idx))"
+            [class.no-type-bg]="!selectedTypeFilters.includes(getType(idx))"
             [attr.aria-label]="'Argument ' + getQuality(idx) + ' of type ' + getType(idx)"
             [ngStyle]="
               selectedTypeFilters.includes(getType(idx))
                 ? { 'background-color': config.arg_type[getType(idx)].color }
-                : {}">
+                : {}
+            ">
+
             <!-- Show quality badge only if quality is selected -->
             <span
               *ngIf="selectedQualityFilters.includes(getQuality(idx))"
@@ -29,6 +39,7 @@
               [attr.aria-label]="'Quality ' + config.arg_eff[getEffKey(idx)].label">
               {{ getQuality(idx).charAt(0).toUpperCase() }}
             </span>
+
             {{ getContent(idx) }}<!-- Display argument text -->
           </span>
         </ng-container>
@@ -43,8 +54,7 @@
       <ion-button
         fill="clear"
         class="clear-btn"
-        (click)="clearFilters()
-        "
+        (click)="clearFilters()"
         aria-label="Clear all filters"
         title="Clear all filters">
         <ion-icon name="close-circle-outline" aria-hidden="true"></ion-icon>
@@ -65,6 +75,7 @@
             title="Select all types">
             Type:
           </strong>
+
           <ng-container *ngFor="let typeKey of typeKeys">
             <span
               class="legend-item"
@@ -77,6 +88,7 @@
               [attr.aria-pressed]="isTypeSelected(typeKey) ? 'true' : 'false'"
               [attr.aria-label]="'Filter by type ' + (typeKey | titlecase)"
               [title]="(isTypeSelected(typeKey) ? 'Remove type: ' : 'Add type: ') + (typeKey | titlecase)">
+
               <span
                 class="legend-color"
                 [ngStyle]="{ 'background-color': config.arg_type[typeKey].color }"
@@ -100,6 +112,7 @@
             title="Select all qualities">
             Quality:
           </strong>
+
           <ng-container *ngFor="let effKey of effKeys">
             <span
               class="legend-item"
@@ -112,6 +125,7 @@
               [attr.aria-pressed]="isQualitySelected(config.arg_eff[effKey].label.toLowerCase()) ? 'true' : 'false'"
               [attr.aria-label]="'Filter by quality ' + (config.arg_eff[effKey].label | titlecase)"
               [title]="(isQualitySelected(config.arg_eff[effKey].label.toLowerCase()) ? 'Remove quality: ' : 'Add quality: ') + (config.arg_eff[effKey].label | titlecase)">
+
               <span
                 class="quality-label"
                 [ngStyle]="{

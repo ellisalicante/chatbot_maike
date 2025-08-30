@@ -4,6 +4,7 @@ ion-content::part(scroll) {
 
 .essay-analysis-content {
   height: 100%;
+  background: var(--ion-background-color);
 
   .analysis-container {
     display: flex;
@@ -14,7 +15,8 @@ ion-content::part(scroll) {
       flex: 1 1 auto;
       min-height: 0;
       margin: 5px;
-      border: 1px solid lightgray;
+      background: var(--ion-card-background);
+      border: 1px solid var(--ion-border-color);
       border-radius: 10px;
       overflow-y: auto;
       overflow-x: hidden;
@@ -38,9 +40,15 @@ ion-content::part(scroll) {
           overflow-wrap: break-word;
           font-size: 14px;
           line-height: 1.5;
+          color: var(--ion-color-primary-contrast);
 
           &.no-type-bg {
             background: transparent !important;
+            color: var(--ion-color-primary-contrast) !important;
+          }
+
+          &.has-type {
+            color: var(--ion-color-secondary-contrast) !important;
           }
 
           .quality-badge {
@@ -52,13 +60,12 @@ ion-content::part(scroll) {
             border-radius: 3px;
             margin-right: 0.3em;
             margin-bottom: 0.2em;
-            background: white;
+            background: var(--ion-color-primary-contrast);
+            color: inherit;
           }
 
           &.no-quality-badge {
-            .quality-badge {
-              visibility: hidden;
-            }
+            .quality-badge { visibility: hidden; }
           }
         }
       }
@@ -73,12 +80,12 @@ ion-content::part(scroll) {
       flex-shrink: 0;
       margin: 0 5px 5px;
       padding: 0.5em;
-      border-top: 1px solid lightgray;
+      background: var(--ion-surface-1);
+      border-top: 1px solid var(--ion-border-color);
+      color: var(--ion-text-color);
       font-size: 0.8em;
 
-      strong {
-        cursor: pointer;
-      }
+      strong { cursor: pointer; color: var(--ion-text-color); }
 
       .legend-filters {
         display: flex;
@@ -93,14 +100,8 @@ ion-content::part(scroll) {
           flex-wrap: wrap;
           margin-bottom: 0;
 
-          &.types {
-            row-gap: 0.3em;
-            column-gap: 0.5em;
-          }
-
-          &.quality {
-            gap: 0.3em 1em;
-          }
+          &.types { row-gap: 0.3em; column-gap: 0.5em; }
+          &.quality { gap: 0.3em 1em; }
 
           .legend-item {
             display: flex;
@@ -109,9 +110,11 @@ ion-content::part(scroll) {
             cursor: pointer;
             padding: 0.1em 0.3em;
             border-radius: 4px;
+            color: var(--ion-text-color);
 
             &.active-filter {
-              border: 2px solid lightgray;
+              border: 2px solid var(--ion-border-color);
+              background: var(--ion-surface-2);
             }
 
             .legend-color {
@@ -135,6 +138,7 @@ ion-content::part(scroll) {
               border-radius: 2px;
               margin-right: 0.3em;
               background: transparent;
+              color: var(--ion-text-color);
             }
           }
         }
@@ -150,17 +154,11 @@ ion-content::part(scroll) {
         top: 0;
         right: 0;
         margin: 0;
-        color: grey;
+        color: var(--ion-text-color);
         cursor: pointer;
 
-        ion-icon {
-          font-size: 20px;
-        }
-
-        &:hover {
-          color: var(--ion-color-custom-purple);
-        }
-
+        ion-icon { font-size: 20px; }
+        &:hover { color: var(--ion-color-custom-purple); }
         &:focus-visible {
           outline: 2px solid var(--ion-color-custom-purple);
           outline-offset: 2px;

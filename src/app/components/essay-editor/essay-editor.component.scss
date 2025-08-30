@@ -14,18 +14,25 @@ ion-content::part(scroll) {
   .full-item {
     --inner-border-width: 0;
     position: relative;
-    flex: 1; 
     width: 100%;
     height: 100%;
     overflow-y: auto;
     margin: 0 !important;
     padding: 0 !important;
-    border: 1px solid lightgray;
+    background: var(--ion-card-background);
+    border: 1px solid var(--ion-border-color);
     border-radius: 10px;
+
+    &::part(native) {
+      background: transparent;
+      align-items: stretch;
+    }
 
     .full-textarea {
       height: 100%;
       font-size: 14px;
+      color: var(--ion-text-color);
+
       &:active,
       &:focus-within {
         --highlight-color-valid: var(--ion-color-custom-purple) !important;
@@ -33,12 +40,21 @@ ion-content::part(scroll) {
     }
   }
 
-  ion-textarea::part(native) {
+  ion-textarea::part(native),
+  ion-textarea::part(textarea) {
     height: 100% !important;
     min-height: 100% !important;
     max-height: 100% !important;
     width: 100% !important;
     overflow-y: auto;
+    background: transparent;
+    color: var(--ion-text-color);
+    caret-color: var(--ion-color-custom-purple);
+  }
+
+  ion-textarea::part(native)::placeholder,
+  ion-textarea::part(textarea)::placeholder {
+    color: color-mix(in srgb, var(--ion-text-color) 55%, transparent);
   }
 
   .send-btn-container {
@@ -50,9 +66,11 @@ ion-content::part(scroll) {
     z-index: 2;
     padding-right: 17px;
     height: 48px;
+    padding-bottom: env(safe-area-inset-bottom, 0);
 
     .send-btn {
       --background: var(--ion-color-custom-purple);
+      --color: var(--ion-color-primary-contrast);
       width: 40px !important;
       height: 40px !important;
       border-radius: 50% !important;

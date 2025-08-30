@@ -24,9 +24,9 @@ import { PreloadAllModules, RouteReuseStrategy, provideRouter, withPreloading } 
 import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular/standalone';
 
 // Import Angular i18n utilities
-import { LOCALE_ID } from '@angular/core';
 import { registerLocaleData } from '@angular/common';
 import localeEs from '@angular/common/locales/es';
+import { LOCALE_ID } from '@angular/core';
 
 // Register Spanish locale so Angular pipes (date, number, currency) use it globally
 registerLocaleData(localeEs);
@@ -43,10 +43,14 @@ import {
   createOutline,
   eyeOffOutline,
   eyeOutline,
+  laptopOutline,
   logOutOutline,
   menuOutline,
   micOutline,
+  moonOutline,
+  phonePortraitOutline,
   sendOutline,
+  sunnyOutline,
   trashOutline
 } from 'ionicons/icons';
 
@@ -69,7 +73,11 @@ addIcons({
   'alert-circle-outline': alertCircleOutline,
   'close-circle-outline': closeCircleOutline,
   'trash-outline': trashOutline,
-  'copy-outline': copyOutline
+  'copy-outline': copyOutline,
+  'phone-portrait-outline': phonePortraitOutline,
+  'laptop-outline': laptopOutline,
+  'sunny-outline': sunnyOutline,
+  'moon-outline': moonOutline
 });
 
 // Bootstrap the Angular/Ionic application
