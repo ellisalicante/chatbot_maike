@@ -312,6 +312,7 @@
             *ngIf="!currentEssayId && !loadingEssay; else chatLayout">
             <app-essay-input
               (essaySubmit)="onCreateEssay($event)"
+              [userFullName]="userProfile?.displayName ?? null"
               aria-label="Essay input form">
             </app-essay-input>
           </ng-container>

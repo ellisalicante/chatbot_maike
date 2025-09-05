@@ -2,9 +2,12 @@
   <div class="center-wrapper">
     <div class="essay-container">
       <!-- Header section -->
-      <div class="essay-header">
-        <h3 id="essayFormHeading">Please enter your essay details</h3>
-      </div>
+     <div class="essay-header">
+      <h2 *ngIf="selectedGreeting">
+        {{ selectedGreeting }}
+      </h2>
+      <h3 id="essayFormHeading">Please enter your essay details</h3>
+    </div>
 
       <!-- Form section -->
       <ion-item class="essay-item" role="form" aria-describedby="essayFormHelp">
