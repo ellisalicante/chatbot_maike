@@ -373,7 +373,6 @@ export class ChatPage implements OnInit {
         this.currentEssayId,
         {
           versionNo: 0,
-          createdAt: ts as any,
           content: wrapParaBody(content),
         }
       );
@@ -393,7 +392,6 @@ export class ChatPage implements OnInit {
         this.currentEssayId!,
         {
           versionNo: next,
-          createdAt: ts as any,
           content: wrapParaBody(content),
         }
       );
@@ -627,13 +625,14 @@ export class ChatPage implements OnInit {
    */
   private async loadEssayById(id: string): Promise<void> {
     this.loadingEssay = true;
+    this.currentEssayId = id;
+    this.currentVersionId = null; 
 
     this.selectedEssaySegment = 'editor';
     this.selectedTab = 'editor';
 
     try {
       await this.initUser();
-      this.currentEssayId = id;
 
       const essay = this.userEssays.find((e) => e.id === id);
       if (!essay) return;
@@ -694,7 +693,11 @@ export class ChatPage implements OnInit {
     // Hydrate analysis for the selected version (if any)
     const current = this.essayVersions.find(v => v.id === this.currentVersionId) ?? null;
     const hydrated = analysisFromVersion(current);
-    if (hydrated) this.analysisResult = hydrated;
+    if (hydrated) {
+      this.analysisResult = hydrated;
+    } else {
+      this.analysisResult = null;
+    }
   }
 
   /**
