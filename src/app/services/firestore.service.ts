@@ -22,11 +22,7 @@ import { Essay } from 'src/app/interfaces/essay.model';
 @Injectable({ providedIn: 'root' })
 export class FirestoreService {
   //#region Essays
-
-  /**
-   * List user essays ordered by lastModified (desc) on the server.
-   * Having Firestore order here avoids client-side sorting and keeps things consistent.
-   */
+  /** Get user essays ordered by lastModified desc. */
   async getUserEssays(uid: string): Promise<Essay[]> {
     const essaysCol = collection(db, 'users', uid, 'essays');
     const q = query(essaysCol, orderBy('lastModified', 'desc'));
@@ -40,11 +36,7 @@ export class FirestoreService {
     return essays;
   }
 
-  /**
-   * Create a new essay document.
-   * - Initializes `lastModified` with server time (if not passed).
-   * - Initializes `lastMemory` as JSON string '{}' (Option C) to avoid nested arrays later.
-   */
+  /** Add a new essay with server timestamp and JSON memory. */
   async addEssay(
     uid: string,
     essayData: Omit<Essay, 'id'>
@@ -60,10 +52,7 @@ export class FirestoreService {
     return await addDoc(essaysCol, payload as any);
   }
 
-  /**
-   * Update an essay with partial data (e.g., versionsCount, lastModified, lastMemory).
-   * Accepts a Partial of the Essay (excluding id).
-   */
+  /** Update an essay with partial fields. */
   async updateEssay(
     uid: string,
     essayId: string,
@@ -73,27 +62,7 @@ export class FirestoreService {
     await updateDoc(essayRef, data as any);
   }
 
-  /**
-   * Update essay memory and bump lastModified.
-   * - Forces memory to a JSON string (Option C) to avoid nested array path issues.
-   * - Also updates lastModified (single source of "last activity").
-   */
-  async updateEssayMemory(uid: string, essayId: string, memory: any): Promise<void> {
-    const essayRef = doc(db, 'users', uid, 'essays', essayId);
-
-    const serialized =
-      typeof memory === 'string' ? memory : JSON.stringify(memory ?? {});
-
-    await updateDoc(essayRef, {
-      lastMemory: serialized,
-      lastModified: serverTimestamp(),
-    } as any);
-  }
-
-  /**
-   * Delete an essay (does not delete subcollections).
-   * If you need recursive delete, do it from backend or use callable functions.
-   */
+  /** Delete an essay. */
   async deleteEssay(uid: string, essayId: string): Promise<void> {
     const essayRef = doc(db, 'users', uid, 'essays', essayId);
     await deleteDoc(essayRef);
@@ -102,10 +71,7 @@ export class FirestoreService {
   //#endregion
 
   //#region Versions
-
-  /**
-   * List versions ordered by createdAt (desc) to show the newest version first.
-   */
+  /** Get essay versions ordered by createdAt desc. */
   async getEssayVersions(uid: string, essayId: string): Promise<any[]> {
     const versionsCol = collection(db, 'users', uid, 'essays', essayId, 'versions');
     const q = query(versionsCol, orderBy('createdAt', 'desc'));
@@ -116,19 +82,12 @@ export class FirestoreService {
     return versions;
   }
 
-  /**
-   * Create a new version.
-   * NOTE:
-   *  - We intentionally DO NOT update parent essay (versionsCount / lastModified) here,
-   *    because your ChatPage already calls `updateEssay` right after `addVersion`.
-   *    This avoids double-incrementing and keeps all parent updates in one place.
-   */
+  /** Add a new version. */
   async addVersion(
     uid: string,
     essayId: string,
     versionData: {
-      versionNo: number;
-      createdAt?: any;           // ignored; we set serverTimestamp()
+      versionNo: number;  
       content: string;
       analysis?: ModelOutput;
     }
@@ -141,16 +100,14 @@ export class FirestoreService {
         versionNo: versionData.versionNo,
         content: versionData.content,
         analysis: versionData.analysis ?? null,
-        createdAt: serverTimestamp(), // enforce server time
+        createdAt: serverTimestamp(), 
       } as any
     );
 
     return ref;
   }
 
-  /**
-   * Update a version document (content/analysis).
-   */
+  /** Update version content or analysis. */
   async updateVersion(
     uid: string,
     essayId: string,
@@ -160,24 +117,10 @@ export class FirestoreService {
     const versionRef = doc(db, 'users', uid, 'essays', essayId, 'versions', versionId);
     await updateDoc(versionRef, data as any);
   }
-
-  /**
-   * Delete a version (counter is not auto-adjusted).
-   * If you need to maintain `versionsCount`, do it in the caller.
-   */
-  async deleteVersion(uid: string, essayId: string, versionId: string): Promise<void> {
-    const versionRef = doc(db, 'users', uid, 'essays', essayId, 'versions', versionId);
-    await deleteDoc(versionRef);
-  }
-
   //#endregion
 
-  //#region Messages (essay-level)
-
-  /**
-   * List chat messages ordered by `timestamp` (asc) for natural reading order.
-   * Keep the field name consistent with ChatPage to avoid confusion.
-   */
+  //#region Messages
+  /** Get chat messages ordered by timestamp asc. */
   async getChatMessages(uid: string, essayId: string): Promise<any[]> {
     const msgsCol = collection(db, 'users', uid, 'essays', essayId, 'messages');
     const q = query(msgsCol, orderBy('timestamp', 'asc'));
@@ -188,11 +131,7 @@ export class FirestoreService {
     return messages;
   }
 
-  /**
-   * Create a chat message.
-   * - Sets `timestamp` with server time.
-   * - Never writes `createdAt` (we standardize on `timestamp`).
-   */
+  /** Add a chat message with server timestamp. */
   async addChatMessage(
     uid: string,
     essayId: string,
@@ -207,27 +146,5 @@ export class FirestoreService {
       } as any
     );
   }
-
-  /**
-   * Update a chat message.
-   */
-  async updateChatMessage(
-    uid: string,
-    essayId: string,
-    messageId: string,
-    data: Partial<ChatMessage>
-  ): Promise<void> {
-    const msgRef = doc(db, 'users', uid, 'essays', essayId, 'messages', messageId);
-    await updateDoc(msgRef, data as any);
-  }
-
-  /**
-   * Delete a chat message.
-   */
-  async deleteChatMessage(uid: string, essayId: string, messageId: string): Promise<void> {
-    const msgRef = doc(db, 'users', uid, 'essays', essayId, 'messages', messageId);
-    await deleteDoc(msgRef);
-  }
-
   //#endregion
 }

@@ -34,24 +34,25 @@ export class EssayAnalysisComponent implements OnInit, OnChanges {
 
   ngOnInit(): void {
     // Load argument configuration on component initialization
-    this.configService.loadArgumentConfig('launch_main').subscribe((cfg) => {
-      this.config = cfg;
-      this.typeKeys = Object.keys(cfg.arg_type); // Extract all type keys
-      this.effKeys = Object.keys(cfg.arg_eff); // Extract all effectiveness keys
+    this.configService.loadArgumentConfig<ArgumentConfig>('launch_main')
+      .subscribe((cfg) => {
+        this.config = cfg;
+        this.typeKeys = Object.keys(cfg.arg_type); // Extract all type keys
+        this.effKeys = Object.keys(cfg.arg_eff); // Extract all effectiveness keys
 
-      // Initialize default filters based on config.show flags
-      this.selectedTypeFilters = this.typeKeys.filter(
-        (key) => cfg.arg_type[key].show
-      );
-      this.selectedQualityFilters = this.effKeys
-        .filter((key) => cfg.arg_eff[key].show)
-        .map((key) => cfg.arg_eff[key].label.toLowerCase());
+        // Initialize default filters based on config.show flags
+        this.selectedTypeFilters = this.typeKeys.filter(
+          (key) => cfg.arg_type[key].show
+        );
+        this.selectedQualityFilters = this.effKeys
+          .filter((key) => cfg.arg_eff[key].show)
+          .map((key) => cfg.arg_eff[key].label.toLowerCase());
 
-      // If model data is already present, generate indices for display
-      if (this.modelOutput) {
-        this.indices = this.generateIndices();
-      }
-    });
+        // If model data is already present, generate indices for display
+        if (this.modelOutput) {
+          this.indices = this.generateIndices();
+        }
+      });
   }
 
   ngOnChanges(changes: SimpleChanges): void {
