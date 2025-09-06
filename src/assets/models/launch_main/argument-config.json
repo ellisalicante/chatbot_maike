@@ -2,7 +2,7 @@
   "arg_type": {
     "Claim": {
       "label": "Claim",
-      "color": "#C5E1A5",
+      "color": "#FFB300",
       "show": true
     },
     "Premise": {
