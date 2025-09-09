@@ -3,7 +3,7 @@ import { Component, HostListener, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
-import { AlertController, MenuController, ModalController } from '@ionic/angular';
+import { AlertController, MenuController, ModalController } from '@ionic/angular/standalone';
 import {
   IonApp,
   IonButton,
@@ -18,7 +18,6 @@ import {
   IonLoading,
   IonMenu,
   IonMenuToggle,
-  IonNote,
   IonPopover,
   IonSegment,
   IonSegmentButton,
@@ -101,14 +100,12 @@ import {
     IonSegment,
     IonSegmentButton,
     IonLoading,
-    IonNote,
     ChatContentComponent,
     EssayInputComponent,
     EssayEditorComponent,
     EssayAnalysisComponent,
     VersionHistoryModalComponent,
-  ],
-  providers: [MenuController, ModalController],
+  ]
 })
 export class ChatPage implements OnInit {
   // #region UI state

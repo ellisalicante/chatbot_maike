@@ -32,7 +32,6 @@ import { EssayVersion } from '../../interfaces/essay-version.model';
     IonItem,
     IonLabel
   ],
-  providers: [ModalController, ToastController],
   templateUrl: './version-history-modal.component.html',
   styleUrls: ['./version-history-modal.component.scss']
 })

@@ -9,9 +9,7 @@ import {
   sendPasswordResetEmail 
 } from 'firebase/auth';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root'})
 export class AuthService {
   private auth = getAuth();
 
