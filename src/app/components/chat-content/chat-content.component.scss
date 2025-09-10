@@ -163,7 +163,7 @@ body.dark .chat-content {
 .voice-overlay {
   position: absolute;
   inset: 0;
-  background: color-mix(in srgb, var(--ion-background-color) 50%, transparent);
+  background: color-mix(in srgb, var(--ion-color-secondary-contrast) 70%, transparent);
   z-index: 1000;
   display: flex;
   align-items: center;
