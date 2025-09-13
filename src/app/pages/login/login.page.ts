@@ -98,20 +98,21 @@ export class LoginPage {
    * Log in with email and password.
    * Creates or updates the corresponding Firestore user document.
    */
-  loginWithEmail(): void {
+  async loginWithEmail(): Promise<void> {
     if (!this.email.trim() || !this.password.trim()) {
       this.logMessage = 'Please enter email and password.';
       return;
     }
     if (this.emailError || this.passwordError) return;
 
-    this.authService.signIn(this.email, this.password)
-      .then(async cred => {
-        const user = cred.user!;
-        await this.ensureUserDoc(user);
-        this.router.navigate(['/chat']);
-      })
-      .catch(err => this.logMessage = `Login error: ${err.message}`);
+    try {
+      await this.authService.signOut();
+      const cred = await this.authService.signIn(this.email, this.password);
+      await this.ensureUserDoc(cred.user!);
+      await this.router.navigate(['/chat']);
+    } catch (err: any) {
+      this.logMessage = `Login error: ${err.message}`;
+    }
   }
 
   /**
