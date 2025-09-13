@@ -1,17 +1,17 @@
 import { CommonModule, Location } from '@angular/common';
-import { Component, HostListener, OnInit } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { AlertController, MenuController, ModalController } from '@ionic/angular/standalone';
 import {
   IonApp,
+  IonAvatar,
   IonButton,
   IonButtons,
   IonContent,
   IonHeader,
   IonIcon,
-  IonImg,
   IonItem,
   IonLabel,
   IonList,
@@ -33,7 +33,7 @@ import {
 
 import { getAuth } from 'firebase/auth';
 import { doc, getDoc, serverTimestamp, Timestamp } from 'firebase/firestore';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, Subject, takeUntil } from 'rxjs';
 
 import { ChatMessage } from 'src/app/interfaces/chat-message.model';
 import { EssayVersion } from 'src/app/interfaces/essay-version.model';
@@ -78,6 +78,7 @@ import {
     CommonModule,
     FormsModule,
     IonApp,
+    IonAvatar,
     IonContent,
     IonHeader,
     IonToolbar,
@@ -88,7 +89,6 @@ import {
     IonList,
     IonSplitPane,
     IonButtons,
-    IonImg,
     IonIcon,
     IonMenuToggle,
     IonSpinner,
@@ -104,15 +104,22 @@ import {
     EssayInputComponent,
     EssayEditorComponent,
     EssayAnalysisComponent,
-    VersionHistoryModalComponent,
+    VersionHistoryModalComponent
   ]
 })
-export class ChatPage implements OnInit {
+export class ChatPage implements OnInit, OnDestroy {
+  // #region Constants
+  /** Desktop breakpoint used to drive responsive UI state. */
+  private static readonly DESKTOP_MIN_WIDTH = 769;
+  /** Sender label used by the chat UI for AI messages. */
+  private readonly BOT_SENDER: ChatMessage['sender'] = 'AI';
+  // #endregion
+
   // #region UI state
   /** Collapsed state of the side menu (mobile-first). */
   menuCollapsed = true;
   /** Responsive flag used to conditionally open the menu on desktop. */
-  isDesktop = window.innerWidth >= 769;
+  isDesktop = window.innerWidth >= ChatPage.DESKTOP_MIN_WIDTH;
   /** Initial full-page loading while fetching profile/essays. */
   isLoading = true;
   /** Spinner for essay-level loading states (e.g., switching essay). */
@@ -136,6 +143,11 @@ export class ChatPage implements OnInit {
   userEssays: Essay[] = [];
   // #endregion
 
+  // #region Avatar state
+  /** Resolved avatar src used by the template; falls back to local placeholder. */
+  avatarSrc: string = 'assets/images/avatar.png';
+  // #endregion
+
   // #region Essay / Chat state
   /** Current essay Firestore id. */
   currentEssayId: string | null = null;
@@ -143,12 +155,12 @@ export class ChatPage implements OnInit {
   currentVersionId: string | null = null;
   /** Essay title shown in header and sent to the model. */
   essayTitle = '';
-  /** Live draft bound to editor (prevents losing edits when switching tabs) */
+  /** Live draft bound to editor (prevents losing edits when switching tabs). */
   draftEssayContent = '';
-  /** Last submitted essay (used for analysis, versions, etc.) */
+  /** Last submitted essay (used for analysis, versions, etc.). */
   submittedEssay = '';
   /** All versions for the current essay (newest first). */
-  essayVersions: EssayVersion[] = []; // Wrapped Firestore versions
+  essayVersions: EssayVersion[] = [];
   /** Chat messages for the current essay. */
   messages: ChatMessage[] = [];
   // #endregion
@@ -167,27 +179,27 @@ export class ChatPage implements OnInit {
   private lastMemory: any = {};
   // #endregion
 
-  // #region Constants
-  /** Sender label used by the chat UI for AI messages. */
-  private readonly BOT_SENDER: ChatMessage['sender'] = 'AI';
-  // #endregion
-
   // #region Theme state
   /** Current theme selection shown in the UI. */
   themeMode: ThemeMode = 'system';
   // #endregion
 
+  // #region Lifecycle helpers
+  /** Notifier to clean up subscriptions on destroy. */
+  private readonly destroy$ = new Subject<void>();
+  // #endregion
+
   constructor(
-    private menuController: MenuController,
-    private alertController: AlertController,
-    private modalController: ModalController,
-    private authService: AuthService,
-    private firestoreService: FirestoreService,
-    private analysisService: ModelApiService,
-    private route: ActivatedRoute,
-    private router: Router,
-    private location: Location,
-    private theme: ThemeService
+    private readonly menuController: MenuController,
+    private readonly alertController: AlertController,
+    private readonly modalController: ModalController,
+    private readonly authService: AuthService,
+    private readonly firestoreService: FirestoreService,
+    private readonly analysisService: ModelApiService,
+    private readonly route: ActivatedRoute,
+    private readonly router: Router,
+    private readonly location: Location,
+    private readonly theme: ThemeService
   ) {}
 
   // #region Lifecycle
@@ -200,46 +212,56 @@ export class ChatPage implements OnInit {
     this.openMenuIfDesktop();
     this.isLoading = false;
 
-    this.route.paramMap.subscribe(async (params) => {
-      const essayId = params.get('id');
+    // Subscribe to :id changes and load the appropriate essay
+    this.route.paramMap
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(async (params) => {
+        const essayId = params.get('id');
 
-      if (essayId) {
-        // Load the essay requested in the URL
-        await this.loadEssayById(essayId);
-        return;
-      }
+        if (essayId) {
+          await this.loadEssayById(essayId);
+          return;
+        }
 
-      // If no id in URL, pick the most recently modified essay if any
-      if (!this.userEssays.length) {
-        await this.loadUserEssays();
-      }
+        // If no id in URL, pick the most recently modified essay if any
+        if (!this.userEssays.length) {
+          await this.loadUserEssays();
+        }
 
-      if (this.userEssays.length) {
-        const latest = [...this.userEssays].sort(
-          (a, b) => toMillis(b.lastModified) - toMillis(a.lastModified))[0];
-        await this.selectEssay(latest);
-      } else {
-        this.newChat();
-      }
-    });
+        if (this.userEssays.length) {
+          const latest = [...this.userEssays].sort(
+            (a, b) => toMillis(b.lastModified) - toMillis(a.lastModified)
+          )[0];
+          await this.selectEssay(latest);
+        } else {
+          this.newChat();
+        }
+      });
+  }
+
+  /** Clean up subscriptions. */
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   /** Keep desktop/mobile state in sync with window size. */
   @HostListener('window:resize')
   onResize(): void {
-    this.isDesktop = window.innerWidth >= 769;
+    this.isDesktop = window.innerWidth >= ChatPage.DESKTOP_MIN_WIDTH;
     this.openMenuIfDesktop();
   }
   // #endregion
 
   // #region Loader helpers
   /** Open the overlay loader with custom message. */
-  private startLoader(msg: string) {
+  private startLoader(msg: string): void {
     this.loaderMessage = msg;
     this.showLoader = true;
   }
+
   /** Close the overlay loader. */
-  private stopLoader() {
+  private stopLoader(): void {
     this.showLoader = false;
   }
 
@@ -259,7 +281,7 @@ export class ChatPage implements OnInit {
 
   // #region Error helper
   /** Show an alert to the user when an error occurs. */
-  private async showError(message: string) {
+  private async showError(message: string): Promise<void> {
     const alert = await this.alertController.create({
       header: 'Error',
       message,
@@ -314,11 +336,10 @@ export class ChatPage implements OnInit {
 
     try {
       await this.withLoader('Analyzing essay...', async () => {
-        const ts = serverTimestamp();
+        const ts = serverTimestamp() as Timestamp;
         const isFirstSubmission = !this.currentEssayId;
 
-        await this.upsertVersion(isFirstSubmission, content, ts as Timestamp);
-
+        await this.upsertVersion(isFirstSubmission, content, ts);
         await this.loadVersions();
 
         const versionsForPayload: EssayVersion[] = isFirstSubmission ? [] : this.essayVersions;
@@ -334,7 +355,7 @@ export class ChatPage implements OnInit {
             })
           )
         );
-        
+
         await this.postAIMessage(out.final_output ?? 'No final output');
         this.analysisResult = mergeModelOutput(this.analysisResult, out);
         await this.saveAnalysisSnapshot(out);
@@ -358,7 +379,7 @@ export class ChatPage implements OnInit {
     ts: Timestamp
   ): Promise<void> {
     if (isFirst) {
-      const essayRef = await this.firestoreService.addEssay(this.uid, {
+      const essayRef = await this.firestoreService.addEssay(this.uid!, {
         title: this.essayTitle,
         versionsCount: 1,
         lastModified: ts,
@@ -366,7 +387,7 @@ export class ChatPage implements OnInit {
       this.currentEssayId = essayRef.id;
 
       const vref = await this.firestoreService.addVersion(
-        this.uid,
+        this.uid!,
         this.currentEssayId,
         {
           versionNo: 0,
@@ -385,7 +406,7 @@ export class ChatPage implements OnInit {
     } else {
       const next = this.essayVersions.length;
       const vref = await this.firestoreService.addVersion(
-        this.uid,
+        this.uid!,
         this.currentEssayId!,
         {
           versionNo: next,
@@ -394,7 +415,7 @@ export class ChatPage implements OnInit {
       );
       this.currentVersionId = vref.id;
 
-      await this.firestoreService.updateEssay(this.uid, this.currentEssayId!, {
+      await this.firestoreService.updateEssay(this.uid!, this.currentEssayId!, {
         versionsCount: next + 1,
         lastModified: serverTimestamp() as any,
       });
@@ -416,7 +437,9 @@ export class ChatPage implements OnInit {
    * Keeps the address bar in sync and updates the title.
    */
   private async applyEssaySelection(essay: Essay): Promise<void> {
-    this.location.replaceState(`/chat/${essay.id}`);
+    if (essay?.id && this.currentEssayId !== essay.id) {
+      this.location.replaceState(`/chat/${essay.id}`);
+    }
     this.essayTitle = essay.title;
   }
 
@@ -426,6 +449,7 @@ export class ChatPage implements OnInit {
    */
   async onCreateEssay(data: { title: string; content: string }): Promise<void> {
     this.essayTitle = data.title;
+
     if (!this.isDesktop) {
       this.menuCollapsed = true;
       await this.menuController.close('main-menu');
@@ -443,6 +467,8 @@ export class ChatPage implements OnInit {
    * Uses replaceState to avoid polluting navigation history.
    */
   async selectEssay(essay: Essay): Promise<void> {
+    if (!essay?.id) return;
+
     if (!this.isDesktop) {
       this.menuCollapsed = true;
       await this.menuController.close('main-menu');
@@ -471,7 +497,7 @@ export class ChatPage implements OnInit {
             const idx = this.userEssays.findIndex((e) => e.id === essay.id);
             const nextEssay = idx >= 0 ? this.userEssays[idx + 1] || this.userEssays[idx - 1] : undefined;
 
-            await this.firestoreService.deleteEssay(this.uid, essay.id);
+            await this.firestoreService.deleteEssay(this.uid!, essay.id);
             await this.loadUserEssays();
 
             if (this.currentEssayId === essay.id) {
@@ -495,6 +521,7 @@ export class ChatPage implements OnInit {
       ...v,
       content: unwrapParaBody(v.content),
     }));
+
     const modal = await this.modalController.create({
       component: VersionHistoryModalComponent,
       componentProps: { versions: versionsForUI },
@@ -506,10 +533,7 @@ export class ChatPage implements OnInit {
   // #endregion
 
   // #region UI actions
-  /**
-   * Reset all in-memory state to start a brand-new chat/essay.
-   * Closes the menu on mobile to keep the view tidy.
-   */
+  /** Reset all in-memory state to start a brand-new chat/essay. */
   newChat(): void {
     if (!this.isDesktop) {
       this.menuCollapsed = true;
@@ -552,11 +576,11 @@ export class ChatPage implements OnInit {
   }
 
   /** Handle theme segment change, defaulting to "system". */
-  onThemeSegmentChange(ev: CustomEvent<SegmentChangeEventDetail>) {
-  const value = ev.detail.value as ThemeMode | undefined;
-  const mode: ThemeMode = value ?? 'system';
-  this.setThemeMode(mode);
-}
+  onThemeSegmentChange(ev: CustomEvent<SegmentChangeEventDetail>): void {
+    const value = ev.detail.value as ThemeMode | undefined;
+    const mode: ThemeMode = value ?? 'system';
+    this.setThemeMode(mode);
+  }
 
   /** Apply theme mode via ThemeService and update local state. */
   setThemeMode(mode: ThemeMode): void {
@@ -588,22 +612,86 @@ export class ChatPage implements OnInit {
     }
   }
 
+  /**
+   * Normalize photo URLs (e.g., Google photoURL) to a stable size.
+   * This helps prevent intermittent 302/resize issues that can break loaders.
+   */
+  private normalizePhotoUrl(url?: string | null): string | null {
+    if (!url) return null;
+    if (/^https?:\/\/.*googleusercontent\.com\//.test(url)) {
+      if (!/[?&]sz=/.test(url) && !/=s\d+-c$/.test(url)) {
+        url += (url.includes('?') ? '&' : '?') + 'sz=64';
+      }
+    }
+    return url;
+  }
+
+  /**
+   * Preload and verify that an image URL is reachable.
+   * If it fails (load error or timeout), caller can fallback to a placeholder.
+   */
+  private validatePhotoUrl(url: string, timeoutMs = 7000): Promise<boolean> {
+    return new Promise<boolean>((resolve) => {
+      try {
+        const img = new Image();
+        const timer = setTimeout(() => cleanup(false), timeoutMs);
+
+        const cleanup = (ok: boolean) => {
+          clearTimeout(timer);
+          img.onload = null;
+          img.onerror = null;
+          resolve(ok);
+        };
+
+        img.onload = () => cleanup(true);
+        img.onerror = () => cleanup(false);
+        img.src = url;
+      } catch {
+        resolve(false);
+      }
+    });
+  }
+
   /** Load the `users/{uid}` profile document once at boot. */
   private async loadUserProfile(): Promise<void> {
     if (!this.uid) return;
+
     const ref = doc(db, 'users', this.uid);
     const snap = await getDoc(ref);
-    if (snap.exists()) {
-      this.userProfile = {
-        id: snap.id,
-        ...(snap.data() as Omit<UserProfile, 'id'>),
-      };
+
+    if (!snap.exists()) {
+      // No profile doc: use placeholder
+      this.avatarSrc = 'assets/images/avatar.png';
+      return;
     }
+
+    // Keep the full object shape but normalize/verify photoUrl for robustness
+    const rawData = snap.data() as Omit<UserProfile, 'id'>;
+    const normalizedPhoto = this.normalizePhotoUrl((rawData as any).photoUrl);
+
+    let finalPhoto: string | null = normalizedPhoto ?? null;
+
+    // Try to pre-validate the avatar URL; if it fails, fallback to null
+    if (finalPhoto) {
+      const ok = await this.validatePhotoUrl(finalPhoto);
+      if (!ok) finalPhoto = null;
+    }
+
+    this.userProfile = {
+      id: snap.id,
+      ...rawData,
+      // Override photoUrl with a normalized/verified value.
+      photoUrl: finalPhoto,
+    } as UserProfile;
+
+    // Update the bound avatar src (fallback to local asset if null)
+    this.avatarSrc = this.userProfile.photoUrl || 'assets/images/avatar.png';
   }
 
   /** Load and cache the list of essays for the sidebar. */
   private async loadUserEssays(): Promise<void> {
     if (!this.uid) return;
+
     const essays = await this.firestoreService.getUserEssays(this.uid);
     this.userEssays = essays.map((e) => ({
       id: e.id,
@@ -623,7 +711,7 @@ export class ChatPage implements OnInit {
   private async loadEssayById(id: string): Promise<void> {
     this.loadingEssay = true;
     this.currentEssayId = id;
-    this.currentVersionId = null; 
+    this.currentVersionId = null;
 
     this.selectedEssaySegment = 'editor';
     this.selectedTab = 'editor';
@@ -640,6 +728,7 @@ export class ChatPage implements OnInit {
 
       // Sync editor content with the selected (or latest) version
       const selected = this.essayVersions.find(v => v.id === this.currentVersionId) ?? this.essayVersions[0] ?? null;
+
       this.currentVersionId = selected?.id ?? this.currentVersionId;
 
       // Unwrap text for editor and keep both draft and submitted in sync
@@ -662,11 +751,9 @@ export class ChatPage implements OnInit {
 
       // Keep freshest memory in component and analysis result
       this.lastMemory = pickFreshMemory(docLastMemory, this.analysisResult);
-      if (this.analysisResult)
-        this.analysisResult = {
-          ...this.analysisResult,
-          memory: this.lastMemory,
-        };
+      if (this.analysisResult) {
+        this.analysisResult = { ...this.analysisResult, memory: this.lastMemory };
+      }
     } finally {
       this.loadingEssay = false;
     }
@@ -677,7 +764,13 @@ export class ChatPage implements OnInit {
    * If no currentVersionId, fallback to latest automatically.
    */
   private async loadVersions(): Promise<void> {
-    const versions = await this.firestoreService.getEssayVersions(this.uid!, this.currentEssayId!);
+    if (!this.uid || !this.currentEssayId) {
+      this.essayVersions = [];
+      this.analysisResult = null;
+      return;
+    }
+
+    const versions = await this.firestoreService.getEssayVersions(this.uid, this.currentEssayId);
 
     // Keep newest first
     this.essayVersions = sortVersionsDesc(versions);
@@ -690,11 +783,7 @@ export class ChatPage implements OnInit {
     // Hydrate analysis for the selected version (if any)
     const current = this.essayVersions.find(v => v.id === this.currentVersionId) ?? null;
     const hydrated = analysisFromVersion(current);
-    if (hydrated) {
-      this.analysisResult = hydrated;
-    } else {
-      this.analysisResult = null;
-    }
+    this.analysisResult = hydrated ?? null;
   }
 
   /**
@@ -706,19 +795,13 @@ export class ChatPage implements OnInit {
       this.messages = [];
       return;
     }
-    const msgs = await this.firestoreService.getChatMessages(
-      this.uid,
-      this.currentEssayId
-    );
+    const msgs = await this.firestoreService.getChatMessages(this.uid, this.currentEssayId);
     this.messages = orderMessagesAscending(msgs);
   }
   // #endregion
 
   // #region Persistence helpers
-  /**
-   * Persist an AI message and then refresh the in-memory message list.
-   * Keeps the chat UI up-to-date after model responses.
-   */
+  /** Persist an AI message and then refresh the in-memory message list. */
   private async postAIMessage(text: string): Promise<void> {
     await this.addMessage({ sender: this.BOT_SENDER, text });
     await this.loadMessages();
@@ -731,15 +814,13 @@ export class ChatPage implements OnInit {
   private async addMessage(
     partial: Pick<ChatMessage, 'sender' | 'text'>
   ): Promise<void> {
+    if (!this.uid || !this.currentEssayId) return;
+
     const msg: ChatMessage = {
       ...partial,
       timestamp: serverTimestamp() as unknown as Timestamp,
     };
-    await this.firestoreService.addChatMessage(
-      this.uid!,
-      this.currentEssayId!,
-      msg
-    );
+    await this.firestoreService.addChatMessage(this.uid, this.currentEssayId, msg);
   }
 
   /**
@@ -781,6 +862,7 @@ export class ChatPage implements OnInit {
    */
   private async persistLastMemory(memory: any): Promise<void> {
     if (!this.uid || !this.currentEssayId) return;
+
     try {
       this.lastMemory = memory ?? {};
       await this.firestoreService.updateEssay(this.uid, this.currentEssayId, {
@@ -789,6 +871,15 @@ export class ChatPage implements OnInit {
       });
     } catch (e) {
       console.error('Failed to persist lastMemory:', e);
+    }
+  }
+  // #endregion
+
+  // #region Avatar helpers
+  /** Fallback to local placeholder when the <img> errors. */
+  onAvatarError(): void {
+    if (this.avatarSrc !== 'assets/images/avatar.png') {
+      this.avatarSrc = 'assets/images/avatar.png';
     }
   }
   // #endregion

@@ -199,11 +199,12 @@
               [attr.aria-controls]="'profile-popover'"
               [attr.aria-label]="'Open profile menu'"
               [attr.title]="'Open profile menu'">
-              <ion-img
-                [src]="userProfile?.photoUrl || 'assets/images/avatar.png'"
-                class="header-image"
-                [attr.alt]="'User profile picture'">
-              </ion-img>
+              <ion-avatar class="header-avatar">
+                <img
+                  [src]="avatarSrc"
+                  alt="User profile picture"
+                  (error)="onAvatarError()"/>
+              </ion-avatar>
             </ion-button>
             <!-- Popover with profile info and logout -->
             <ion-popover
