@@ -45,10 +45,6 @@ ion-content::part(scroll)::-webkit-scrollbar-track {
     background: transparent;
 }
 
-ion-content::part(scroll) {
-  overflow: hidden !important;
-}
-
 ion-toolbar {
     --min-height: 48px;
 }
