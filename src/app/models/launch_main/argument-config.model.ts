@@ -9,7 +9,7 @@ export interface ArgumentConfig {
     show: boolean;
   }>;
   /**
-   * Mapping from an effectiveness key (e.g. "0", "1") to its
+   * Mapping from an effectiveness key (e.g. "weak", "strong") to its
    * label, color and a flag indicating whether to show it.
    */
   arg_eff: Record<string, {

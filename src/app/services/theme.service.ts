@@ -1,20 +1,20 @@
 import { Injectable, NgZone } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 
-/** Saved user preference */
+/** Saved user preference for theme */
 export type ThemeMode = 'system' | 'light' | 'dark';
-/** Theme actually applied */
+/** Theme actually applied to the app */
 export type EffectiveTheme = 'light' | 'dark';
 
 const STORAGE_KEY = 'themeMode';
 
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
-  /** System dark query */
+  /** System dark mode media query */
   private media: MediaQueryList = window.matchMedia?.('(prefers-color-scheme: dark)') as MediaQueryList;
 
-  private pref: ThemeMode = 'system';
-  private effective: EffectiveTheme = 'light';
+  private pref: ThemeMode = 'system';           // User preference
+  private effective: EffectiveTheme = 'light';  // Applied theme
 
   private pref$ = new BehaviorSubject<ThemeMode>(this.pref);
   private effective$ = new BehaviorSubject<EffectiveTheme>(this.effective);
@@ -23,40 +23,44 @@ export class ThemeService {
     // Apply saved preference on startup
     this.loadFromStorageAndApply();
 
-    // React to system changes when pref = system
+    // React to system dark/light changes when pref = 'system'
     const handler = (e: MediaQueryListEvent) => {
       if (this.pref === 'system') this.zone.run(() => this.apply(e.matches ? 'dark' : 'light'));
     };
+
     if (this.media?.addEventListener) this.media.addEventListener('change', handler);
     else (this.media as any)?.addListener?.(handler);
   }
 
-  /** Effective theme stream */
+  /** Observable stream of the effective theme */
   theme$(): Observable<EffectiveTheme> {
     return this.effective$.asObservable();
   }
 
-  /** Preference stream */
+  /** Observable stream of the user's theme preference */
   mode$(): Observable<ThemeMode> {
     return this.pref$.asObservable();
   }
 
-  /** Current effective theme */
+  /** Get the currently applied effective theme */
   getEffective(): EffectiveTheme {
     return this.effective;
   }
 
-  /** Current preference */
+  /** Get the currently saved user preference */
   getMode(): ThemeMode {
     return this.pref;
   }
 
-  /** Re-read storage and apply */
+  /** Re-read theme preference from storage and apply */
   loadTheme(): void {
     this.loadFromStorageAndApply();
   }
 
-  /** Set preference and apply */
+  /**
+   * Set the user's theme preference and apply it.
+   * @param mode The desired theme preference
+   */
   setMode(mode: ThemeMode): void {
     this.pref = mode;
     try { localStorage.setItem(STORAGE_KEY, mode); } catch {}
@@ -66,7 +70,7 @@ export class ThemeService {
     this.apply(isDark ? 'dark' : 'light');
   }
 
-  /** Read storage and apply now */
+  /** Load preference from local storage and apply immediately */
   private loadFromStorageAndApply(): void {
     let saved: ThemeMode = 'system';
     try {
@@ -81,7 +85,10 @@ export class ThemeService {
     this.apply(isDark ? 'dark' : 'light');
   }
 
-  /** Apply effective theme and notify */
+  /**
+   * Apply the effective theme and update the DOM and observables.
+   * @param theme The effective theme to apply
+   */
   private apply(theme: EffectiveTheme): void {
     this.effective = theme;
     this.effective$.next(theme);

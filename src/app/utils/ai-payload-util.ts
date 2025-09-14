@@ -9,26 +9,26 @@ const PARA_BODY_RE = /<\s*para-body\s*>[\s\S]*<\s*\/\s*para-body\s*>/i;
 const PARA_BODY_EXTRACT_RE = /<\s*para-body\s*>([\s\S]*?)<\s*\/\s*para-body\s*>/i;
 
 /* #region Timestamp helpers */
-/** Normalize Firebase Timestamp-like values into millis for sorting (kept private). */
+/** Normalize Firebase Timestamp-like values into millis for sorting. */
 export function toMillis(ts: any): number {
   return typeof ts?.toMillis === 'function' ? ts.toMillis() : 0;
 }
 /* #endregion */
 
 /* #region Message helpers */
-/** Returns a new array ordered by timestamp ascending (oldest → newest). */
+/** Returns a new array of messages ordered by timestamp ascending (oldest → newest). */
 export function orderMessagesAscending(messages: ChatMessage[] = []): ChatMessage[] {
   return [...messages].sort((a, b) => toMillis(a.timestamp) - toMillis(b.timestamp));
 }
 /* #endregion */
 
 /* #region Para-body helpers */
-/** Returns true if text already has a <para-body>…</para-body> wrapper. */
+/** Returns true if text is already wrapped with <para-body>. */
 function isWrappedWithParaBody(text: string): boolean {
   return PARA_BODY_RE.test(text ?? '');
 }
 
-/** Ensures the essay is wrapped once with <para-body>…</para-body>. */
+/** Wraps text in a single <para-body>…</para-body> wrapper. */
 export function wrapParaBody(text: string): string {
   if (!text) return '<para-body></para-body>';
   return isWrappedWithParaBody(text) ? text : `<para-body>${text}</para-body>`;
@@ -60,10 +60,10 @@ export function stringifyMaybeJson(val: any): string {
 }
 /* #endregion */
 
-/* #region Chat / versions payload */
+/* #region Chat / versions payload helpers */
 /**
- * Builds chat_history as {"0":[{role,content}], "1":[{...}], ...}.
- * Ordered by timestamp ascending (model consumes chronological order).
+ * Builds chat_history as {"0":[{role,content}], "1":[...], ...} for the model.
+ * Ordered by timestamp ascending.
  */
 function buildChatHistory(
   messages: ChatMessage[] = []
@@ -76,7 +76,7 @@ function buildChatHistory(
   return rec;
 }
 
-/** Builds essay_versions as {"0":"<para-body>…</para-body>", …} from version list. */
+/** Builds essay_versions as {"0":"<para-body>…</para-body>", ...} from version list. */
 function buildEssayVersions(versions: EssayVersion[] = []): Record<string, string> {
   const rec: Record<string, string> = {};
   for (const v of versions) {
@@ -108,6 +108,7 @@ function toModelInputBase(params: {
   };
 }
 
+/** Prepares ModelInput for analysis endpoint. */
 export function toModelInputForAnalyze(params: {
   question: string;
   essayRaw: string;
@@ -118,6 +119,7 @@ export function toModelInputForAnalyze(params: {
   return toModelInputBase(params);
 }
 
+/** Prepares ModelInput for chat/message endpoint. */
 export function toModelInputForMessage(params: {
   question: string;
   essayRaw: string;
@@ -173,7 +175,7 @@ function fromAnalysisSnapshot(raw: any): ModelOutput {
   };
 }
 
-/** Convenience: if the version has `analysis`, return a hydrated ModelOutput, else null. */
+/** Returns hydrated ModelOutput if version has analysis; otherwise null. */
 export function analysisFromVersion(version?: EssayVersion | null): ModelOutput | null {
   if (!version?.analysis) return null;
   return fromAnalysisSnapshot(version.analysis as any);
@@ -182,8 +184,8 @@ export function analysisFromVersion(version?: EssayVersion | null): ModelOutput 
 
 /* #region Memory helpers */
 /**
- * Picks the freshest memory: essay-level if defined, else from analysisResult, else {}.
- * Use this to avoid repeating nullish coalescing chains in components.
+ * Picks the freshest memory: essay-level if defined, else analysisResult, else {}.
+ * Helps avoid repeating nullish coalescing chains in components.
  */
 export function pickFreshMemory(
   essayLevelMemory: any,

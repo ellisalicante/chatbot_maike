@@ -13,7 +13,7 @@ import {
 import { User } from 'firebase/auth';
 import { doc, setDoc, getDoc, serverTimestamp } from 'firebase/firestore';
 import { AuthService } from 'src/app/services/auth.service';
-import { db } from 'src/main'; // Import your Firestore instance
+import { db } from 'src/main'; // Firestore instance
 
 @Component({
   selector: 'app-login',
@@ -23,19 +23,25 @@ import { db } from 'src/main'; // Import your Firestore instance
   imports: [ CommonModule, FormsModule, IonInput, IonList, IonItem, IonButton, IonContent, IonIcon ],
 })
 export class LoginPage {
-  // Two-way bound model properties for the login form
+  /** Two-way bound model property for email input */
   email: string = '';
+
+  /** Two-way bound model property for password input */
   password: string = '';
 
-  // Controls whether password is shown or hidden
+  /** Controls whether password is visible */
   showPassword = false;
+
+  /** Current input type for password field ('text' or 'password') */
   passwordType = 'password';
 
-  // Validation error messages for the form fields
+  /** Validation error message for email input */
   emailError = '';
+
+  /** Validation error message for password input */
   passwordError = '';
 
-  // General log message for feedback to the user
+  /** General feedback message displayed to user */
   logMessage = '';
 
   constructor(
@@ -43,18 +49,13 @@ export class LoginPage {
     private authService: AuthService
   ) {}
 
-  /**
-   * Toggle password visibility in the input field.
-   */
+  /** Toggle visibility of password input field */
   toggleShowPassword(): void {
     this.showPassword = !this.showPassword;
     this.passwordType = this.showPassword ? 'text' : 'password';
   }
 
-  /**
-   * Validate the email format using a simple regex.
-   * Sets emailError if format is invalid.
-   */
+  /** Validate email format using regex and set emailError if invalid */
   checkEmail(email: string): void {
     const emailRegex = /^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$/;
     this.emailError = emailRegex.test(email)
@@ -62,18 +63,17 @@ export class LoginPage {
       : 'Please enter a valid email address.';
   }
 
-  /**
-   * Validate password strength:
-   * at least 8 chars, uppercase, lowercase, number, special char.
-   */
+  /** Validate password strength: min 8 chars, upper, lower, number, special */
   checkPassword(password: string): void {
     const regex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/;
-    this.passwordError = regex.test(password) ? '' : 'Your password must be at least 8 characters long and include an uppercase letter, a lowercase letter, a number, and a special character.';
+    this.passwordError = regex.test(password)
+      ? ''
+      : 'Your password must be at least 8 characters long and include an uppercase letter, a lowercase letter, a number, and a special character.';
   }
 
   /**
-   * Ensure that a Firestore document exists for the user.
-   * Creates it on first login and preserves createdAt timestamp.
+   * Ensure a Firestore user document exists
+   * Creates document on first login, preserves createdAt timestamp
    */
   private async ensureUserDoc(user: User) {
     const userRef = doc(db, 'users', user.uid);
@@ -87,7 +87,6 @@ export class LoginPage {
         email: user.email,
         photoUrl: user.photoURL || null,
         displayName: user.displayName || null,
-        // Access createdAt via index signature to satisfy TS
         createdAt: isNew ? serverTimestamp() : data['createdAt']
       },
       { merge: true }
@@ -95,8 +94,8 @@ export class LoginPage {
   }
 
   /**
-   * Log in with email and password.
-   * Creates or updates the corresponding Firestore user document.
+   * Log in with email and password
+   * Updates or creates Firestore user document and navigates to chat
    */
   async loginWithEmail(): Promise<void> {
     if (!this.email.trim() || !this.password.trim()) {
@@ -116,8 +115,8 @@ export class LoginPage {
   }
 
   /**
-   * Log in using Google OAuth.
-   * Also creates or updates the Firestore user document.
+   * Log in using Google OAuth
+   * Also updates or creates Firestore user document
    */
   loginWithGoogle(): void {
     this.authService.signInWithGoogle()
@@ -130,8 +129,8 @@ export class LoginPage {
   }
 
   /**
-   * Register a new user with email/password.
-   * On success, creates the Firestore user document.
+   * Register a new user with email/password
+   * Creates Firestore user document on success
    */
   signup(): void {
     if (!this.email.trim() || !this.password.trim()) {
@@ -152,9 +151,7 @@ export class LoginPage {
       .catch(err => this.logMessage = `Signup error: ${err.message}`);
   }
 
-  /**
-   * Send a password reset email to the entered address.
-   */
+  /** Send password reset email to entered email */
   forgotPassword(): void {
     if (!this.email.trim()) {
       this.logMessage = 'Please enter your email to reset your password.';

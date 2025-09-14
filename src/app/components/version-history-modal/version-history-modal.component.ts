@@ -36,40 +36,50 @@ import { EssayVersion } from '../../interfaces/essay-version.model';
   styleUrls: ['./version-history-modal.component.scss']
 })
 export class VersionHistoryModalComponent implements OnInit {
-  @Input() versions: EssayVersion[] = [];    // Input list of essay versions
+  /** Input list of essay versions */
+  @Input() versions: EssayVersion[] = [];
+
+  /** Currently selected version */
   selectedVersion: EssayVersion | null = null;
 
+  /** Modal controller for dismissing the modal */
   private modalCtrl = inject(ModalController);
+
+  /** Toast controller for showing copy confirmation */
   private toastCtrl = inject(ToastController);
 
+  /** Initialize component and select first version by default */
   ngOnInit(): void {
-    // Select first version by default if available
     if (this.versions && this.versions.length > 0) {
       this.selectedVersion = this.versions[0];
     }
   }
 
-  // Dismiss the modal dialog
+  /** Dismiss the modal dialog */
   dismiss(): void {
     this.modalCtrl.dismiss();
   }
 
-  // Mark a version as selected
+  /** Mark a version as selected */
   selectVersion(version: EssayVersion): void {
     this.selectedVersion = version;
   }
 
-  // Copy selected version content to clipboard and show confirmation
+  /**
+   * Copy selected version content to clipboard
+   * Shows a toast confirmation on success
+   */
   async copyToClipboard(): Promise<void> {
-    if (!this.selectedVersion) {
-      return;
-    }
+    if (!this.selectedVersion) return;
+
     await navigator.clipboard.writeText(this.selectedVersion.content);
+
     const toast = await this.toastCtrl.create({
       message: 'Version content copied successfully.',
       duration: 2000,
       position: 'bottom'
     });
+
     await toast.present();
   }
 }

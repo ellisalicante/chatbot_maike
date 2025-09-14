@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Platform } from '@ionic/angular';
 import { IonButton, IonContent, IonIcon, IonItem, IonTextarea } from '@ionic/angular/standalone';
 import { SpeechRecognition } from '@capacitor-community/speech-recognition';
-import { TextToSpeech }    from '@capacitor-community/text-to-speech';
+import { TextToSpeech } from '@capacitor-community/text-to-speech';
 
 @Component({
   selector: 'app-chat-content',
@@ -25,13 +25,13 @@ export class ChatContentComponent {
   @ViewChild('chatContainer', { static: false })
   private chatContainer!: ElementRef<HTMLDivElement>;
 
-  // Internal storage of chat messages
+  /** Internal storage of chat messages */
   private _messages: Array<{ text: string; sender: string }> = [];
 
   @Input()
   set messages(msgs: Array<{ text: string; sender: string }>) {
     this._messages = msgs;
-    // Scroll to bottom and potentially speak on messages update
+    // Scroll to bottom and optionally read last bot message
     setTimeout(() => {
       this.scrollToBottom();
       if (this.isVoiceModeActive) {
@@ -44,9 +44,7 @@ export class ChatContentComponent {
   @Output() sendMessageEvent = new EventEmitter<string>();
   newMessage = '';
 
-  /**
-   * Current essay ID; exit voice mode if changed
-   */
+  /** Currently selected essay ID; exit voice mode on change */
   private _selectedEssayId: string | null = null;
 
   @Input()
@@ -58,15 +56,17 @@ export class ChatContentComponent {
   }
   get selectedEssayId(): string | null { return this._selectedEssayId; }
 
-  // Flag indicating if voice-chat overlay is open
+  /** Indicates if voice-chat overlay is active */
   isVoiceModeActive = false;
-  // Flag indicating if microphone is currently listening
+
+  /** Indicates if microphone is currently listening */
   isListening = false;
 
+  /** Web Speech API fallback for browser */
   private webRecognition: any;
 
   constructor(private ngZone: NgZone, private platform: Platform) {
-    // Initialize Web Speech API fallback for browsers
+    // Initialize Web Speech API if available
     const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (SR) {
       this.webRecognition = new SR();
@@ -97,7 +97,7 @@ export class ChatContentComponent {
   /** Toggle listening state within voice-chat mode */
   async toggleVoiceChat(): Promise<void> {
     if (!this.isVoiceModeActive) {
-      // First tap enters voice mode
+      // Enter voice mode on first tap
       this.activateVoiceMode();
     } else {
       // Toggle listening on subsequent taps
@@ -151,7 +151,7 @@ export class ChatContentComponent {
     this.isListening = false;
   }
 
-  /** Handle text message send from input */
+  /** Handle sending a text message from input */
   onSendMessage(): void {
     const txt = this.newMessage.trim();
     if (!txt) return;
@@ -164,7 +164,7 @@ export class ChatContentComponent {
     this.sendMessageEvent.emit(text);
   }
 
-  /** Scroll the chat container to the bottom */
+  /** Scroll chat container to the bottom */
   private scrollToBottom(): void {
     if (!this.chatContainer) return;
     this.chatContainer.nativeElement.scrollTop =
@@ -172,7 +172,7 @@ export class ChatContentComponent {
   }
 
   /**
-   * Read aloud the last bot message only when voice-chat is active,
+   * Read aloud the last bot message when voice-chat is active,
    * then resume listening for the student after speaking.
    */
   private async readLastBotMessage(): Promise<void> {
@@ -186,16 +186,16 @@ export class ChatContentComponent {
       } catch (err) {
         console.warn('TTS error', err);
       }
-      // After speaking, resume listening if still in voice mode
+      // Resume listening if still in voice mode
       if (this.isVoiceModeActive) {
         await this.startListening();
       }
 
     } else {
-      // Use Web Speech API for synthesis in browser
+      // Use Web Speech API for browser TTS
       const utterance = new SpeechSynthesisUtterance(last.text);
       utterance.lang = 'en-US';
-      // When TTS ends, resume listening
+      // Resume listening when TTS ends
       utterance.onend = () => {
         if (this.isVoiceModeActive) {
           this.startListening();

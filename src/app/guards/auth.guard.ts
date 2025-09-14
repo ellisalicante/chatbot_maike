@@ -2,10 +2,16 @@ import { Injectable } from '@angular/core';
 import { CanActivate, Router, UrlTree, ActivatedRouteSnapshot } from '@angular/router';
 import { getAuth, User } from 'firebase/auth';
 
-@Injectable({ providedIn: 'root'})
+@Injectable({ providedIn: 'root' })
 export class AuthGuard implements CanActivate {
+
   constructor(private router: Router) {}
 
+  /**
+   * Determines whether a route can be activated based on Firebase authentication state.
+   * @param route The activated route snapshot
+   * @returns True to allow, or UrlTree to redirect
+   */
   async canActivate(route: ActivatedRouteSnapshot): Promise<boolean | UrlTree> {
     const auth = getAuth();
     const user: User | null = auth.currentUser;
@@ -19,8 +25,9 @@ export class AuthGuard implements CanActivate {
     return new Promise(resolve => {
       const unsubscribe = auth.onAuthStateChanged(async (u) => {
         unsubscribe();
+
         if (u) {
-          // User signed in after auth state resolved
+          // User signed in after auth state resolved → check token & redirect if necessary
           resolve(await this.checkTokenAndRedirect(u, route.routeConfig?.path));
         } else {
           // No user signed in
@@ -36,6 +43,12 @@ export class AuthGuard implements CanActivate {
     });
   }
 
+  /**
+   * Check if the user has a valid token and redirect if needed.
+   * @param user Firebase User object
+   * @param currentPath Current route path
+   * @returns True to allow, or UrlTree to redirect
+   */
   private async checkTokenAndRedirect(user: User, currentPath?: string): Promise<boolean | UrlTree> {
     try {
       const token = await user.getIdToken();
@@ -45,15 +58,15 @@ export class AuthGuard implements CanActivate {
           // Authenticated user trying to access login → redirect to chat
           return this.router.createUrlTree(['/chat']);
         } else {
-          // Authenticated user accessing a protected route (chat) → allow
+          // Authenticated user accessing protected route → allow
           return true;
         }
       }
 
-      // User object exists but token could not be retrieved → redirect to login
+      // User exists but token could not be retrieved → redirect to login
       return this.router.createUrlTree(['/login']);
     } catch {
-      // Any error while retrieving token → redirect to login
+      // Any error retrieving token → redirect to login
       return this.router.createUrlTree(['/login']);
     }
   }

@@ -7,16 +7,24 @@ import { ModelOutput } from 'src/app/models/launch_main/model-output.model';
 
 @Injectable({ providedIn: 'root' })
 export class ModelApiService {
-  constructor(private http: HttpClient) {}
-
   private readonly headers = new HttpHeaders({ 'Content-Type': 'application/json' });
 
-  /** POST /analyze (server enforces analysis mode). */
+  constructor(private http: HttpClient) {}
+
+  /**
+   * Send a request to the /analyze endpoint to perform essay analysis.
+   * @param input ModelInput containing essay, messages, versions, and memory
+   * @returns Observable emitting ModelOutput with analysis results
+   */
   analyze(input: ModelInput): Observable<ModelOutput> {
     return this.http.post<ModelOutput>(`${environment.apiUrl}/analyze`, input, { headers: this.headers });
   }
 
-  /** POST /message (server enforces chat-message mode). */
+  /**
+   * Send a request to the /message endpoint for chat message processing.
+   * @param input ModelInput containing essay, messages, versions, and memory
+   * @returns Observable emitting ModelOutput with chat response
+   */
   sendMessage(input: ModelInput): Observable<ModelOutput> {
     return this.http.post<ModelOutput>(`${environment.apiUrl}/message`, input, { headers: this.headers });
   }

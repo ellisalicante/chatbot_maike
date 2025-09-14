@@ -19,21 +19,23 @@ import { IonContent, IonItem, IonTextarea, IonButton, IonIcon } from '@ionic/ang
   ]
 })
 export class EssayEditorComponent {
-  // Essay text received from parent 
+  /** Essay text received from parent component */
   @Input() essayContent: string = '';
 
-  // Emits essay content changes for two-way binding
+  /** Emits essay content changes for two-way binding */
   @Output() essayContentChange = new EventEmitter<string>();
 
-  // Emits raw essay text when the user submits
+  /** Emits raw essay text when the user submits */
   @Output() essaySubmit = new EventEmitter<string>();
 
-  // Emit essay content to parent component when the user submits
+  /**
+   * Emit essay content to parent component when user clicks submit
+   * Ignores empty content
+   */
   submitEssay(): void {
     const content = this.essayContent.trim();
-    if (!content) {
-      return;
-    }
+    if (!content) return;
+
     this.essaySubmit.emit(content);
   }
 }
