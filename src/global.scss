@@ -36,7 +36,11 @@
 /* @import "@ionic/angular/css/palettes/dark.class.css"; */
 @import '@ionic/angular/css/palettes/dark.system.css';
 
-/* Global scrollbar styling for all ion-content */
+/* --------------------------------------------------------------------------
+ * Scrollbar styling for all ion-content
+ * ----------------------------------------------------------------------------
+ * This affects the scroll track and colors for better UX on all platforms.
+ */
 ion-content::part(scroll) {
     scrollbar-color: grey transparent;
 }
@@ -45,10 +49,20 @@ ion-content::part(scroll)::-webkit-scrollbar-track {
     background: transparent;
 }
 
+/* --------------------------------------------------------------------------
+ * Ionic toolbar default min-height
+ * ----------------------------------------------------------------------------
+ * Ensures consistent toolbar height across the app.
+ */
 ion-toolbar {
     --min-height: 48px;
 }
 
+/* --------------------------------------------------------------------------
+ * Modal styling for larger screens (desktop/tablet)
+ * ----------------------------------------------------------------------------
+ * Rounded corners and overflow hidden for version-history modal.
+ */
 @media only screen and (min-width: 768px) {
     ion-modal.version-history-modal::part(content) {
       border-radius: 10px; 
@@ -56,7 +70,11 @@ ion-toolbar {
     }
 }  
 
-/* Utility class: hides element visually but keeps it accessible to screen readers */
+/* --------------------------------------------------------------------------
+ * Utility class: Visually hidden element
+ * ----------------------------------------------------------------------------
+ * Keeps element accessible to screen readers while hiding it visually.
+ */
 .visually-hidden {
   position: absolute !important;
   width: 1px;
@@ -67,4 +85,18 @@ ion-toolbar {
   clip: rect(0 0 0 0);
   white-space: nowrap;
   border: 0;
+}
+
+/* --------------------------------------------------------------------------
+ * Ionic segment button customization
+ * ----------------------------------------------------------------------------
+ * Ensures proper height, color, and opacity. Overrides default Ionic styles.
+ */
+ion-segment-button {
+  --color: var(--ion-segment-color-muted) !important;
+  --color-checked: var(--ion-color-primary) !important;
+  opacity: 1 !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  line-height: 40px !important;
 }

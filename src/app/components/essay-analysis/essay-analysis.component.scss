@@ -40,12 +40,12 @@
           background: transparent;
 
           &.no-type-bg {
-            background: transparent !important;
-            color: var(--ion-text-color) !important;
+            background: transparent;
+            color: var(--ion-text-color);
           }
 
           &.has-type {
-            color: var(--ion-color-secondary-contrast) !important;
+            color: var(--ion-color-secondary-contrast);
           }
 
           .quality-badge {
@@ -61,8 +61,8 @@
             color: var(--ion-text-color);
           }
 
-          &.no-quality-badge {
-            .quality-badge { visibility: hidden; }
+          &.no-quality-badge .quality-badge {
+            visibility: hidden;
           }
         }
       }
@@ -82,13 +82,15 @@
       color: var(--ion-text-color);
       font-size: 0.8em;
 
-      strong { cursor: pointer; color: var(--ion-text-color); }
+      strong {
+        cursor: pointer;
+        color: var(--ion-text-color);
+      }
 
       .legend-filters {
         display: flex;
-        flex-direction: row;
-        gap: 1.5em;
         flex-wrap: wrap;
+        gap: 1.5em;
         align-items: center;
 
         .legend-section {
@@ -145,12 +147,10 @@
         --background: transparent;
         --box-shadow: none;
         --ripple-color: transparent;
-        --padding-start: 0;
-        --padding-end: 0;
+        --padding: 0;
         position: absolute;
         top: 0;
         right: 0;
-        margin: 0;
         color: var(--ion-text-color);
         cursor: pointer;
 

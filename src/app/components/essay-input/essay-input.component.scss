@@ -52,11 +52,17 @@
             --padding-top: 5px;
             --padding-bottom: 0;
             --color: var(--ion-text-color);
-            --placeholder-color: color-mix(in srgb, var(--ion-text-color) 55%, transparent);
 
             &:active,
             &:focus-within {
-              --highlight-color-valid: var(--ion-color-custom-purple) !important;
+              --highlight-color-valid: var(--ion-color-custom-purple);
+            }
+
+            @supports (color-mix(in srgb, var(--ion-text-color) 55%, transparent)) {
+              &::part(textarea) ::placeholder,
+              &::part(native) ::placeholder {
+                color: color-mix(in srgb, var(--ion-text-color) 55%, transparent);
+              }
             }
           }
 
@@ -87,9 +93,9 @@
           --color: var(--ion-color-primary-contrast);
           align-self: flex-end;
           margin-top: 10px;
-          width: 40px !important;
-          height: 40px !important;
-          border-radius: 50% !important;
+          width: 40px;
+          height: 40px;
+          border-radius: 50%;
           display: flex;
           align-items: center;
           justify-content: center;

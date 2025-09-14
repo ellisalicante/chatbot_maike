@@ -1,5 +1,5 @@
 ion-content::part(scroll) {
-  overflow: hidden !important;
+  overflow: hidden;
 }
 
 .essay-editor-content {
@@ -17,11 +17,13 @@ ion-content::part(scroll) {
     width: 100%;
     height: 100%;
     overflow-y: auto;
-    margin: 0 !important;
-    padding: 0 !important;
+    margin: 0;
+    padding: 0;
     background: var(--ion-card-background);
     border: 1px solid var(--ion-border-color);
     border-radius: 10px;
+    display: flex;
+    flex-direction: column;
 
     &::part(native) {
       background: transparent;
@@ -29,32 +31,35 @@ ion-content::part(scroll) {
     }
 
     .full-textarea {
-      height: 100%;
+      flex: 1 1 auto;
       font-size: 14px;
       color: var(--ion-text-color);
+      background: transparent;
 
-      &:active,
+      &:focus,
       &:focus-within {
-        --highlight-color-valid: var(--ion-color-custom-purple) !important;
+        --highlight-color-valid: var(--ion-color-custom-purple);
       }
     }
   }
 
   ion-textarea::part(native),
   ion-textarea::part(textarea) {
-    height: 100% !important;
-    min-height: 100% !important;
-    max-height: 100% !important;
-    width: 100% !important;
+    height: 100%;
+    min-height: 100%;
+    max-height: 100%;
+    width: 100%;
     overflow-y: auto;
     background: transparent;
     color: var(--ion-text-color);
     caret-color: var(--ion-color-custom-purple);
   }
 
-  ion-textarea::part(native)::placeholder,
-  ion-textarea::part(textarea)::placeholder {
-    color: color-mix(in srgb, var(--ion-text-color) 55%, transparent);
+  @supports (color-mix(in srgb, var(--ion-text-color) 55%, transparent)) {
+    ion-textarea::part(native) ::placeholder,
+    ion-textarea::part(textarea) ::placeholder {
+      color: color-mix(in srgb, var(--ion-text-color) 55%, transparent);
+    }
   }
 
   .send-btn-container {
@@ -65,15 +70,14 @@ ion-content::part(scroll) {
     justify-content: flex-end;
     z-index: 2;
     padding-right: 17px;
-    height: 48px;
     padding-bottom: env(safe-area-inset-bottom, 0);
 
     .send-btn {
       --background: var(--ion-color-custom-purple);
       --color: var(--ion-color-primary-contrast);
-      width: 40px !important;
-      height: 40px !important;
-      border-radius: 50% !important;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;

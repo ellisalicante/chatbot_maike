@@ -1,7 +1,5 @@
-ion-content.login-content {
+.login-content {
   --padding: 0;
-  --padding-top: 0;
-  --padding-bottom: 0;
   --background: var(--ion-color-custom-lavender);
   display: flex;
   justify-content: center;
@@ -51,7 +49,7 @@ ion-content.login-content {
         margin-bottom: 10px;
         overflow: hidden;
         background: var(--ion-surface-1);
-        border: none;                
+        border: none;
         border-radius: 8px;
 
         .login-input {
@@ -78,8 +76,7 @@ ion-content.login-content {
         }
 
         .toggle-password-btn {
-          --padding-start: 0;
-          --padding-end: 0;
+          --padding: 0;
           --background: transparent;
           --box-shadow: none;
           min-width: 32px;
@@ -157,24 +154,26 @@ ion-content.login-content {
   }
 }
 
-html.dark ion-content.login-content .login-item {
-  --background: var(--ion-color-primary-contrast);
-  background: var(--ion-color-primary-contrast);
-  color: var(--ion-color-secondary-contrast);
-  border: 1px solid color-mix(in srgb, #000 15%, var(--ion-border-color));
-  border-radius: 8px;
-}
+html.dark .login-content {
+  .login-item {
+    --background: var(--ion-color-primary-contrast);
+    background: var(--ion-color-primary-contrast);
+    color: var(--ion-color-secondary-contrast);
+    border: 1px solid color-mix(in srgb, #000 15%, var(--ion-border-color));
+    border-radius: 8px;
 
-html.dark ion-content.login-content .login-item .login-input {
-  --color: var(--ion-color-secondary-contrast);
-}
+    .login-input {
+      --color: var(--ion-color-secondary-contrast);
 
-html.dark ion-content.login-content .login-item .login-input::part(native)::placeholder,
-html.dark ion-content.login-content .login-item .login-input::part(textarea)::placeholder {
-  color: color-mix(in srgb, var(--ion-color-secondary-contrast) 45%, transparent);
-}
+      &::part(native)::placeholder,
+      &::part(textarea)::placeholder {
+        color: color-mix(in srgb, var(--ion-color-secondary-contrast) 45%, transparent);
+      }
+    }
 
-html.dark ion-content.login-content .login-item .toggle-password-btn,
-html.dark ion-content.login-content .login-item .toggle-password-btn ion-icon {
-  color: var(--ion-color-secondary-contrast);
+    .toggle-password-btn,
+    .toggle-password-btn ion-icon {
+      color: var(--ion-color-secondary-contrast);
+    }
+  }
 }

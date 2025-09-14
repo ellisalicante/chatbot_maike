@@ -4,10 +4,10 @@
 }
 
 .chat-content {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;
-  --keyboard-offset: 0 !important;
   width: 100%;
 
   .chat-wrapper {
@@ -28,13 +28,18 @@
 
         .message {
           border-radius: 10px;
-          box-shadow: 0 2px 4px color-mix(in srgb, var(--ion-text-color) 15%, transparent);
+          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
           font-size: 14px;
           line-height: 1.4;
           max-width: 70%;
           padding: 8px 10px;
           text-align: left;
-          word-wrap: break-word;
+          overflow-wrap: break-word;
+          word-break: break-word;
+
+          @supports (color-mix(in srgb, var(--ion-text-color) 15%, transparent)) {
+            box-shadow: 0 2px 4px color-mix(in srgb, var(--ion-text-color) 15%, transparent);
+          }
 
           &.sent {
             align-self: flex-end;
@@ -81,15 +86,15 @@
 
         .voice-btn {
           --background: var(--ion-color-custom-purple);
-          border-radius: 50% !important;
+          border-radius: 50%;
           display: flex;
           justify-content: center;
           align-items: center;
           font-size: 10px;
-          width: 25px !important;
-          height: 25px !important;
+          width: 25px;
+          height: 25px;
           position: relative;
-          overflow: visible !important;
+          overflow: visible;
           color: var(--ion-color-primary-contrast);
         }
       }
@@ -111,13 +116,12 @@
           --padding-top: 8px;
           color: var(--ion-text-color);
 
-          &:focus-within,
-          &:active {
+          &:focus-within {
             --highlight-color-valid: var(--ion-color-custom-purple);
           }
 
-          &::part(textarea)::placeholder,
-          &::part(native)::placeholder {
+          &::part(textarea) ::placeholder,
+          &::part(native) ::placeholder {
             color: color-mix(in srgb, var(--ion-text-color) 55%, transparent);
           }
         }
@@ -128,9 +132,9 @@
           display: flex;
           justify-content: center;
           align-items: center;
-          width: 40px !important;
-          height: 40px !important;
-          border-radius: 50% !important;
+          width: 40px;
+          height: 40px;
+          border-radius: 50%;
           font-size: 18px;
           margin: 4px;
         }
@@ -163,25 +167,30 @@ body.dark .chat-content {
 .voice-overlay {
   position: absolute;
   inset: 0;
-  background: color-mix(in srgb, var(--ion-color-secondary-contrast) 70%, transparent);
+  background: rgba(0, 0, 0, 0.6);
   z-index: 1000;
   display: flex;
   align-items: center;
   justify-content: center;
+  pointer-events: auto;
+
+  @supports (color-mix(in srgb, var(--ion-color-secondary-contrast) 70%, transparent)) {
+    background: color-mix(in srgb, var(--ion-color-secondary-contrast) 70%, transparent);
+  }
+
+  ion-icon {
+    font-size: 26px;
+    color: var(--ion-color-primary-contrast);
+  }
 
   .voice-btn-overlay {
     --background: var(--ion-color-custom-purple);
-    width: 60px !important;
-    height: 60px !important;
-    border-radius: 50% !important;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
     position: relative;
-    overflow: visible !important;
+    overflow: visible;
     margin-bottom: 50px;
-
-    ion-icon {
-      font-size: 26px;
-      color: var(--ion-color-primary-contrast);
-    }
 
     &.listening::after {
       content: '';
@@ -200,11 +209,6 @@ body.dark .chat-content {
     top: 10px;
     right: 10px;
     z-index: 1001;
-
-    ion-icon {
-      font-size: 28px;
-      color: var(--ion-color-primary-contrast);
-    }
   }
 
   .amica-avatar {

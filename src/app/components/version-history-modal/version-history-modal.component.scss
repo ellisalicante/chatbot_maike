@@ -67,7 +67,10 @@ ion-header {
   .placeholder {
     margin: auto;
     text-align: center;
-    color: color-mix(in srgb, var(--ion-text-color) 70%, transparent);
+
+    @supports (color-mix(in srgb, var(--ion-text-color) 70%, transparent)) {
+      color: color-mix(in srgb, var(--ion-text-color) 70%, transparent);
+    }
   }
 
   .copy-btn {
