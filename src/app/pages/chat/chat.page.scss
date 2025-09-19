@@ -119,11 +119,12 @@
           }
 
           .delete-button {
-            --padding: 0;
-            --background: transparent;
-            --box-shadow: none;
-            --color: var(--ion-segment-color-muted);
-            min-width: 20px;
+           --padding-start: 0;
+            --padding-end: 0;
+            --padding-top: 0;
+            --padding-bottom: 0;
+            width: auto;
+            height: auto;
             opacity: 0;
             transition: opacity 0.2s ease-in-out, color 0.2s ease-in-out;
 
